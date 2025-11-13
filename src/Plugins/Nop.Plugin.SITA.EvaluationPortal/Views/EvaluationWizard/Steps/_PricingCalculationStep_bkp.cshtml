@@ -1,0 +1,584 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@model EvaluationWizardModel
+
+<div class="evaluation-step-content">
+    <h3>
+        <i class="fas fa-calculator"></i>
+        Step 4: Pricing Calculation & Final Ranking
+    </h3>
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>Pricing Calculation:</strong> Calculate the final scores combining technical evaluation and pricing to
+        determine the winning bid using 80/20 or 70/30 methodology.
+    </div>
+
+    @if (Model.StepBids?.Any() == true)
+    {
+        <div class="evaluation-summary-stats mb-4">
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number">@Model.StepBids.Count</div>
+                        <div class="stat-label">Qualified Bids</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number text-primary">@(Model.StepBids.Any() ? "R " + Model.StepBids.Min(b =>
+                                                    b.BidAmount).ToString("N2") : "R 0.00")</div>
+                        <div class="stat-label">Lowest Price</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number text-warning">@(Model.StepBids.Any() ? "R " + Model.StepBids.Max(b =>
+                                                    b.BidAmount).ToString("N2") : "R 0.00")</div>
+                        <div class="stat-label">Highest Price</div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="stat-card">
+                        <div class="stat-number text-success">@(Model.StepBids.Any(b => b.FinalScore > 0) ?
+                                                    Model.StepBids.Where(b => b.FinalScore > 0).Max(b => b.FinalScore).ToString("F1") + "%" :
+                                                    "0.0%")</div>
+                        <div class="stat-label">Top Score</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="evaluation-methodology mb-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-cog"></i> Evaluation Methodology</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label><strong>Scoring Method:</strong></label>
+                                <select class="form-control" id="scoringMethod" onchange="updatePricingCalculation()">
+                                    <option value="80-20">80% Technical / 20% Price</option>
+                                    <option value="70-30">70% Technical / 30% Price</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="methodology-info">
+                                <p class="mb-2"><strong>Price Score Formula:</strong></p>
+                                <code>Price Score = (Lowest Price / Bid Price) × 100</code>
+                                <p class="mt-2 mb-0"><strong>Final Score:</strong></p>
+                                <code id="finalScoreFormula">Final = (Technical × 0.8) + (Price × 0.2)</code>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover evaluation-bids-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Bid Reference</th>
+                        <th>Supplier</th>
+                        <th>Bid Amount</th>
+                        <th>Technical Score</th>
+                        <th>Price Score</th>
+                        <th>Final Score</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="bidRankingTable">
+                    @{
+                        var rankedBids = Model.StepBids.OrderByDescending(b => b.FinalScore > 0 ? b.FinalScore :
+                        b.TotalScore).ToList();
+                        var lowestPrice = Model.StepBids.Any() ? Model.StepBids.Min(b => b.BidAmount) : 0;
+                    }
+                    @for (int i = 0; i < rankedBids.Count; i++)
+                    {
+                        var bid = rankedBids[i];
+                        var rank = i + 1;
+                        var priceScore = lowestPrice > 0 ? (lowestPrice / bid.BidAmount) * 100 : 0;
+
+                        <tr
+                            class="@(rank == 1 && bid.FinalScore > 0 ? "table-success winner-row" : (bid.FinalScore > 0 ? "table-light" : ""))">
+                            <td>
+                                @if (rank == 1 && bid.FinalScore > 0)
+                                {
+                                    <div class="winner-badge">
+                                        <i class="fas fa-trophy text-warning"></i>
+                                        <span class="rank-number">#@rank</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="rank-number">#@rank</span>
+                                }
+                            </td>
+                            <td>
+                                <strong>@bid.BidReference</strong>
+                            </td>
+                            <td>
+                                @bid.SupplierName
+                                @if (rank == 1 && bid.FinalScore > 0)
+                                {
+                                    <br>
+
+                                    <small class="text-success font-weight-bold">WINNING BID</small>
+                                }
+                            </td>
+                            <td>
+                                <span class="currency @(bid.BidAmount == lowestPrice ? "lowest-price" : "")">
+                                    R @bid.BidAmount.ToString("N2")
+                                </span>
+                                @if (bid.BidAmount == lowestPrice)
+                                {
+                                    <br>
+
+                                    <small class="text-success">Lowest Price</small>
+                                }
+                            </td>
+                            <td>
+                                <div class="score-display">
+                                    <span class="score-badge score-technical">@bid.TotalScore.ToString("F1")%</span>
+                                </div>
+                            </td>
+                            <td>
+                                @if (bid.FinalScore > 0)
+                                {
+                                    <div class="score-display">
+                                        <span class="score-badge score-price">@priceScore.ToString("F1")%</span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">Not calculated</span>
+                                }
+                            </td>
+                            <td>
+                                @if (bid.FinalScore > 0)
+                                {
+                                    <div class="final-score-display">
+                                        <span class="final-score-badge @(rank == 1 ? "winner-score" : "")">
+                                            @bid.FinalScore.ToString("F1")%
+                                        </span>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-secondary">Pending</span>
+                                }
+                            </td>
+                            <td>
+                                @if (bid.FinalScore > 0)
+                                {
+                                    @if (rank == 1)
+                                    {
+                                        <span class="badge badge-success">
+                                            <i class="fas fa-trophy"></i> Winner
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-info">Ranked</span>
+                                    }
+                                }
+                                else
+                                {
+                                    @if (!string.IsNullOrEmpty(bid.EvaluationStatus))
+                                    {
+                                        var statusText = bid.EvaluationStatus;
+                                        var statusClass = "badge-secondary";
+                                        var showTooltip = false;
+                                        var truncatedText = statusText;
+
+                                        @if (statusText.ToLower().Contains("disqualified"))
+                                        {
+                                            statusClass = "badge-danger";
+                                            if (statusText.Length > 50)
+                                            {
+                                                truncatedText = statusText.Substring(0, 50) + "...";
+                                                showTooltip = true;
+                                            }
+                                        }
+                                        else if (statusText.ToLower().Contains("pending"))
+                                        {
+                                            statusClass = "badge-warning";
+                                            if (statusText.Length > 30)
+                                            {
+                                                truncatedText = statusText.Substring(0, 30) + "...";
+                                                showTooltip = true;
+                                            }
+                                        }
+                                        else if (statusText.ToLower().Contains("qualified"))
+                                        {
+                                            statusClass = "badge-success";
+                                        }
+
+                                        if (showTooltip)
+                                        {
+                                            <span class="badge @statusClass" title="@statusText" style="cursor: help;">@truncatedText</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge @statusClass">@statusText</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-secondary">Awaiting Calculation</span>
+                                    }
+                                }
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <button type="button" class="btn btn-sm btn-info"
+                                        onclick="viewBidBreakdown(@bid.BidId, '@bid.BidReference')">
+                                        <i class="fas fa-chart-bar"></i> Breakdown
+                                    </button>
+
+                                    @if (rank == 1 && bid.FinalScore > 0)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-success"
+                                            onclick="recommendWinningBid(@bid.BidId)">
+                                            <i class="fas fa-award"></i> Recommend
+                                        </button>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="evaluation-actions mt-4">
+            <div class="row">
+                <div class="col-md-8">
+                    <div class="alert alert-light">
+                        <h5><i class="fas fa-calculator"></i> Pricing Calculation Actions</h5>
+                        @{
+                            var calculatedCount = Model.StepBids.Count(b => b.FinalScore > 0);
+                        }
+                        @if (calculatedCount == 0)
+                        {
+                            <p class="mb-3">
+                                <strong>Ready for calculation:</strong> All @Model.StepBids.Count qualified bids are ready for
+                                final scoring.
+                            </p>
+                            <button type="button" class="btn btn-primary btn-lg" onclick="calculateFinalScores()">
+                                <i class="fas fa-calculator"></i> Calculate Final Scores
+                            </button>
+                        }
+                        else if (calculatedCount == Model.StepBids.Count)
+                        {
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle"></i>
+                                <strong>Evaluation Complete!</strong> All bids have been ranked. The winning bid has been
+                                determined.
+                            </div>
+                            <div class="mt-3">
+                                <button type="button" class="btn btn-success btn-lg mr-3" onclick="finalizeEvaluation()">
+                                    <i class="fas fa-flag-checkered"></i> Finalize Evaluation
+                                </button>
+                                <button type="button" class="btn btn-outline-primary" onclick="exportEvaluationReport()">
+                                    <i class="fas fa-download"></i> Export Report
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <p class="mb-3">
+                                <strong>Partial calculation:</strong> @calculatedCount of @Model.StepBids.Count bids calculated.
+                            </p>
+                            <button type="button" class="btn btn-warning" onclick="recalculateScores()">
+                                <i class="fas fa-sync"></i> Recalculate All Scores
+                            </button>
+                        }
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="evaluation-summary-card">
+                        <h6><i class="fas fa-trophy"></i> Evaluation Summary</h6>
+                        <div class="summary-stats">
+                            <div class="summary-item">
+                                <span>Total Qualified Bids:</span>
+                                <span class="font-weight-bold">@Model.StepBids.Count</span>
+                            </div>
+                            <div class="summary-item">
+                                <span>Calculated Scores:</span>
+                                <span class="font-weight-bold text-primary">@calculatedCount</span>
+                            </div>
+                            @if (calculatedCount > 0)
+                            {
+                                var winningBid = rankedBids.FirstOrDefault(b => b.FinalScore > 0);
+                                if (winningBid != null)
+                                {
+                                    <div class="summary-item">
+                                        <span>Winning Bid:</span>
+                                        <span class="font-weight-bold text-success">@winningBid.BidReference</span>
+                                    </div>
+                                    <div class="summary-item">
+                                        <span>Winning Score:</span>
+                                        <span class="font-weight-bold text-success">@winningBid.FinalScore.ToString("F1")%</span>
+                                    </div>
+                                }
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>No qualified bids found</strong> for pricing calculation. Please ensure all previous evaluation steps
+            are complete.
+        </div>
+    }
+</div>
+
+<!-- Bid Breakdown Modal -->
+<div class="modal fade" id="bidBreakdownModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-chart-bar"></i> Bid Score Breakdown
+                </h5>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="breakdownContent">
+                    <!-- Content will be loaded dynamically -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Pricing Calculation Step Styles */
+    .winner-row {
+        background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+        border-left: 4px solid #28a745;
+    }
+
+    .winner-badge {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .rank-number {
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+    .lowest-price {
+        color: #28a745;
+        font-weight: bold;
+    }
+
+    .score-price {
+        background-color: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    .final-score-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: bold;
+        font-size: 16px;
+        background-color: #e3f2fd;
+        color: #1976d2;
+        border: 2px solid #bbdefb;
+    }
+
+    .winner-score {
+        background: linear-gradient(135deg, #ffd700, #ffed4e);
+        color: #b8860b;
+        border-color: #daa520;
+        box-shadow: 0 4px 8px rgba(255, 215, 0, 0.3);
+    }
+
+    .methodology-info {
+        background-color: #f8f9fa;
+        border-radius: 6px;
+        padding: 16px;
+    }
+
+    .methodology-info code {
+        background-color: #e9ecef;
+        padding: 4px 8px;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .evaluation-summary-card {
+        background-color: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 20px;
+    }
+
+    .summary-stats {
+        margin-top: 16px;
+    }
+
+    .summary-item {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 12px;
+        padding-bottom: 8px;
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .summary-item:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+    }
+
+    .card-header h5 {
+        margin: 0;
+        color: var(--sita-primary);
+    }
+</style>
+
+<script>
+    function updatePricingCalculation() {
+        const method = $('#scoringMethod').val();
+        const formula = $('#finalScoreFormula');
+
+        if (method === '80-20') {
+            formula.text('Final = (Technical × 0.8) + (Price × 0.2)');
+        } else {
+            formula.text('Final = (Technical × 0.7) + (Price × 0.3)');
+        }
+    }
+
+    function calculateFinalScores() {
+        if (confirm('Are you sure you want to calculate final scores for all qualified bids?')) {
+            const method = $('#scoringMethod').val();
+
+            $.ajax({
+                url: '@Url.Action("CalculateFinalScores", "EvaluationWizard")',
+                type: 'POST',
+                data: {
+                    rfqId: @Model.RFQId,
+                    scoringMethod: method,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (result) {
+                    if (result.success) {
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while calculating final scores.');
+                }
+            });
+        }
+    }
+
+    function recalculateScores() {
+        if (confirm('Are you sure you want to recalculate all final scores? This will overwrite existing calculations.')) {
+            calculateFinalScores();
+        }
+    }
+
+    function viewBidBreakdown(bidId, bidReference) {
+        $('.modal-title').html('<i class="fas fa-chart-bar"></i> Bid Score Breakdown - ' + bidReference);
+
+        $.ajax({
+            url: '@Url.Action("GetBidScoreBreakdown", "EvaluationWizard")',
+            type: 'GET',
+            data: { bidId: bidId },
+            success: function (result) {
+                if (result.success) {
+                    $('#breakdownContent').html(result.html);
+                    $('#bidBreakdownModal').modal('show');
+                } else {
+                    alert('Error loading bid breakdown: ' + result.message);
+                }
+            },
+            error: function () {
+                alert('An error occurred while loading the bid breakdown.');
+            }
+        });
+    }
+
+    function recommendWinningBid(bidId) {
+        if (confirm('Are you sure you want to recommend this bid as the winner?')) {
+            $.ajax({
+                url: '@Url.Action("RecommendWinningBid", "EvaluationWizard")',
+                type: 'POST',
+                data: {
+                    rfqId: @Model.RFQId,
+                    bidId: bidId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (result) {
+                    if (result.success) {
+                        alert('Winning bid recommendation saved successfully!');
+                        window.location.reload();
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while saving the recommendation.');
+                }
+            });
+        }
+    }
+
+    function finalizeEvaluation() {
+        if (confirm('Are you sure you want to finalize this evaluation? This action cannot be undone.')) {
+            $.ajax({
+                url: '@Url.Action("FinalizeEvaluation", "EvaluationWizard")',
+                type: 'POST',
+                data: {
+                    rfqId: @Model.RFQId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (result) {
+                    if (result.success) {
+                        alert('Evaluation has been finalized successfully!');
+                        // Redirect to evaluation summary or dashboard
+                        window.location.href = '@Url.Action("Index", "EvaluationPortal")';
+                    } else {
+                        alert('Error: ' + result.message);
+                    }
+                },
+                error: function () {
+                    alert('An error occurred while finalizing the evaluation.');
+                }
+            });
+        }
+    }
+
+    function exportEvaluationReport() {
+        window.open('@Url.Action("ExportEvaluationReport", "EvaluationWizard", new { rfqId = Model.RFQId })', '_blank');
+    }
+
+    // Initialize scoring method display
+    $(document).ready(function () {
+        updatePricingCalculation();
+    });
+</script>

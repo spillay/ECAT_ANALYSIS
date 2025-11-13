@@ -1,0 +1,536 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@model BidDisqualificationModel
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Bid Disqualification Details";
+}
+
+<style>
+    .disqualification-page {
+        padding: 20px;
+        max-width: 1000px;
+        margin: 0 auto;
+    }
+
+    /* SITA Branding */
+    .sita-primary {
+        color: #00539f;
+    }
+
+    .sita-bg-primary {
+        background-color: #00539f;
+    }
+
+    .sita-border-primary {
+        border-color: #00539f;
+    }
+
+    /* Breadcrumb Navigation */
+    .breadcrumb {
+        display: flex;
+        list-style: none;
+        padding: 12px 20px;
+        margin: 0 0 24px 0;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border: 1px solid #e9ecef;
+    }
+
+    .breadcrumb li:not(:last-child)::after {
+        content: ">";
+        margin: 0 8px;
+        color: #6c757d;
+    }
+
+    .breadcrumb a {
+        color: #00539f;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .breadcrumb a:hover {
+        color: #004085;
+        text-decoration: underline;
+    }
+
+    .breadcrumb .active {
+        color: #6c757d;
+    }
+
+    /* Page Header */
+    .page-header {
+        background: white;
+        border: 1px solid #e0e4e7;
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .page-header h1 {
+        color: #dc3545;
+        margin: 0 0 8px 0;
+        font-size: 28px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .page-header .subtitle {
+        color: #6c757d;
+        margin-bottom: 16px;
+        font-size: 16px;
+    }
+
+    .bid-info {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        background: #f8f9fa;
+        padding: 16px;
+        border-radius: 6px;
+    }
+
+    .bid-info .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+    }
+
+    .bid-info .info-label {
+        font-weight: 600;
+        color: #495057;
+    }
+
+    .bid-info .info-value {
+        color: #212529;
+        font-weight: 500;
+    }
+
+    /* Status Alert */
+    .disqualification-alert {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .disqualification-alert i {
+        font-size: 24px;
+        color: #721c24;
+    }
+
+    .disqualification-alert .content {
+        flex: 1;
+    }
+
+    .disqualification-alert h3 {
+        color: #721c24;
+        margin: 0 0 8px 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .disqualification-alert p {
+        color: #721c24;
+        margin: 0;
+    }
+
+    /* Reasons Sections */
+    .reasons-section {
+        background: white;
+        border: 1px solid #e0e4e7;
+        border-radius: 8px;
+        padding: 24px;
+        margin-bottom: 24px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 12px;
+        border-bottom: 2px solid #e9ecef;
+    }
+
+    .section-header i {
+        font-size: 20px;
+    }
+
+    .section-header.failed i {
+        color: #dc3545;
+    }
+
+    .section-header.passed i {
+        color: #28a745;
+    }
+
+    .section-title {
+        font-size: 20px;
+        font-weight: 600;
+        margin: 0;
+    }
+
+    .section-title.failed {
+        color: #dc3545;
+    }
+
+    .section-title.passed {
+        color: #28a745;
+    }
+
+    .status-badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-failed {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .status-passed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    /* Issues List */
+    .issues-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    .issues-list li {
+        padding: 12px 16px;
+        margin: 8px 0;
+        background: #fff5f5;
+        border-left: 4px solid #dc3545;
+        border-radius: 4px;
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .issues-list i {
+        color: #dc3545;
+        margin-top: 2px;
+        flex-shrink: 0;
+    }
+
+    .issue-content {
+        flex: 1;
+    }
+
+    .issue-title {
+        font-weight: 600;
+        color: #721c24;
+        margin: 0 0 4px 0;
+    }
+
+    .issue-description {
+        color: #721c24;
+        margin: 0;
+        font-size: 14px;
+    }
+
+    /* Success Message */
+    .success-section {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        border-radius: 6px;
+        padding: 16px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .success-section i {
+        color: #155724;
+        font-size: 20px;
+    }
+
+    .success-section span {
+        color: #155724;
+        font-weight: 500;
+    }
+
+    /* Action Buttons */
+    .actions-section {
+        background: white;
+        border: 1px solid #e0e4e7;
+        border-radius: 8px;
+        padding: 24px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-primary {
+        background: #00539f;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .btn-primary:hover {
+        background: #004085;
+        color: white;
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0, 83, 159, 0.3);
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 6px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-left: 12px;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        color: white;
+        text-decoration: none;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(108, 117, 125, 0.3);
+    }
+
+    /* Responsive Design */
+    @@media(max-width: 768px) {
+        .disqualification-page {
+            padding: 16px;
+        }
+
+        .page-header {
+            padding: 16px;
+        }
+
+        .page-header h1 {
+            font-size: 24px;
+        }
+
+        .bid-info {
+            grid-template-columns: 1fr;
+        }
+
+        .disqualification-alert {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .issues-list li {
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .btn-secondary {
+            margin-left: 0;
+            margin-top: 12px;
+        }
+    }
+</style>
+
+<div class="page disqualification-page">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li>
+                <a href="@Url.Action("Index", "EvaluationPortal")">
+                    <i class="fas fa-home"></i> Evaluation Portal
+                </a>
+            </li>
+            <li>
+                <a href="@Url.Action("EvaluateBids", "EvaluationPortal", new { rfqId = Model.RFQId })">
+                    Evaluate Bids
+                </a>
+            </li>
+            <li class="active" aria-current="page">
+                Disqualification Details
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>
+            <i class="fas fa-times-circle"></i>
+            Bid Disqualification Details
+        </h1>
+        <p class="subtitle">@Model.RFQTitle</p>
+
+        <div class="bid-info">
+            <div class="info-item">
+                <span class="info-label">Supplier:</span>
+                <span class="info-value">@Model.SupplierName</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Bid Reference:</span>
+                <span class="info-value">@Model.BidReference</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Bid Amount:</span>
+                <span class="info-value">R @Model.BidAmount.ToString("N2")</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">Submitted:</span>
+                <span class="info-value">@Model.SubmissionDate.ToString("dd MMM yyyy")</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Disqualification Alert -->
+    <div class="disqualification-alert">
+        <i class="fas fa-exclamation-triangle"></i>
+        <div class="content">
+            <h3>Bid Disqualified</h3>
+            <p>This bid has been automatically disqualified during the pre-evaluation process due to compliance
+                failures. Details are provided below.</p>
+        </div>
+    </div>
+
+    <!-- CSD Status Section -->
+    <div class="reasons-section">
+        <div class="section-header @(Model.CSDPassed ? "passed" : "failed")">
+            <i class="fas @(Model.CSDPassed ? "fa-check-circle" : "fa-times-circle")"></i>
+            <h2 class="section-title @(Model.CSDPassed ? "passed" : "failed")">
+                CSD (Central Supplier Database) Status
+            </h2>
+            <span class="status-badge status-@(Model.CSDPassed ? "passed" : "failed")">
+                @(Model.CSDPassed ? "Passed" : "Failed")
+            </span>
+        </div>
+
+        @if (Model.CSDPassed)
+        {
+            <div class="success-section">
+                <i class="fas fa-check-circle"></i>
+                <span>Supplier is registered and compliant with CSD requirements.</span>
+            </div>
+        }
+        else
+        {
+            <p style="margin-bottom: 16px; color: #721c24;">
+                <strong>The supplier's CSD status does not meet the requirements for this tender.</strong>
+            </p>
+
+            @if (Model.CSDIssues.Any())
+            {
+                <ul class="issues-list">
+                    @foreach (var issue in Model.CSDIssues)
+                    {
+                        <li>
+                            <i class="fas fa-exclamation-circle"></i>
+                            <div class="issue-content">
+                                <div class="issue-title">CSD Compliance Issue</div>
+                                <div class="issue-description">@issue</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </div>
+
+    <!-- Tender Clauses Section -->
+    <div class="reasons-section">
+        <div class="section-header @(Model.ClausesPassed ? "passed" : "failed")">
+            <i class="fas @(Model.ClausesPassed ? "fa-check-circle" : "fa-times-circle")"></i>
+            <h2 class="section-title @(Model.ClausesPassed ? "passed" : "failed")">
+                Tender Clauses Compliance
+            </h2>
+            <span class="status-badge status-@(Model.ClausesPassed ? "passed" : "failed")">
+                @(Model.ClausesPassed ? "Passed" : "Failed")
+            </span>
+        </div>
+
+        @if (Model.ClausesPassed)
+        {
+            <div class="success-section">
+                <i class="fas fa-check-circle"></i>
+                <span>All mandatory tender clauses have been properly acknowledged and agreed to.</span>
+            </div>
+        }
+        else
+        {
+            <p style="margin-bottom: 16px; color: #721c24;">
+                <strong>The bid does not comply with one or more mandatory tender clauses.</strong>
+            </p>
+
+            @if (Model.ClauseViolations.Any())
+            {
+                <ul class="issues-list">
+                    @foreach (var violation in Model.ClauseViolations)
+                    {
+                        <li>
+                            <i class="fas fa-times-circle"></i>
+                            <div class="issue-content">
+                                <div class="issue-title">Tender Clause Violation</div>
+                                <div class="issue-description">@violation</div>
+                            </div>
+                        </li>
+                    }
+                </ul>
+            }
+        }
+    </div>
+
+    <!-- Actions Section -->
+    <div class="actions-section">
+        <h3 style="color: #00539f; margin-bottom: 16px;">Next Steps</h3>
+        <p style="margin-bottom: 20px; color: #6c757d;">
+            This bid has been automatically disqualified and cannot proceed to the manual evaluation phase.
+            You can return to the bid evaluation page to review other qualified bids.
+        </p>
+
+        <a href="@Url.Action("EvaluateBids", "EvaluationPortal", new { rfqId = Model.RFQId })" class="btn-primary">
+            <i class="fas fa-arrow-left"></i>
+            Back to Bid Evaluation
+        </a>
+
+        <a href="javascript:window.print()" class="btn-secondary">
+            <i class="fas fa-print"></i>
+            Print Details
+        </a>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Add any interactive functionality here
+        console.log('Disqualification reasons page loaded');
+    });
+</script>

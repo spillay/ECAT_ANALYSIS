@@ -1,0 +1,138 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@using Nop.Plugin.SITA.Core.Models
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Evaluation";
+
+    // Add shared SITA styles
+    NopHtml.AppendCssFileParts("~/Themes/eCatalogue/Content/css/sita-shared.css");
+
+    // Create breadcrumb navigation
+    var breadcrumb = new SitaBreadcrumbModel();
+    breadcrumb.AddItem("Evaluation Portal", Url.Action("Index", "EvaluationPortal"), isActive: false);
+    breadcrumb.AddItem("Evaluation", isActive: true);
+}
+
+@model PendingEvaluationModel
+
+<style>
+    /* Remove duplicate styles - now using shared components */
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        color: #007bff;
+        /* Blue theme for evaluation */
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+        padding: 20px;
+        background: linear-gradient(135deg, #007bff 0%, #0056b3 100%);
+        color: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+
+    .page-header h1 {
+        margin: 0 0 10px 0;
+        font-size: 28px;
+        font-weight: 600;
+    }
+
+    .page-header p {
+        margin: 0;
+        opacity: 0.9;
+        font-size: 16px;
+    }
+</style>
+
+<!-- Breadcrumb -->
+@await Html.SitaBreadcrumbAsync(breadcrumb)
+
+<div class="page-header">
+    <h1 class="page-title">Evaluation</h1>
+    <p class="page-description">RFQs ready for evaluation - review and score bid submissions</p>
+</div>
+
+<!-- RFQ Listing -->
+<div class="rfq-listing">
+    @if (Model?.RFQs?.Any() == true)
+    {
+        foreach (var rfq in Model.RFQs)
+        {
+            var rfqCard = new SitaRfqCardModel
+            {
+                Title = $"RFQ #{rfq.RFQNumber} - {rfq.Title}",
+                Status = rfq.StatusDisplay,
+                StatusClass = rfq.StatusClass
+            };
+            
+            rfqCard.AddDetail("Publication Date", rfq.PublishedDate.ToString("MMM dd, yyyy"));
+            rfqCard.AddDetail("Department", rfq.Department ?? "Not specified");
+            rfqCard.AddDetail("Closing Date", rfq.ClosingDate.ToString("MMM dd, yyyy"));
+            rfqCard.AddHtmlDetail("Bid Submissions", $"<span class=\"submission-count\"><i class=\"fas fa-users\"></i> {rfq.TotalSubmissions} Submissions</span>");
+            if (rfq.Budget.HasValue)
+            {
+                rfqCard.AddDetail("Projected Budget", $"R {rfq.Budget:N2}");
+            }
+            
+            var evaluationIcon = rfq.CompletedEvaluations == rfq.TotalSubmissions ? "fas fa-check-circle" : 
+                               rfq.CompletedEvaluations > 0 ? "fas fa-hourglass-half" : "fas fa-hourglass-start";
+            rfqCard.AddHtmlDetail("Evaluation Progress", $"<span class=\"evaluation-progress\"><i class=\"{evaluationIcon}\"></i> {rfq.CompletedEvaluations}/{rfq.TotalSubmissions} Evaluated</span>");
+            
+            // Determine appropriate actions based on status
+            rfqCard.AddAction("View Details", "#", icon: "fas fa-eye", cssClass: "btn-primary");
+            
+            if (rfq.CanStartEvaluation)
+            {
+                if (rfq.CompletedEvaluations == 0)
+                {
+                    rfqCard.AddAction("Start Evaluation", Url.Action("Index", "EvaluationWizard", new { rfqId = rfq.Id }), icon: "fas fa-play", cssClass: "btn-warning");
+                }
+                else if (rfq.CompletedEvaluations < rfq.TotalSubmissions)
+                {
+                    rfqCard.AddAction("Continue", Url.Action("Index", "EvaluationWizard", new { rfqId = rfq.Id }), icon: "fas fa-play-circle", cssClass: "btn-info");
+                }
+                else
+                {
+                    rfqCard.AddAction("View Results", Url.Action("EvaluateBids", "EvaluationPortal", new { rfqId = rfq.Id }), icon: "fas fa-chart-line", cssClass: "btn-success");
+                }
+            }
+
+            @await Html.SitaRfqCardAsync(rfqCard)
+        }
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            No RFQs are currently available for evaluation.
+        </div>
+    }
+</div>
+
+<!-- Empty state template for when no RFQs ready for evaluation are found -->
+<!--
+<div class="empty-state">
+    <i class="fas fa-clipboard-check"></i>
+    <h3>No RFQs Ready for Evaluation</h3>
+    <p>There are currently no RFQs ready for evaluation.<br />
+        RFQs will appear here once they have received bid submissions and passed initial screening.</p>
+</div>
+-->
+
+       
+       
+       
+       
+               
+               
+               
+               

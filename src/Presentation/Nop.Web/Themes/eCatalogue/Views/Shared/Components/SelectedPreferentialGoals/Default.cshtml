@@ -1,0 +1,55 @@
+﻿@model string
+<div class="selected-preferential-goals">
+    @Html.Raw(Model)
+</div>
+
+<style>
+    .selected-preferential-goals {
+        margin: 20px 0;
+        color: #444;
+    }
+
+    .selected-preferential-goals-header {
+        margin-bottom: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid #ddd;
+    }
+
+        .selected-preferential-goals-header strong {
+            color: #333;
+            font-size: 14px;
+        }
+
+    .selected-preferential-goals-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .preferential-goal-item {
+        padding: 8px 12px;
+        background-color: #f9f9f9;
+        border: 1px solid #e1e1e1;
+        border-radius: 4px;
+    }
+
+    .goal-name {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .required-docs {
+        color: #666;
+        font-style: italic;
+        margin-top: 4px;
+    }
+
+    /* Match checkout attributes styling */
+    .selected-preferential-goals br {
+        line-height: 20px;
+    }
+
+    .selected-preferential-goals + .selected-checkout-attributes {
+        margin-top: 15px;
+    }
+</style>

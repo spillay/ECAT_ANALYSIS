@@ -1,0 +1,11 @@
+{
+  "Group": "SITA",
+  "FriendlyName": "SITA Core Services",
+  "SystemName": "SITA.Core",
+  "Version": "1.0.12",
+  "SupportedVersions": ["4.80"],
+  "Author": "SITA",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.SITA.Core.dll",
+  "Description": "Core shared services and entities for SITA plugins"
+}

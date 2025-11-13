@@ -1,0 +1,514 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@model BidEvaluationWizardModel
+
+<style>
+    /* SBD Documents Step Styles */
+    .verification-header {
+        background: #f8f9fa;
+        border: 2px solid #00539f;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .verification-header h4 {
+        color: #00539f;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .verification-buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+    }
+
+    .btn-verify-yes,
+    .btn-verify-no {
+        padding: 12px 30px;
+        border-radius: 6px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        min-width: 120px;
+    }
+
+    .btn-verify-yes {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-verify-yes:hover {
+        background: #218838;
+        transform: translateY(-1px);
+    }
+
+    .btn-verify-no {
+        background: #dc3545;
+        color: white;
+    }
+
+    .btn-verify-no:hover {
+        background: #c82333;
+        transform: translateY(-1px);
+    }
+
+    .disclosure-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .disclosure-header {
+        background: #00539f;
+        color: white;
+        padding: 15px 20px;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .disclosure-content {
+        padding: 20px;
+    }
+
+    .disclosure-description {
+        color: #666;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        background: #f8f9fa;
+        padding: 15px;
+        border-left: 4px solid #00539f;
+        border-radius: 0 4px 4px 0;
+    }
+
+    .disclosure-question {
+        margin-bottom: 25px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .disclosure-question:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .question-text {
+        font-weight: 500;
+        color: #333;
+        margin-bottom: 15px;
+        line-height: 1.5;
+    }
+
+    .answer-display {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+
+    .answer-radio {
+        width: 18px;
+        height: 18px;
+        border-radius: 50%;
+        border: 2px solid #dee2e6;
+        position: relative;
+        background: white;
+    }
+
+    .answer-radio.selected {
+        border-color: #00539f;
+    }
+
+    .answer-radio.selected::after {
+        content: '';
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #00539f;
+        position: absolute;
+        top: 2px;
+        left: 2px;
+    }
+
+    .answer-label {
+        color: #333;
+        font-weight: 500;
+        margin-left: 5px;
+    }
+
+    /* Verification Status */
+    .verification-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 13px;
+        float: right;
+        margin-bottom: 20px;
+    }
+
+    /* Step header with status */
+    .step-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        clear: both;
+    }
+
+    .step-header h3 {
+        margin: 0;
+        color: #00539f;
+    }
+
+    .verification-status.verified {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .verification-status.rejected {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .verification-status.pending {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 1000;
+        display: none;
+    }
+
+    .modal-content {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: white;
+        border-radius: 8px;
+        padding: 30px;
+        max-width: 500px;
+        width: 90%;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+        margin-bottom: 20px;
+    }
+
+    .modal-header h5 {
+        color: #dc3545;
+        margin: 0;
+        font-weight: 600;
+    }
+
+    .modal-body textarea {
+        width: 100%;
+        min-height: 120px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    .modal-footer {
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+        margin-top: 20px;
+    }
+
+    .btn-modal-send {
+        background: #dc3545;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-modal-cancel {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .step-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .verification-status {
+            float: none;
+            align-self: flex-end;
+        }
+
+        .verification-buttons {
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .btn-verify-yes,
+        .btn-verify-no {
+            width: 200px;
+        }
+    }
+</style>
+
+<div class="step-content">
+    <!-- Step header with status on the right -->
+    @{
+        var statusClass = Model.SBDDocumentsVerified ? "verified" :
+        (!string.IsNullOrEmpty(Model.SBDRejectionMessage) ? "rejected" : "pending");
+        var statusIcon = Model.SBDDocumentsVerified ? "fas fa-check-circle" :
+        (!string.IsNullOrEmpty(Model.SBDRejectionMessage) ? "fas fa-times-circle" : "fas fa-clock");
+    }
+
+    <div class="step-header">
+        <h3>
+            <i class="fas fa-file-contract"></i>
+            SBD Documents Review
+        </h3>
+        <div class="verification-status @statusClass">
+            <i class="@statusIcon"></i>
+            <span>Status: @Model.SBDVerificationStatus</span>
+        </div>
+    </div>
+
+    <!-- Eligible Supplier Count -->
+    <div id="eligible-supplier-count" style="margin-bottom: 16px; font-weight: 500; color: #00539f;">
+        Eligible Suppliers: <span id="eligible-supplier-value">Loading...</span>
+    </div>
+
+    <!-- Verification Header -->
+    <div class="verification-header">
+        <h4>Are the supplier declarations below correct?</h4>
+        <div class="verification-buttons">
+            <button type="button" class="btn-verify-yes" onclick="verifySBDDocuments(true)">
+                <i class="fas fa-check"></i> Yes
+            </button>
+            <button type="button" class="btn-verify-no" onclick="verifySBDDocuments(false)">
+                <i class="fas fa-times"></i> No
+            </button>
+        </div>
+    </div>
+
+    <!-- Disclosure Information Section -->
+    <div class="disclosure-section">
+        <div class="disclosure-header">
+            <i class="fas fa-info-circle"></i>
+            Disclosure Information
+        </div>
+        <div class="disclosure-content">
+            <!-- Bidder's disclosure (SBD 4) -->
+            <div class="disclosure-question">
+                <div class="question-text">
+                    <strong>Bidder's disclosure (SBD 4)</strong><br>
+                    Any person (natural or juristic) may make an offer or offers in terms of this invitation to bid. In
+                    line with the principles of
+                    transparency, accountability, impartiality, and ethics as enshrined in the Constitution of the
+                    Republic of South Africa and further
+                    expressed in various pieces of legislation, it is required for the bidder to make this declaration
+                    in respect of the details required
+                    hereunder.
+                </div>
+            </div>
+
+            <!-- Question 1 -->
+            <div class="disclosure-question">
+                <div class="question-text">
+                    Is the bidder or any of its directors / trustees / shareholders / members / partners or any person
+                    having a
+                    controlling interest in the enterprise <span style="color: red;">*</span>
+                </div>
+                <div class="answer-display">
+                    <div class="answer-radio selected"></div>
+                    <span class="answer-label">No</span>
+                </div>
+            </div>
+
+            <!-- Question 2 -->
+            <div class="disclosure-question">
+                <div class="question-text">
+                    Do you, or any person connected with the bidder, have a relationship with any person who is employed
+                    by the
+                    procuring institution? <span style="color: red;">*</span>
+                </div>
+                <div class="answer-display">
+                    <div class="answer-radio selected"></div>
+                    <span class="answer-label">No</span>
+                </div>
+            </div>
+
+            <!-- Question 3 -->
+            <div class="disclosure-question">
+                <div class="question-text">
+                    Does the bidder or any of its directors / trustees / shareholders / members / partners or any person
+                    having a
+                    controlling interest in the enterprise have any interest in any other related enterprise whether or
+                    not they are
+                    bidding for this contract? <span style="color: red;">*</span>
+                </div>
+                <div class="answer-display">
+                    <div class="answer-radio selected"></div>
+                    <span class="answer-label">No</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Rejection Message Modal -->
+<div class="modal-overlay" id="rejectionModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h5><i class="fas fa-exclamation-triangle"></i> Send Message to Supplier</h5>
+        </div>
+        <div class="modal-body">
+            <label for="rejectionMessage" style="font-weight: 600; margin-bottom: 8px; display: block;">
+                Please explain why the SBD documents are incorrect:
+            </label>
+            <textarea id="rejectionMessage"
+                placeholder="Enter your message to the supplier explaining what needs to be corrected..."></textarea>
+        </div>
+        <div class="modal-footer">
+            <button type="button" class="btn-modal-cancel" onclick="closeRejectionModal()">Cancel</button>
+            <button type="button" class="btn-modal-send" onclick="sendRejectionMessage()">
+                <i class="fas fa-paper-plane"></i> Send Message
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Hidden fields for form submission -->
+<input type="hidden" id="sbdDocumentsVerified" name="SBDDocumentsVerified"
+    value="@Model.SBDDocumentsVerified.ToString().ToLower()" />
+<input type="hidden" id="sbdVerificationStatus" name="SBDVerificationStatus" value="@Model.SBDVerificationStatus" />
+<input type="hidden" id="sbdRejectionMessage" name="SBDRejectionMessage" value="@Model.SBDRejectionMessage" />
+
+<script>
+    function verifySBDDocuments(approved) {
+        if (approved) {
+            // Mark as verified
+            document.getElementById('sbdDocumentsVerified').value = 'true';
+            document.getElementById('sbdVerificationStatus').value = 'Verified';
+            document.getElementById('sbdRejectionMessage').value = '';
+
+            // Update UI
+            updateVerificationStatus('verified', 'fas fa-check-circle', 'Verified');
+
+            // Show success message
+            showNotification('SBD Documents verified successfully!', 'success');
+        } else {
+            // Show rejection modal
+            document.getElementById('rejectionModal').style.display = 'block';
+        }
+    }
+
+    function closeRejectionModal() {
+        document.getElementById('rejectionModal').style.display = 'none';
+        document.getElementById('rejectionMessage').value = '';
+    }
+
+    function sendRejectionMessage() {
+        const message = document.getElementById('rejectionMessage').value.trim();
+
+        if (!message) {
+            alert('Please enter a message explaining why the documents are incorrect.');
+            return;
+        }
+
+        // Mark as rejected with message
+        document.getElementById('sbdDocumentsVerified').value = 'false';
+        document.getElementById('sbdVerificationStatus').value = 'Rejected - Message Sent';
+        document.getElementById('sbdRejectionMessage').value = message;
+
+        // Update UI
+        updateVerificationStatus('rejected', 'fas fa-times-circle', 'Rejected - Message Sent');
+
+        // Close modal
+        closeRejectionModal();
+
+        // Show success message
+        showNotification('Message sent to supplier successfully!', 'warning');
+    }
+
+    function updateVerificationStatus(statusClass, iconClass, statusText) {
+        const statusElement = document.querySelector('.verification-status');
+        statusElement.className = `verification-status ${statusClass}`;
+        statusElement.innerHTML = `<i class="${iconClass}"></i><span>Status: ${statusText}</span>`;
+    }
+
+    function showNotification(message, type) {
+        // This would integrate with your notification system
+        console.log(`${type.toUpperCase()}: ${message}`);
+        // You can replace this with your actual notification system
+    }
+
+    // ProvinceId must be available in your model
+    var provinceId = @Model.ProvinceId;
+
+    function loadEligibleSupplierCount() {
+        $.ajax({
+            url: '/EvaluationPortal/GetEligibleSupplierCount',
+            type: 'GET',
+            data: { provinceId: provinceId },
+            success: function (response) {
+                if (response && response.success) {
+                    $('#eligible-supplier-value').text(response.totalEligibleSuppliers);
+                } else {
+                    $('#eligible-supplier-value').text('N/A');
+                }
+            },
+            error: function () {
+                $('#eligible-supplier-value').text('Error');
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        loadEligibleSupplierCount();
+    });
+
+    // Close modal when clicking outside
+    document.getElementById('rejectionModal').addEventListener('click', function (e) {
+        if (e.target === this) {
+            closeRejectionModal();
+        }
+    });
+
+    // Close modal with Escape key
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            closeRejectionModal();
+        }
+    });
+</script>

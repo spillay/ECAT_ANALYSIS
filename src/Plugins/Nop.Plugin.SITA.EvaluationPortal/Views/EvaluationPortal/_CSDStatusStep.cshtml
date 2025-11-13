@@ -1,0 +1,403 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@model BidEvaluationWizardModel
+
+<style>
+    /* CSD Status Step Styles */
+    .validation-header {
+        background: #f8f9fa;
+        border: 2px solid #00539f;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+        text-align: center;
+    }
+
+    .validation-header h4 {
+        color: #00539f;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .btn-validate {
+        padding: 12px 40px;
+        border-radius: 6px;
+        font-weight: 600;
+        border: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: #00539f;
+        color: white;
+        min-width: 180px;
+    }
+
+    .btn-validate:hover {
+        background: #003d73;
+        transform: translateY(-1px);
+    }
+
+    .btn-validate:disabled {
+        background: #6c757d;
+        cursor: not-allowed;
+        transform: none;
+    }
+
+    /* Validation Status */
+    .validation-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 13px;
+        float: right;
+        margin-bottom: 20px;
+    }
+
+    .validation-status.validating {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    .validation-status.qualified {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .validation-status.disqualified {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .validation-status.pending {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    /* Step header with status */
+    .step-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        clear: both;
+    }
+
+    .step-header h3 {
+        margin: 0;
+        color: #00539f;
+    }
+
+    /* CSD Results Display */
+    .csd-results {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        overflow: hidden;
+        display: none;
+    }
+
+    .csd-results.show {
+        display: block;
+        animation: fadeIn 0.3s ease-in;
+    }
+
+    @@keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .csd-header {
+        background: #00539f;
+        color: white;
+        padding: 15px 20px;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .csd-content {
+        padding: 20px;
+    }
+
+    .csd-status-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 15px 0;
+        border-bottom: 1px solid #eee;
+    }
+
+    .csd-status-item:last-child {
+        border-bottom: none;
+    }
+
+    .status-label {
+        font-weight: 500;
+        color: #333;
+    }
+
+    .status-value {
+        padding: 6px 12px;
+        border-radius: 4px;
+        font-weight: 600;
+        font-size: 13px;
+    }
+
+    .status-value.disqualified {
+        background: #f8d7da;
+        color: #721c24;
+        border: 1px solid #f5c6cb;
+    }
+
+    .status-value.qualified {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .overall-result {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 6px;
+        text-align: center;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .overall-result.qualified {
+        background: #d4edda;
+        color: #155724;
+        border: 2px solid #c3e6cb;
+    }
+
+    .overall-result.disqualified {
+        background: #f8d7da;
+        color: #721c24;
+        border: 2px solid #f5c6cb;
+    }
+
+    /* Spinner */
+    .spinner {
+        border: 4px solid #f3f3f3;
+        border-top: 4px solid #00539f;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        animation: spin 1s linear infinite;
+        display: inline-block;
+        margin-right: 10px;
+    }
+
+    @@keyframes spin {
+        0% {
+            transform: rotate(0deg);
+        }
+
+        100% {
+            transform: rotate(360deg);
+        }
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .step-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .validation-status {
+            float: none;
+            align-self: flex-end;
+        }
+
+        .btn-validate {
+            width: 200px;
+        }
+
+        .csd-status-item {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+    }
+</style>
+
+<div class="step-content">
+    <!-- Step header with status on the right -->
+    @{
+        var statusClass = Model.CSDStatusValidated ?
+        (Model.CSDOverallResult == "Verified - Qualified" ? "qualified" : "disqualified") :
+        "pending";
+        var statusIcon = Model.CSDStatusValidated ?
+        (Model.CSDOverallResult == "Verified - Qualified" ? "fas fa-check-circle" : "fas fa-times-circle") :
+        "fas fa-clock";
+    }
+
+    <div class="step-header">
+        <h3>
+            <i class="fas fa-certificate"></i>
+            CSD Status Verification
+        </h3>
+        <div class="validation-status @statusClass" id="csdStatus">
+            <i class="@statusIcon" id="csdStatusIcon"></i>
+            <span id="csdStatusText">Status: @Model.CSDValidationStatus</span>
+        </div>
+    </div>
+
+    <!-- Validation Header -->
+    <div class="validation-header" id="validationHeader">
+        <h4>Click the button below to check the supplier status with CSD</h4>
+        <div class="validation-buttons">
+            <button type="button" class="btn-validate" id="validateButton" onclick="validateCSDStatus()">
+                <i class="fas fa-search"></i> Validate
+            </button>
+        </div>
+    </div>
+
+    <!-- CSD Results Display -->
+    <div class="csd-results" id="csdResults">
+        <div class="csd-header">
+            <i class="fas fa-database"></i>
+            CSD Verification Results
+        </div>
+        <div class="csd-content">
+            <div class="csd-status-item">
+                <span class="status-label">(1) Verify and rate bidder "restricted supplier" status - Disqualify the
+                    supplier</span>
+                <span class="status-value disqualified" id="restrictedStatus">Not Restricted</span>
+            </div>
+            <div class="csd-status-item">
+                <span class="status-label">(2) Verify and rate bidder "tender defaulter" status - Disqualify the
+                    supplier</span>
+                <span class="status-value qualified" id="defaulterStatus">Not a Defaulter</span>
+            </div>
+            <div class="csd-status-item">
+                <span class="status-label">(3) Verify and rate bidder "government employee" status - Disqualify the
+                    supplier</span>
+                <span class="status-value qualified" id="employeeStatus">Not a Government Employee</span>
+            </div>
+
+            <div class="overall-result qualified" id="overallResult">
+                <i class="fas fa-check-circle"></i>
+                Verified - Qualified
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function validateCSDStatus() {
+        const button = document.getElementById('validateButton');
+        const statusElement = document.getElementById('csdStatus');
+        const statusIcon = document.getElementById('csdStatusIcon');
+        const statusText = document.getElementById('csdStatusText');
+        const resultsElement = document.getElementById('csdResults');
+        const overallResult = document.getElementById('overallResult');
+
+        // Disable button and show loading
+        button.disabled = true;
+        button.innerHTML = '<div class="spinner"></div> Validating...';
+
+        // Update status to validating
+        statusElement.className = 'validation-status validating';
+        statusIcon.className = 'fas fa-spinner fa-spin';
+        statusText.textContent = 'Status: Validating with CSD...';
+
+        // Simulate API call with 3 second delay
+        setTimeout(() => {
+            // Randomly determine if qualified or disqualified
+            const statuses = [
+                {
+                    qualified: true,
+                    restricted: 'Not Restricted',
+                    defaulter: 'Not a Defaulter',
+                    employee: 'Not a Government Employee'
+                },
+                {
+                    qualified: false,
+                    restricted: 'Restricted Supplier',
+                    defaulter: 'Not a Defaulter',
+                    employee: 'Not a Government Employee'
+                },
+                {
+                    qualified: false,
+                    restricted: 'Not Restricted',
+                    defaulter: 'Tender Defaulter',
+                    employee: 'Not a Government Employee'
+                },
+                {
+                    qualified: false,
+                    restricted: 'Not Restricted',
+                    defaulter: 'Not a Defaulter',
+                    employee: 'Government Employee'
+                }
+            ];
+
+            const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
+
+            // Update individual status items
+            const restrictedElement = document.getElementById('restrictedStatus');
+            const defaulterElement = document.getElementById('defaulterStatus');
+            const employeeElement = document.getElementById('employeeStatus');
+
+            restrictedElement.textContent = randomStatus.restricted;
+            restrictedElement.className = `status-value ${randomStatus.restricted === 'Not Restricted' ? 'qualified' : 'disqualified'}`;
+
+            defaulterElement.textContent = randomStatus.defaulter;
+            defaulterElement.className = `status-value ${randomStatus.defaulter === 'Not a Defaulter' ? 'qualified' : 'disqualified'}`;
+
+            employeeElement.textContent = randomStatus.employee;
+            employeeElement.className = `status-value ${randomStatus.employee === 'Not a Government Employee' ? 'qualified' : 'disqualified'}`;
+
+            // Update overall result
+            const resultClass = randomStatus.qualified ? 'qualified' : 'disqualified';
+            const resultText = randomStatus.qualified ? 'Verified - Qualified' : 'Verified - Disqualified';
+            const resultIcon = randomStatus.qualified ? 'fas fa-check-circle' : 'fas fa-times-circle';
+
+            overallResult.className = `overall-result ${resultClass}`;
+            overallResult.innerHTML = `<i class="${resultIcon}"></i> ${resultText}`;
+
+            // Update main status
+            statusElement.className = `validation-status ${resultClass}`;
+            statusIcon.className = resultIcon;
+            statusText.textContent = `Status: ${resultText}`;
+
+            // Show results and hide button
+            resultsElement.classList.add('show');
+            button.style.display = 'none';
+
+            // Update hidden form fields for form submission
+            updateHiddenFields(randomStatus, resultText);
+
+        }, 3000);
+    }
+
+    function updateHiddenFields(status, overallResult) {
+        // Update model values through hidden fields or AJAX call
+        // This would typically be handled by form submission or AJAX
+        console.log('CSD Validation Complete:', {
+            validated: true,
+            restricted: status.restricted,
+            defaulter: status.defaulter,
+            employee: status.employee,
+            overall: overallResult
+        });
+    }
+</script>
+
+                   
+                   
+                   

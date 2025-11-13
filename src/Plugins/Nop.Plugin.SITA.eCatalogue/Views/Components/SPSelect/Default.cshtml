@@ -1,0 +1,72 @@
+﻿@using Nop.Web.Framework.UI
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Common
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Security
+@using Nop.Core
+@using System
+@using Nop.Plugin.SITA.ECatalogue.Models
+
+@model Event
+@{
+    NopHtml.AddScriptParts(ResourceLocation.Head, "~/Themes/eCatalogue/Content/js/controlflow.js");
+    var controlId = Model.AttributeDBName; // $"checkout_attribute_{Model.Attribute.Id}";
+    var textPrompt = !string.IsNullOrEmpty(Model.Attribute.TextPrompt) ? Model.Attribute.TextPrompt : Model.Attribute.Name;
+    var selectedId = 0;
+    if (Model.Data != null && Model.Data != "")
+    {
+        selectedId = int.Parse(Model.Data);
+    }
+   
+}
+<div>
+    <dl>
+        <dt id="@($"checkout_attribute_label_{Model.Attribute.Id}")">
+            <label class="text-prompt">
+                @textPrompt
+            </label>
+            @if (Model.Attribute.IsRequired)
+            {
+                <span class="required">*</span>
+            }
+        </dt>
+        <dd id="@($"checkout_attribute_input_{Model.Attribute.Id}")">
+            <select name="@(controlId)" id="@(controlId)">
+                @if (!Model.Attribute.IsRequired)
+                {
+                    <option value="0">---</option>
+                }
+                @foreach (var attributeValue in Model.Attribute.Values)
+                {
+                    var attributeName = string.IsNullOrEmpty(attributeValue.PriceAdjustment) ?
+                    attributeValue.Name :
+                    T("ShoppingCart.CheckoutAttributes.PriceAdjustment", attributeValue.Name, attributeValue.PriceAdjustment).Text;
+                    <option selected="@(selectedId == attributeValue.Id)" value="@attributeValue.Id">@attributeName</option>
+                }
+            </select>
+            @Html.HiddenFor(model => model.Admin)
+        </dd>
+    </dl>
+    @* <select id="@Model.ControlId">
+        @foreach (var item in Model.AttributeValues)
+        {
+            <option value="@item.Id">@item.Name</option>
+        }
+    </select> *@
+    
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        console.log("Document is ready");
+
+        document.getElementById('@controlId').addEventListener("change", function (event) {
+            console.log("Selected value: " + event.target.value);
+            console.log("Sibling: " + event.target.nextElementSibling);
+            var subs = event.target.nextElementSibling.value;
+        
+            //var subs = document.getElementById("Admin").value;
+            updateAllSubscribers(subs,event,event.target.value)
+        });
+     });
+</script>

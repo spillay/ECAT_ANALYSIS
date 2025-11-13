@@ -1,0 +1,311 @@
+@model ManagerDashboardModel
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts("Manager Portal");
+}
+
+<div class="page manager-portal-page">
+    <div class="page-title">
+        <h1>@T("SITA.ManagerPortal.Dashboard.Title")</h1>
+    </div>
+
+    <div class="page-body">
+        <!-- Manager Info -->
+        <div class="manager-info alert alert-info">
+            <strong>@T("SITA.ManagerPortal.Dashboard.Welcome"),</strong> @Model.ManagerName
+            @if (Model.TotalPendingCount > 0)
+            {
+                <span class="badge badge-warning ml-3">
+                    @Model.TotalPendingCount @T("SITA.ManagerPortal.Dashboard.PendingApproval")
+                </span>
+            }
+        </div>
+
+        <!-- Status Filter Tabs -->
+        <div class="status-filter-tabs mb-3">
+            <ul class="nav nav-tabs">
+                <li class="nav-item">
+                    <a class="nav-link @(Model.FilterStatus == "PendingApproval" ? "active" : "")" 
+                       href="@Url.RouteUrl("ManagerPortal", new { filterStatus = "PendingApproval" })">
+                        @T("SITA.ManagerPortal.Status.PendingApproval")
+                        @if (Model.FilterStatus == "PendingApproval")
+                        {
+                            <span class="badge badge-pill badge-secondary">@Model.PendingRFQs.Count</span>
+                        }
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.FilterStatus == "Approved" ? "active" : "")" 
+                       href="@Url.RouteUrl("ManagerPortal", new { filterStatus = "Approved" })">
+                        @T("SITA.ManagerPortal.Status.Approved")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(Model.FilterStatus == "Rejected" ? "active" : "")" 
+                       href="@Url.RouteUrl("ManagerPortal", new { filterStatus = "Rejected" })">
+                        @T("SITA.ManagerPortal.Status.Rejected")
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link @(string.IsNullOrEmpty(Model.FilterStatus) || Model.FilterStatus == "All" ? "active" : "")" 
+                       href="@Url.RouteUrl("ManagerPortal", new { filterStatus = "" })">
+                        @T("SITA.ManagerPortal.Status.All")
+                    </a>
+                </li>
+            </ul>
+        </div>
+
+        @if (Model.PendingRFQs.Any())
+        {
+            <!-- RFQ Table -->
+            <div class="rfq-table-container">
+                <table class="table table-striped table-hover">
+                    <thead class="thead-dark">
+                        <tr>
+                            <th>@T("SITA.ManagerPortal.Table.RFQNumber")</th>
+                            <th>@T("SITA.ManagerPortal.Table.Title")</th>
+                            <th>@T("SITA.ManagerPortal.Table.Department")</th>
+                            <th>@T("SITA.ManagerPortal.Table.Buyer")</th>
+                            <th>@T("SITA.ManagerPortal.Table.SubmittedDate")</th>
+                            <th>@T("SITA.ManagerPortal.Table.DaysPending")</th>
+                            <th>@T("SITA.ManagerPortal.Table.Status")</th>
+                            <th>@T("SITA.ManagerPortal.Table.Actions")</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var rfq in Model.PendingRFQs)
+                        {
+                            <tr>
+                                <td>
+                                    <strong>@rfq.RfqNumber</strong>
+                                </td>
+                                <td>
+                                    @rfq.Title
+                                    @if (rfq.BudgetAmount.HasValue)
+                                    {
+                                        <br />
+                                        <small class="text-muted">
+                                            @T("SITA.ManagerPortal.Table.Budget"): @rfq.BudgetAmount.Value.ToString("C")
+                                        </small>
+                                    }
+                                </td>
+                                <td>@rfq.Department</td>
+                                <td>
+                                    @rfq.BuyerName
+                                    <br />
+                                    <small class="text-muted">@rfq.BuyerEmail</small>
+                                </td>
+                                <td>@rfq.SubmittedForApprovalOnUtc.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    @if (rfq.DaysPending > 5)
+                                    {
+                                        <span class="badge badge-danger">@rfq.DaysPending @T("SITA.ManagerPortal.Table.Days")</span>
+                                    }
+                                    else if (rfq.DaysPending > 2)
+                                    {
+                                        <span class="badge badge-warning">@rfq.DaysPending @T("SITA.ManagerPortal.Table.Days")</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-info">@rfq.DaysPending @T("SITA.ManagerPortal.Table.Days")</span>
+                                    }
+                                </td>
+                                <td>
+                                    @switch (rfq.Status)
+                                    {
+                                        case Nop.Plugin.SITA.Core.Domain.RfqStatus.PendingApproval:
+                                            <span class="badge badge-warning">@rfq.StatusText</span>
+                                            break;
+                                        case Nop.Plugin.SITA.Core.Domain.RfqStatus.Prepared:
+                                            <span class="badge badge-success">@rfq.StatusText</span>
+                                            break;
+                                        case Nop.Plugin.SITA.Core.Domain.RfqStatus.Rejected:
+                                            <span class="badge badge-danger">@rfq.StatusText</span>
+                                            break;
+                                        default:
+                                            <span class="badge badge-secondary">@rfq.StatusText</span>
+                                            break;
+                                    }
+                                </td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a href="@Url.RouteUrl("ManagerPortalViewRFQ", new { id = rfq.Id })" 
+                                           class="btn btn-sm btn-primary" 
+                                           title="@T("SITA.ManagerPortal.Button.View")">
+                                            <i class="fas fa-eye"></i> @T("SITA.ManagerPortal.Button.View")
+                                        </a>
+                                        
+                                        @if (rfq.Status == Nop.Plugin.SITA.Core.Domain.RfqStatus.PendingApproval)
+                                        {
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-success approve-rfq" 
+                                                    data-rfq-id="@rfq.Id"
+                                                    data-rfq-number="@rfq.RfqNumber"
+                                                    title="@T("SITA.ManagerPortal.Button.Approve")">
+                                                <i class="fas fa-check"></i> @T("SITA.ManagerPortal.Button.Approve")
+                                            </button>
+                                            
+                                            <button type="button" 
+                                                    class="btn btn-sm btn-danger reject-rfq" 
+                                                    data-rfq-id="@rfq.Id"
+                                                    data-rfq-number="@rfq.RfqNumber"
+                                                    title="@T("SITA.ManagerPortal.Button.Reject")">
+                                                <i class="fas fa-times"></i> @T("SITA.ManagerPortal.Button.Reject")
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="no-data alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                @T("SITA.ManagerPortal.Dashboard.NoRFQs")
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Rejection Reason Modal -->
+<div class="modal fade" id="rejectModal" tabindex="-1" role="dialog" aria-labelledby="rejectModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="rejectModalLabel">@T("SITA.ManagerPortal.Reject.Title")</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p>@T("SITA.ManagerPortal.Reject.ConfirmMessage") <strong id="rfqNumberDisplay"></strong>?</p>
+                <div class="form-group">
+                    <label for="rejectionReason">@T("SITA.ManagerPortal.Reject.ReasonLabel")</label>
+                    <textarea class="form-control" id="rejectionReason" rows="4" 
+                              placeholder="@T("SITA.ManagerPortal.Reject.ReasonPlaceholder")" required></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">@T("SITA.ManagerPortal.Button.Cancel")</button>
+                <button type="button" class="btn btn-danger" id="confirmRejectBtn">@T("SITA.ManagerPortal.Button.ConfirmReject")</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        var currentRfqId = 0;
+
+        // Approve RFQ
+        $('.approve-rfq').click(function() {
+                var rfqId = $(this).data('rfq-id');
+                var rfqNumber = $(this).data('rfq-number');
+                
+                if (confirm('@T("SITA.ManagerPortal.Approve.ConfirmMessage")' + ' ' + rfqNumber + '?')) {
+                    $.ajax({
+                        url: '@Url.RouteUrl("ManagerPortalApprove", new { id = "__ID__" })'.replace('__ID__', rfqId),
+                        type: 'POST',
+                        success: function(response) {
+                            if (response.success) {
+                                location.reload();
+                            } else {
+                                alert(response.message);
+                            }
+                        },
+                        error: function() {
+                            alert('@T("SITA.ManagerPortal.Error.GeneralError")');
+                        }
+                    });
+                }
+            });
+
+            // Show rejection modal
+            $('.reject-rfq').click(function() {
+                currentRfqId = $(this).data('rfq-id');
+                var rfqNumber = $(this).data('rfq-number');
+                
+                $('#rfqNumberDisplay').text(rfqNumber);
+                $('#rejectionReason').val('');
+                $('#rejectModal').modal('show');
+            });
+
+            // Confirm rejection
+            $('#confirmRejectBtn').click(function() {
+                var rejectionReason = $('#rejectionReason').val().trim();
+                
+                if (!rejectionReason) {
+                    alert('@T("SITA.ManagerPortal.Reject.ReasonRequired")');
+                    return;
+                }
+
+                $.ajax({
+                    url: '@Url.RouteUrl("ManagerPortalReject")',
+                    type: 'POST',
+                    data: {
+                        rfqId: currentRfqId,
+                        rejectionReason: rejectionReason
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            $('#rejectModal').modal('hide');
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('@T("SITA.ManagerPortal.Error.GeneralError")');
+                    }
+                });
+            });
+        });
+</script>
+
+<style>
+    .manager-portal-page .manager-info {
+        font-size: 1.1em;
+        margin-bottom: 20px;
+    }
+
+    .manager-portal-page .status-filter-tabs {
+        border-bottom: 2px solid #dee2e6;
+    }
+
+    .manager-portal-page .rfq-table-container {
+        overflow-x: auto;
+    }
+
+    .manager-portal-page table {
+        font-size: 0.9em;
+    }
+
+    .manager-portal-page .btn-group .btn {
+        margin-right: 2px;
+    }
+
+    .manager-portal-page .no-data {
+        text-align: center;
+        padding: 40px;
+        font-size: 1.1em;
+    }
+
+    @@media (max-width: 768px) {
+        .manager-portal-page table {
+            font-size: 0.8em;
+        }
+        
+        .manager-portal-page .btn-group {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .manager-portal-page .btn-group .btn {
+            margin-bottom: 2px;
+        }
+    }
+</style>

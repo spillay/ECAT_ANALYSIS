@@ -1,0 +1,225 @@
+@model Nop.Plugin.SITA.SupplierPortal.Models.BidSubmissionWizardModel
+
+<div class="step-content">
+    <!-- Page Header -->
+    <div class="step-header">
+        <div class="display-6 text-success mb-3">
+            <i class="fas fa-clipboard-check"></i>
+        </div>
+        <h2 class="text-dark mb-2">Terms & Conditions</h2>
+    </div>
+
+    <!-- Questionnaire Summary -->
+    @if (Model.DisclosureQuestions != null && Model.DisclosureQuestions.Any())
+    {
+        <div class="enhanced-card">
+            <div class="enhanced-card-header">
+                <h5>
+                    <i class="fas fa-clipboard-list"></i>
+                    Disclosure Information Summary
+                </h5>
+            </div>
+            <div class="enhanced-card-body">
+                @{
+                    ViewData["ContextType"] = "RFQSubmission";
+                    ViewData["ContextId"] = (ViewBag.SubmissionId ?? 0).ToString();
+                    ViewData["Responses"] = Model.DisclosureResponses;
+                    ViewData["ReadOnly"] = true;
+                }
+                @await Html.PartialAsync("~/Plugins/SITA.SupplierPortal/Views/Shared/RFQQuestionnaire/_RFQQuestionnaire.cshtml", Model.DisclosureQuestions.ToList())
+            </div>
+        </div>
+    }
+
+    <!-- Enhanced Pricing Summary -->
+    @if (Model.OrderItems != null && Model.OrderItems.Any())
+    {
+        <div class="enhanced-card pricing-summary-container">
+            <div class="enhanced-card-header">
+                <h5>
+                    <i class="fas fa-calculator"></i>
+                    Pricing Summary
+                </h5>
+            </div>
+            <div class="enhanced-card-body">
+                <div class="table-responsive">
+                    <table class="table table-enhanced">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th class="text-end">Quantity</th>
+                                <th class="text-end">Unit Price</th>
+                                <th class="text-end">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <tr>
+                                    <td data-label="Product">@item.ProductName</td>
+                                    <td data-label="Quantity" class="text-end">@item.Quantity</td>
+                                    <td data-label="Unit Price" class="text-end">R @(item.UnitPrice?.ToString("N2") ?? "0.00")</td>
+                                    <td data-label="Total" class="text-end fw-semibold">R @((item.TotalPrice)?.ToString("N2") ?? "0.00")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="pricing-total-highlight">
+                    <div class="total-label">Total Bid Amount</div>
+                    <div class="total-amount">R @(Model.OrderItems.Sum(x => x.TotalPrice ?? 0).ToString("N2"))</div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- Enhanced Legal Agreement -->
+    <div class="legal-agreement-container">
+        @* <div class="legal-intro-card">
+            <div class="legal-intro-header">
+                <div class="display-6">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h4>Legal Agreement for Bid Submission</h4>
+            </div>
+            <p class="legal-intro-text">By submitting this bid, you legally agree to all terms below. Please review each section carefully.</p>
+        </div> *@
+        <div class="legal-intro-card">
+            <p class="legal-intro-text"><strong>Legal Agreement for Bid Submission:</strong> By submitting this bid, you legally agree to all terms below. Please review each section carefully.</p>
+        </div>
+        
+        <div class="legal-items-grid">
+            <div class="legal-item-card expandable" onclick="toggleLegalItem(this)">
+                <div class="legal-item-header">
+                    <div class="legal-icon-enhanced">
+                        <i class="fas fa-check"></i>
+                    </div>
+                    <div class="legal-item-content">
+                        <h6>RFQ Compliance</h6>
+                        <p>Comply with all RFQ requirements and specifications</p>
+                    </div>
+                </div>
+                <div class="legal-item-details">
+                    <p>You agree to fully comply with all terms, conditions, and specifications outlined in the Request for Quotation (RFQ) document. This includes technical requirements, delivery schedules, and quality standards.</p>
+                    <a href="#" class="help-link-enhanced">What is an RFQ? <i class="fas fa-external-link-alt"></i></a>
+                </div>
+            </div>
+            
+            <div class="legal-item-card expandable" onclick="toggleLegalItem(this)">
+                <div class="legal-item-header">
+                    <div class="legal-icon-enhanced">
+                        <i class="fas fa-handshake"></i>
+                    </div>
+                    <div class="legal-item-content">
+                        <h6>Price Commitment</h6>
+                        <p>Honor the quoted prices for the specified period</p>
+                    </div>
+                </div>
+                <div class="legal-item-details">
+                    <p>The prices quoted in this bid are binding and must be honored for the entire contract period. Price changes are only permitted under pre-agreed circumstances outlined in the contract terms.</p>
+                </div>
+            </div>
+            
+            <div class="legal-item-card expandable" onclick="toggleLegalItem(this)">
+                <div class="legal-item-header">
+                    <div class="legal-icon-enhanced">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="legal-item-content">
+                        <h6>Timely Delivery</h6>
+                        <p>Deliver goods/services within the committed timeframe</p>
+                    </div>
+                </div>
+                <div class="legal-item-details">
+                    <p>You commit to delivering all goods and services within the specified timeframes. Delays must be communicated immediately with valid justification and mitigation plans.</p>
+                </div>
+            </div>
+            
+            <div class="legal-item-card expandable" onclick="toggleLegalItem(this)">
+                <div class="legal-item-header">
+                    <div class="legal-icon-enhanced">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <div class="legal-item-content">
+                        <h6>Confidentiality</h6>
+                        <p>Maintain confidentiality of all RFQ-related information</p>
+                    </div>
+                </div>
+                <div class="legal-item-details">
+                    <p>All information received during the RFQ process must be kept strictly confidential and not shared with third parties without written permission.</p>
+                </div>
+            </div>
+            
+            <div class="legal-item-card expandable" onclick="toggleLegalItem(this)">
+                <div class="legal-item-header">
+                    <div class="legal-icon-enhanced">
+                        <i class="fas fa-certificate"></i>
+                    </div>
+                    <div class="legal-item-content">
+                        <h6>Accuracy</h6>
+                        <p>Provide accurate and truthful information in all submissions</p>
+                    </div>
+                </div>
+                <div class="legal-item-details">
+                    <p>All information provided in this bid submission is accurate, complete, and truthful. False or misleading information may result in bid disqualification and legal consequences.</p>
+                </div>
+            </div>
+            
+            <div class="legal-item-card expandable" onclick="toggleLegalItem(this)">
+                <div class="legal-item-header">
+                    <div class="legal-icon-enhanced">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <div class="legal-item-content">
+                        <h6>Fair Evaluation</h6>
+                        <p>Accept our evaluation criteria and decision-making process</p>
+                    </div>
+                </div>
+                <div class="legal-item-details">
+                    <p>You acknowledge and accept that SITA will evaluate all bids fairly based on predetermined criteria. The decision process is final and binding.</p>
+                    <a href="#" class="help-link-enhanced">About SITA <i class="fas fa-external-link-alt"></i></a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="important-notice-enhanced">
+            <div class="notice-content-enhanced">
+                <i class="fas fa-info-circle notice-icon-enhanced"></i>
+                <div class="notice-text-enhanced">
+                    <strong>Important Notice:</strong> This submission becomes legally binding once accepted by SITA.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Enhanced Submission Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="submission-section-enhanced">
+                <div class="form-check-enhanced">
+                    @Html.CheckBoxFor(m => m.AcceptTermsAndConditions, new { @class = "form-check-input-enhanced", required = "required", id = "AcceptTermsAndConditions" })
+                    @Html.LabelFor(m => m.AcceptTermsAndConditions, "I have read, understood, and accept all terms and conditions above. I confirm that all information provided is accurate and I am authorized to submit this bid on behalf of my organization.", new { @class = "form-check-label-enhanced" })
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Toggle legal item expansion
+        window.toggleLegalItem = function(element) {
+            element.classList.toggle('expanded');
+        };
+
+        // Validate final submission (keeping original functionality)
+        $('#final-submit-btn').on('click', function(e) {
+            if (!$('#AcceptTermsAndConditions').is(':checked')) {
+                e.preventDefault();
+                alert('Please accept the terms and conditions before submitting your bid.');
+                return false;
+            }
+        });
+    });
+</script>

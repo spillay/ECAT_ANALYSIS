@@ -1,0 +1,527 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@using Nop.Plugin.SITA.EvaluationPortal.Models.EvaluationSteps
+@model EvaluationWizardModel
+@{
+    var adminModel = Model.CurrentStepModel as AdministrativeStepModel;
+}
+<div class="evaluation-step-content">
+    <h3>
+        <i class="fas fa-clipboard-check"></i>
+        Step 1: Administrative Evaluation 
+    </h3>
+
+    <div class="alert alert-info" style="margin-bottom: 1rem;">
+        <i class="fas fa-info-circle"></i>
+        <strong>Administrative Evaluation :</strong> Review each bid for administrative compliance including CSD
+        registration and tax compliance.
+    </div>
+
+    @*
+        20251106: THIS WAS CHANGED DURING MOCK EXERCISE
+        <strong>Administrative Evaluation :</strong> Review each bid for administrative compliance including CSD
+        registration, tax compliance, BEE certificates, and banking details.
+    *@
+
+    @if (Model.StepBids?.Any() == true)
+    {
+        @*Todo: // Review this later and improve the layout *@
+        @* <div class="evaluation-summary-stats mb-4">
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-number">@Model.StepBids.Count</div>
+                        <div class="stat-label">Total Bids</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-number text-success">@Model.StepBids.Count(b => b.IsQualified)</div>
+                        <div class="stat-label">Qualified</div>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="stat-card">
+                        <div class="stat-number text-danger">
+                            @Model.StepBids.Count(b => !b.IsQualified && !string.IsNullOrEmpty(b.EvaluationStatus))
+                        </div>
+                        <div class="stat-label">Disqualified</div>
+                    </div>
+                </div>
+            </div>
+        </div> *@
+        <div style="margin-bottom: 1rem; display: flex; justify-content: flex-end; gap: 8px;">
+            <button type="button" class="sita-btn sita-btn-primary" id="start-admin-evaluation">
+                <i class="fas fa-play" id="start-admin-icon"></i>
+                <i class="fas fa-spinner fa-spin" id="start-admin-spinner" style="display: none;"></i>
+                <span id="start-admin-text">Start Administrative Evaluation</span>
+            </button>
+            @if (adminModel.AdministrativeEvaluationStartDate != null)
+            {
+                <a href="@Url.Action("DownloadAdministrativeReport", "EvaluationWizard", new { rfqId = Model.RFQId })"
+                   class="sita-btn sita-btn-secondary">
+                    <i class="fas fa-print"></i> Download Report
+                </a>
+            }
+        </div>
+
+        @if (adminModel.AdministrativeEvaluationStartDate != null && adminModel?.BidsTable != null)
+        {
+          
+            @await Html.SitaDataTableAsync(adminModel.BidsTable)
+          
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <strong>No table data available.</strong><br>
+            </div>
+        }
+        <!-- TO ALLOW DOCUMENT DOWNLOAD FOR MOCK EXERCISE -->
+        <div class="fieldset">
+            <h4><i class="fas fa-file-alt"></i> Bid Documents</h4>
+            <div id="rfq-documents">
+                <p>Loading documents...</p>
+            </div>
+        </div>
+        <div class="evaluation-step-summary mt-4">
+            <div class="alert alert-light">
+                <h5><i class="fas fa-chart-pie"></i> Administrative Evaluation Summary</h5>
+                <p class="mb-2">
+                    <strong>Progress:</strong>
+                    @{
+                        var evaluatedCount = Model.StepBids.Count(b => b.IsQualified ||
+                        !string.IsNullOrEmpty(b.EvaluationStatus));
+                        var progressPercent = Model.StepBids.Any()
+                        ? (int)Math.Round((double)evaluatedCount / Model.StepBids.Count * 100)
+                        : 0;
+                    }
+                    @evaluatedCount of @Model.StepBids.Count bids evaluated (@progressPercent%)
+                </p>
+                @if (progressPercent == 100)
+                {
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Administrative evaluation complete!</strong> You can now proceed to the Technical evaluation
+                        step.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-warning mt-3">
+                        <i class="fas fa-clock"></i>
+                        <strong>Administrative evaluation in progress.</strong> Please evaluate all bids before proceeding to
+                        the next step.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>No bids found</strong> for this RFQ. Please ensure bids have been submitted before starting the
+            evaluation process.
+        </div>
+    }
+</div>
+<style>
+    /* Administrative Step Styles */
+    .evaluation-summary-stats .stat-card {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        padding: 20px;
+        text-align: center;
+        margin-bottom: 16px;
+    }
+
+    .evaluation-summary-stats .stat-number {
+        font-size: 32px;
+        font-weight: bold;
+        margin-bottom: 4px;
+    }
+
+    .evaluation-summary-stats .stat-label {
+        font-size: 14px;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-weight: 500;
+    }
+
+    .evaluation-bids-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.06);
+    }
+
+        .evaluation-bids-table thead th {
+            background: var(--sita-primary);
+            color: white;
+            border: none;
+            padding: 16px;
+            font-weight: 600;
+            font-size: 14px;
+            text-align: left;
+        }
+
+        .evaluation-bids-table tbody td {
+            padding: 16px;
+            border-bottom: 1px solid #f0f0f0;
+            vertical-align: middle;
+        }
+
+        .evaluation-bids-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .evaluation-bids-table tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+    .currency {
+        font-weight: 600;
+        color: var(--sita-primary);
+    }
+
+    .btn-group .btn {
+        margin-right: 4px;
+    }
+
+        .btn-group .btn:last-child {
+            margin-right: 0;
+        }
+</style>
+
+<script>
+        function viewSBDDocuments(bidId) {
+            // Use the existing evaluateSBDForms function from Index.cshtml
+            // This will open the SBD Forms questionnaire popup using the established infrastructure
+            var rfqId = @Model.RFQId; // Get RFQ ID from the current model
+            // Check if the global evaluateSBDForms function exists (from Index.cshtml)
+            if (typeof evaluateSBDForms === 'function') {
+                evaluateSBDForms(bidId, rfqId);
+            } else {
+                // Fallback: call evaluateQuestionnaire directly
+                if (typeof evaluateQuestionnaire === 'function') {
+                    evaluateQuestionnaire(bidId, rfqId, 'RFQDisclosure', 'SBD Forms');
+                } else {
+                    alert('SBD evaluation functionality is not available. Please refresh the page and try again.');
+                }
+            }
+        }
+        function evaluateBid(bidId, isQualified, reason) {
+            if (confirm('Are you sure you want to ' + (isQualified ? 'qualify' : 'disqualify') + ' this bid?')) {
+                $.ajax({
+                    url: '@Url.Action("StartAdministrativeEvaluationWizard", "EvaluationWizard")',
+                    type: 'POST',
+                    data: {
+                        rfqId: @Model.RFQId,
+                        bidId: bidId,
+                        isQualified: isQualified,
+                        disqualificationReason: reason,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function (result) {
+                        if (result.success) {
+                            // Refresh the page to show updated status
+                            window.location.reload();
+                        } else {
+                            alert('Error: ' + result.message);
+                        }
+                    },
+                    error: function () {
+                        alert('An error occurred while processing the evaluation.');
+                    }
+                });
+            }
+        }
+        function showDisqualificationModal(bidId, bidReference) {
+            const reason = prompt('Please provide a reason for disqualifying bid ' + bidReference + ':');
+            if (reason && reason.trim() !== '') {
+                evaluateBid(bidId, false, reason.trim());
+            }
+        }
+        function viewEvaluationReasons(bidId) {
+            // This could open a modal showing evaluation history/reasons
+            alert('View evaluation reasons functionality - to be implemented');
+        }
+        // Function to show evaluation details popup (kept for compatibility with existing CSD Results button)
+        function showEvaluationDetails(bidId) {
+            console.log('showEvaluationDetails called with bidId:', bidId);
+            $.ajax({
+                url: '@Url.Action("GetBidStatusDetails", "EvaluationPortal")',
+                type: 'GET',
+                data: { bidId: bidId },
+                success: function (response) {
+                    console.log('AJAX response:', response);
+                    if (response.success) {
+                        showEvaluationPopup(response.evaluation);
+                    } else {
+                        console.error('Failed to load evaluation details:', response.message);
+                        alert('Failed to load evaluation details: ' + response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    console.error('AJAX error:', xhr, status, error);
+                    alert('Failed to load evaluation details. Please try again.');
+                }
+            });
+        }
+        // Function to display evaluation details in a popup (kept for compatibility with existing CSD Results button)
+        function showEvaluationPopup(evaluation) {
+            var popupHtml = `
+                <div id="evaluation-popup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+                    <div class="popup-content" style="background: white; border-radius: 8px; padding: 24px; max-width: 600px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 16px;">
+                            <h3 style="margin: 0; color: #00539f;">CSD Evaluation Details</h3>
+                            <button class="close-popup-btn" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+                        </div>
+
+                        <div style="margin-bottom: 16px;">
+                            <strong>Supplier:</strong> ${evaluation.supplierName}
+                        </div>
+
+                        <div style="margin-bottom: 16px;">
+                            <strong>Evaluation Status:</strong>
+                            <span class="status-badge ${evaluation.statusClass}" style="margin-left: 8px;">
+                                ${evaluation.evaluationStatus}
+                            </span>
+                        </div>
+
+                        <div style="margin-bottom: 16px;">
+                            <strong>Evaluation Date:</strong> ${evaluation.evaluationDate}
+                        </div>`;
+
+            if (evaluation.administrativeResults) {
+                popupHtml += `
+                        <div style="margin-bottom: 20px;">
+    <h4 style="color: #00539f; margin-bottom: 12px;">Results</h4>
+                            <div style="background: #f8f9fa; padding: 12px; border-radius: 4px;">
+                                <div style="margin-bottom: 8px;">
+                                    <strong>CSD Registration:</strong>
+                                    <span style="color: ${evaluation.administrativeResults.isCsdRegistered ? '#28a745' : '#dc3545'};">
+                                        ${evaluation.administrativeResults.isCsdRegistered ? '✓ Registered' : '✗ Not Registered'}
+                                    </span>
+                                </div>
+                                <div style="margin-bottom: 8px;">
+                                    <strong>Tax Compliance:</strong>
+                                    <span style="color: ${evaluation.administrativeResults.isTaxCompliant ? '#28a745' : '#dc3545'};">
+                                        ${evaluation.administrativeResults.isTaxCompliant ? '✓ Compliant' : '✗ Non-Compliant'}
+                                    </span>
+                                </div>
+                                <div style="margin-bottom: 8px;">
+                                    <strong>Banking Details:</strong>
+                                    <span style="color: ${evaluation.administrativeResults.hasValidBankAccount ? '#28a745' : '#dc3545'};">
+                                        ${evaluation.administrativeResults.hasValidBankAccount ? '✓ Valid' : '✗ Invalid'}
+                                    </span>
+                                </div>
+                                <div style="margin-bottom: 8px;">
+                                    <strong>Restriction Status:</strong>
+                                    <span style="color: ${!evaluation.administrativeResults.isRestricted ? '#28a745' : '#dc3545'};">
+                                        ${!evaluation.administrativeResults.isRestricted ? '✓ Not Restricted' : '✗ Restricted'}
+                                    </span>
+                                </div>`;
+                if (evaluation.administrativeResults.failureReasons) {
+                    popupHtml += `
+                                <div style="margin-top: 12px; padding: 8px; background: #f8d7da; border-radius: 4px;">
+                                    <strong>Failure Reasons:</strong><br>
+                                    <span style="color: #721c24;">${evaluation.administrativeResults.failureReasons}</span>
+                                </div>`;
+                }
+
+                // Add government employee check section
+                popupHtml += `
+                            <div style="margin-top: 20px; padding: 16px; background: #e9ecef; border-radius: 4px;">
+                            
+                                <p style="margin-bottom: 12px;">government employee?</p>
+                                <div class="btn-group" role="group">
+                                    <button onclick="handleGovernmentEmployeeResponse(${evaluation.bidId}, true)" 
+                                            class="sita-btn btn-sm btn-success" style="margin-right: 8px;">
+                                        <i class="fas fa-check"></i> Yes
+                                    </button>
+                                    <button onclick="handleGovernmentEmployeeResponse(${evaluation.bidId}, false)" 
+                                            class="sita-btn btn-sm btn-danger">
+                                        <i class="fas fa-times"></i> No
+                                    </button>
+                                </div>
+                            </div>`;
+
+                popupHtml += `
+                            </div>
+                        </div>`;
+            }
+
+            popupHtml += `
+                        <div style="text-align: right; margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee;">
+                            <button class="close-popup-btn" style="background: #6c757d; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Close</button>
+                        </div>
+                    </div>
+                </div>`;
+
+            // Add the popup to the DOM
+            $('body').append(popupHtml);
+
+            // Add the government employee response handler function
+            window.handleGovernmentEmployeeResponse = function(bidId, isGovernmentEmployee) {
+                if (isGovernmentEmployee) {
+                    evaluateBid(bidId, true, 'Administrative evaluation passed - Government employee');
+                } else {
+                    evaluateBid(bidId, false, 'Disqualified - Non-government employee');
+                }
+                closeEvaluationPopup();
+            };
+
+            // Bind close events
+            $('#evaluation-popup .close-popup-btn').on('click', function() {
+                closeEvaluationPopup();
+            });
+
+            // Allow clicking the backdrop to close
+            $('#evaluation-popup').on('click', function(e) {
+                if (e.target === this) {
+                    closeEvaluationPopup();
+                }
+            });
+        }
+        // Function to close evaluation popup (kept for compatibility with existing CSD Results button)
+        function closeEvaluationPopup() {
+            console.log('Closing evaluation popup...');
+            $('#evaluation-popup').off(); // Remove all event handlers
+            $('#evaluation-popup').remove();
+            console.log('Evaluation popup closed.');
+        }
+        // Event delegation for CSD Results button (kept for compatibility with existing CSD Results button)
+        $(document).on('click', '.btn-view-details', function () {
+            var bidId = $(this).data('bid-id');
+            showEvaluationDetails(bidId);
+        });
+        $('#start-admin-evaluation').click(function () {
+            var $button = $(this);
+            var $icon = $('#start-admin-icon');
+            var $spinner = $('#start-admin-spinner');
+            var $text = $('#start-admin-text');
+            // Disable button and show loading state
+            $button.prop('disabled', true);
+            $icon.hide();
+            $spinner.show();
+            $text.text('Starting Evaluation...');
+            // update to use EvaluationWizardController.StartAdminEvaluation
+            $.ajax({
+                url: '@Url.Action("StartAdminEvaluation", "EvaluationWizard")',
+                type: 'POST',
+                data: {
+                    rfqId: @Model.RFQId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function (response) {
+                    console.log('AdminEvalResponse', response);
+                    if (response.success) {
+                        // Show success state briefly before refresh
+                        $spinner.hide();
+                        $('#start-admin-icon').removeClass('fa-play').addClass('fa-check');
+                        $('#start-admin-icon').show();
+                        $text.text('Evaluation Started!');
+                        // Refresh the page after a brief delay
+                        setTimeout(function () {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        // Reset button state on error
+                        $button.prop('disabled', false);
+                        $spinner.hide();
+                        $icon.show();
+                        $text.text('Start Administrative Evaluation');
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function (xhr, status, error) {
+                    // Reset button state on error
+                    $button.prop('disabled', false);
+                    $spinner.hide();
+                    $icon.show();
+                    $text.text('Start Administrative Evaluation');
+                    alert('Error starting administrative evaluation: ' + error);
+                }
+            });
+        });
+</script>
+@*<script>
+    $(document).ready(function () {
+        const rfqId = @Model.RFQId;
+
+        $.ajax({
+            url: '@Url.Action("GetRfqDocuments", "EvaluationWizard")', 
+            type: 'GET',
+            data: { rfqId },
+            success: function (response) {
+                if (response.success && response.documents.length > 0) {
+                    let html = '<table class="table table-striped table-sm">';
+                    html += '<thead><tr><th>Type</th><th>File Name</th><th>Action</th></tr></thead><tbody>';
+
+                    response.documents.forEach(doc => {
+                        html += `
+                            <tr>
+                                <td>${doc.type}</td>
+                                <td>${doc.name}</td>
+                                <td>
+                                    <a href="${doc.url}" class="btn btn-sm btn-primary" target="_blank">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                </td>
+                            </tr>`;
+                    });
+
+                    html += '</tbody></table>';
+                    $('#rfq-documents').html(html);
+                } else {
+                    $('#rfq-documents').html('<div class="alert alert-warning">No documents found for this RFQ.</div>');
+                }
+            },
+            error: function (xhr, status, error) {
+                $('#rfq-documents').html('<div class="alert alert-danger">Failed to load documents.</div>');
+            }
+        });
+    });
+</script>*@
+<script>
+    $(document).ready(function () {
+        const rfqId = @Model.RFQId;
+
+        $.ajax({
+            url: '@Url.Action("GetRfqDocuments", "EvaluationWizard")',
+            type: 'GET',
+            data: { rfqId },
+            success: function (response) {
+                if (response.success && response.documents.length > 0) {
+                    let html = '<table class="table table-striped table-sm">';
+                    html += '<thead><tr><th>Type</th><th>File Name</th><th>Action</th></tr></thead><tbody>';
+
+                    response.documents.forEach(doc => {
+                        html += `
+                            <tr>
+                                <td>${doc.type}</td>
+                                <td style="text-align: center;">${doc.name}</td>
+                                <td style="text-align: center;">
+                                    <a href="${doc.url}" class="btn btn-sm btn-primary" target="_blank">
+                                        <i class="fas fa-download"></i> Download
+                                    </a>
+                                </td>
+                            </tr>`;
+                    });
+
+                    html += '</tbody></table>';
+                    $('#rfq-documents').html(html);
+                } else {
+                    $('#rfq-documents').html('<div class="alert alert-warning">No documents found for this RFQ.</div>');
+                }
+            },
+            error: function () {
+                $('#rfq-documents').html('<div class="alert alert-danger">Failed to load documents.</div>');
+            }
+        });
+    });
+</script>

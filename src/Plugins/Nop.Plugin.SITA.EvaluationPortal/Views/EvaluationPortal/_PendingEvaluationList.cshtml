@@ -1,0 +1,44 @@
+@model PendingEvaluationModel
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+
+@if (Model?.RFQs?.Any() == true)
+{
+    foreach (var rfqData in Model.RFQs)
+    {
+        var rfqCard = new SitaRfqCardModel
+        {
+            Title = $"RFQ # {rfqData.RfqNumber} - {rfqData.Title}",
+            Status = rfqData.Status,
+            StatusClass = rfqData.StatusClass
+        };
+        
+        rfqCard.AddDetail("Created Date", rfqData.CreatedOnUtc.ToString("MMM dd, yyyy"), "fas fa-calendar-alt");
+        rfqCard.AddDetail("Department", string.IsNullOrEmpty(rfqData.Department) ? "Not specified" : rfqData.Department, "fas fa-building");
+        
+        if (rfqData.SubmissionDeadline.HasValue)
+        {
+            rfqCard.AddDetail("Submission Deadline", rfqData.SubmissionDeadlineText, "fas fa-clock");
+        }
+        
+        rfqCard.AddHtmlDetail("Bid Submissions", $"<span class=\"submission-count\"><i class=\"fas fa-users\"></i> {rfqData.SubmissionCount} Submission{(rfqData.SubmissionCount != 1 ? "s" : "")}</span>");
+        
+        rfqCard.AddDetail("Priority", rfqData.Priority, "fas fa-flag");
+        
+        rfqCard.AddHtmlDetail("Evaluation Progress", $"<span class=\"evaluation-progress\"><i class=\"fas fa-hourglass-start\"></i> 0/{rfqData.SubmissionCount} Evaluated</span>");
+        
+        rfqCard.AddAction("View Details", "#", icon: "fas fa-eye", cssClass: "btn-primary");
+        rfqCard.AddAction("Start Evaluation", Url.Action("Index", "EvaluationWizard", new { rfqId = rfqData.RFQId }), icon: "fas fa-play", cssClass: "btn-warning");
+        
+        @await Html.SitaRfqCardAsync(rfqCard)
+    }
+}
+else
+{
+    <!-- Empty state when no pending RFQs -->
+    <div class="empty-state">
+        <i class="fas fa-hourglass-start"></i>
+        <h3>No RFQs Match Your Filters</h3>
+        <p>Try adjusting your filters to see more results.<br />
+            You can also use the "Clear" button in the filter section above.</p>
+    </div>
+}

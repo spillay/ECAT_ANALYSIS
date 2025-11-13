@@ -1,0 +1,202 @@
+@model Nop.Plugin.SITA.SupplierPortal.Models.BidSubmissionWizardModel
+
+<div class="step-content">
+    <h3>
+        <i class="fas fa-calculator"></i>Pricing Schedule
+    </h3>
+    <p class="text-muted mb-4">Please provide your pricing for each requested item:</p>
+    <div class="fieldset">
+        <div class="inputs">
+            <label for="currencySelect">Select Currency</label>
+            <select id="currencySelect" class="form-control">
+                <option value="">-- Select Currency --</option>
+                <option value="USD">USD - United States Dollar</option>
+                <option value="EUR">EUR - Euro</option>
+                <option value="GBP">GBP - British Pound</option>
+                <option value="JPY">JPY - Japanese Yen</option>
+                <option value="CAD">CAD - Canadian Dollar</option>
+                <option value="AUD">AUD - Australian Dollar</option>
+                <option value="NZD">NZD - New Zealand Dollar</option>
+                <option value="CHF">CHF - Swiss Franc</option>
+                <option value="CNY">CNY - Chinese Yuan</option>
+                <option value="INR">INR - Indian Rupee</option>
+                <option value="BRL">BRL - Brazilian Real</option>
+                <option value="MXN">MXN - Mexican Peso</option>
+                <option value="SEK">SEK - Swedish Krona</option>
+                <option value="NOK">NOK - Norwegian Krone</option>
+                <option value="SGD">SGD - Singapore Dollar</option>
+                <option value="HKD">HKD - Hong Kong Dollar</option>
+                <option value="KRW">KRW - South Korean Won</option>
+                <option value="AED">AED - United Arab Emirates Dirham</option>
+                <option value="SAR">SAR - Saudi Riyal</option>
+                <option value="EGP">EGP - Egyptian Pound</option>
+                <option value="KES">KES - Kenyan Shilling</option>
+            </select>
+        </div>
+        <div class="inputs">
+            <label for="exchangeRate">Rate of Exchange %: </label>
+            <input type="text" id="exchangeRate" class="form-control" placeholder="Enter exchange rate %">
+            <input type="hidden" id="currencyValue" name="CurrencyValue" />
+            @Html.HiddenFor(m => m.ForexDesc, new { @id = "forexDescHidden" })
+        </div>
+        <p id="displayCurrencyText" class="text"></p>
+    </div>
+
+    @if (Model.OrderItems != null && Model.OrderItems.Any())
+    {
+        <div class="pricing-table-container">
+            <div class="table-responsive">
+                <table class="table pricing-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 45%;">Product</th>
+                            <th style="width: 10%;">Quantity</th>
+                            <th style="width: 5%;">Incl VAT</th>
+                            <th style="width: 20%;">Unit Price (ZAR)</th>
+                            <th style="width: 20%;" id="totalName">Total (ZAR)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @for (int i = 0; i < Model.OrderItems.Count; i++)
+                        {
+                            <tr>
+                                <td>
+                                    @Html.HiddenFor(m => m.OrderItems[i].OrderItemId)
+                                    @Html.HiddenFor(m => m.OrderItems[i].ProductId)
+                                    @Html.HiddenFor(m => m.OrderItems[i].ProductName)
+                                    @Html.HiddenFor(m => m.OrderItems[i].ProductSku)
+                                    @Html.HiddenFor(m => m.OrderItems[i].Quantity)
+                                    <div class="product-info">
+                                        <h6 class="product-name">@Model.OrderItems[i].ProductName</h6>
+                                        @if (!string.IsNullOrEmpty(Model.OrderItems[i].Specifications))
+                                        {
+                                            <small class="text-muted product-specs">@Model.OrderItems[i].Specifications</small>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="quantity-badge">@Model.OrderItems[i].Quantity units</span>
+                                </td>
+                                @* <td>
+                                    <input type="checkbox" id="inclVat-@i"/>
+                                    @Html.CheckBoxFor(m => m.OrderItems[i].VatInd)
+                                </td> *@
+                                <td>
+                                    @Html.CheckBoxFor(m => m.OrderItems[i].VatInd, new { @id = $"inclVat-{i}"})
+                                </td>
+
+                                <td>
+                                    <div class="price-input-container">
+                                        <span class="currency-symbol">R</span>
+                                        @Html.EditorFor(m => m.OrderItems[i].UnitPrice, new { htmlAttributes = new { @class = "form-control unit-price", step = "0.01", min = "0", data_index = i, placeholder = "0.00" } })
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="total-price" id="total-@i">R 0.00</span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="total-row bg-success text-white">
+                            <td colspan="4" class="total-label fw-bold fs-5">Total Quote: </td>
+                            <td class="total-amount">
+                                <span id="grand-total" class="fw-bold fs-5">R 0.00</span>
+                                @Html.HiddenFor(m => m.TotalQuotedPrice, new { @id = "total-quoted-price-hidden" })
+                            </td>
+                        </tr>
+                        <tr class="total-row bg-dark text-white" style="display: none;">
+                            <td colspan="4" class="total-label fw-bold fs-5">Total Quote (Incl. VAT 15%):</td>
+                            <td class="total-amount">
+                                <span id="grand-total-incl-vat" class="fw-bold fs-5">R 0.00</span>
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    }
+
+    <div class="delivery-section">
+        <div class="form-group">
+            @Html.LabelFor(m => m.DeliveryTimeframe, "Delivery Timeframe", new { @class = "form-label" })
+            @Html.EditorFor(m => m.DeliveryTimeframe, new { htmlAttributes = new { @class = "form-control", placeholder = "e.g., 30 business days" } })
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function() {
+        // Calculate totals when unit prices change
+        $('.unit-price').on('input', function() {
+            calculateTotals();
+        });
+
+        // Initial calculation
+        calculateTotals();
+        
+
+        function calculateTotals() {
+            var grandTotal = 0;
+            
+            $('.unit-price').each(function() {
+                var index = $(this).data('index');
+                var unitPrice = parseFloat($(this).val()) || 0;
+                var quantity = parseInt($('#OrderItems_' + index + '__Quantity').val()) || 0;
+                var total;
+                total = unitPrice * quantity;
+                
+                /*if(document.getElementById('inclVat').checked){
+                    total *= 1.15;
+                }*/
+                
+                
+                $('#total-' + index).text('R ' + total.toLocaleString('en-ZA', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+                grandTotal += total;
+            });
+            
+            $('#grand-total').text('R ' + grandTotal.toLocaleString('en-ZA', {minimumFractionDigits: 2, maximumFractionDigits: 2}));
+            
+            var grandTotalInclVat = grandTotal * 1.15;
+            
+             $('#grand-total-incl-vat').text('R ' + grandTotalInclVat.toLocaleString('en-ZA', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }));
+            $('#total-quoted-price-hidden').val(grandTotal);
+        }
+
+        /*function checkVat(){
+            console.log("THIS IS TOTAL:", total;
+            total *= 1.15;
+
+        }*/
+    });
+</script>
+
+<script>
+    const currencySelect = document.getElementById("currencySelect");
+    const exchangeRate = document.getElementById("exchangeRate");
+    const currencyValue = document.getElementById("currencyValue");
+    const displayCurrencyText = document.getElementById("displayCurrencyText");
+    const forexHidden = document.getElementById("forexDescHidden");
+
+    function updateCurrencyValue() {
+        const currency = currencySelect.value;
+        const rate = exchangeRate.value;
+        if (currency && rate) {
+            const combined = `${currency} - ${rate}%`;
+            currencyValue.value = combined;
+
+            const forexDesc = `Item(s) subject to ${rate}% ROE of the ${currency} currency.`;
+            displayCurrencyText.textContent = forexDesc;
+            forexHidden.value = forexDesc;
+        } else {
+            displayCurrencyText.textContent = "";
+            forexHidden.value = "";
+        }
+    }
+
+    currencySelect.addEventListener("change", updateCurrencyValue);
+    exchangeRate.addEventListener("input", updateCurrencyValue);
+</script>

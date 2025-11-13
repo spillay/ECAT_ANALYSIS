@@ -1,0 +1,764 @@
+/* SITA Brand System - Single Source of Truth */
+:root {
+  /* Primary Brand Colors */
+  --sita-primary: #00539f;
+  --sita-primary-hover: #004085;
+  --sita-primary-light: #e3f2fd;
+
+  /* Secondary Colors */
+  --sita-secondary: #007bff;
+  --sita-success: #28a745;
+  --sita-warning: #ffc107;
+  --sita-danger: #dc3545;
+  --sita-info: #17a2b8;
+
+  /* Gradients */
+  --sita-gradient-primary: linear-gradient(135deg, #00539f 0%, #007bff 100%);
+  --sita-gradient-subtle: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+
+  /* Spacing System */
+  --sita-spacing-xs: 4px;
+  --sita-spacing-sm: 8px;
+  --sita-spacing-md: 16px;
+  --sita-spacing-lg: 24px;
+  --sita-spacing-xl: 32px;
+
+  /* Typography */
+  --sita-font-weight-normal: 400;
+  --sita-font-weight-medium: 500;
+  --sita-font-weight-bold: 600;
+
+  /* Border Radius */
+  --sita-border-radius-sm: 4px;
+  --sita-border-radius-md: 6px;
+  --sita-border-radius-lg: 8px;
+  --sita-border-radius-xl: 12px;
+
+  /* Shadows */
+  --sita-shadow-sm: 0 2px 4px rgba(0, 0, 0, 0.1);
+  --sita-shadow-md: 0 4px 8px rgba(0, 83, 159, 0.3);
+  --sita-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.15);
+}
+
+/* SITA Component Base Classes */
+.sita-card {
+  background: white;
+  border: 1px solid #e0e4e7;
+  border-radius: var(--sita-border-radius-lg);
+  box-shadow: var(--sita-shadow-sm);
+  padding: var(--sita-spacing-lg);
+  margin-bottom: var(--sita-spacing-lg);
+}
+
+.sita-btn {
+  padding: 12px 24px;
+  border-radius: var(--sita-border-radius-md);
+  font-weight: var(--sita-font-weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: none;
+}
+
+.sita-btn-primary {
+  background: var(--sita-primary);
+  color: white;
+}
+
+.sita-btn-primary:hover {
+  background: var(--sita-primary-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--sita-shadow-md);
+}
+
+.sita-btn-secondary {
+  background: #6c757d;
+  color: white;
+}
+
+.sita-btn-secondary:hover {
+  background: #545b62;
+  transform: translateY(-1px);
+  box-shadow: var(--sita-shadow-md);
+}
+
+/* SITA Breadcrumb Component */
+.sita-breadcrumb-nav {
+  margin-bottom: var(--sita-spacing-lg);
+}
+
+.sita-breadcrumb {
+  display: flex;
+  align-items: center;
+  list-style: none;
+  padding: 12px 20px;
+  margin: 0 0 24px 0;
+  background: #f8f9fa;
+  border-radius: 6px;
+  border: 1px solid #e9ecef;
+}
+
+.sita-breadcrumb .breadcrumb-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.sita-breadcrumb .breadcrumb-item:not(:last-child)::after {
+  content: ">";
+  margin: 0 var(--sita-spacing-sm);
+  color: #adb5bd;
+  font-weight: var(--sita-font-weight-medium);
+}
+
+.sita-breadcrumb .breadcrumb-item a {
+  color: var(--sita-primary);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+
+.sita-breadcrumb .breadcrumb-item a:hover {
+  color: var(--sita-primary-hover);
+  text-decoration: underline;
+}
+
+.sita-breadcrumb .breadcrumb-item.active {
+  color: var(--sita-primary);
+  font-weight: var(--sita-font-weight-medium);
+}
+
+/* SITA Page Header Component */
+.page-header {
+  margin-bottom: var(--sita-spacing-xl);
+  margin-top: var(--sita-spacing-sm);
+}
+
+.page-header-content {
+  margin-top: var(--sita-spacing-md);
+}
+
+.page-title {
+  font-size: 28px;
+  font-weight: var(--sita-font-weight-bold);
+  color: var(--sita-primary);
+  margin: 0 0 var(--sita-spacing-sm) 0;
+  line-height: 1.2;
+}
+
+.page-title i {
+  margin-right: var(--sita-spacing-sm);
+  font-size: 24px;
+}
+
+.page-description {
+  color: #6c757d;
+  font-size: 16px;
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* SITA Filter Controls Component */
+.sita-filter-controls {
+  background: var(--sita-gradient-subtle);
+  border: 1px solid #e0e4e7;
+  border-radius: var(--sita-border-radius-lg);
+  padding: var(--sita-spacing-md);
+  margin-bottom: var(--sita-spacing-lg);
+  display: flex;
+  gap: var(--sita-spacing-md);
+  align-items: center;
+  flex-wrap: wrap;
+  box-shadow: var(--sita-shadow-sm);
+}
+
+.sita-filter-controls label {
+  font-weight: var(--sita-font-weight-medium);
+  color: var(--sita-primary);
+  margin: 0;
+  white-space: nowrap;
+}
+
+.sita-filter-controls select,
+.sita-filter-controls input[type="text"] {
+  padding: var(--sita-spacing-sm) 12px;
+  border: 1px solid #ced4da;
+  border-radius: var(--sita-border-radius-sm);
+  font-size: 14px;
+  background: white;
+  transition: border-color 0.2s ease;
+}
+
+.sita-filter-controls select:focus,
+.sita-filter-controls input[type="text"]:focus {
+  outline: none;
+  border-color: var(--sita-primary);
+  box-shadow: 0 0 0 2px rgba(0, 83, 159, 0.1);
+}
+
+.sita-filter-controls input[type="text"] {
+  min-width: 250px;
+}
+
+.sita-filter-controls .sita-btn {
+  padding: var(--sita-spacing-sm) var(--sita-spacing-md);
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: var(--sita-spacing-xs);
+}
+
+.sita-breadcrumb .breadcrumb-item i {
+  margin-right: var(--sita-spacing-xs);
+}
+
+/* SITA RFQ Card Component */
+.sita-rfq-card {
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  margin-bottom: 15px;
+  padding: 20px;
+  background: white;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  border-left: 4px solid #007bff;
+}
+
+.sita-rfq-card .rfq-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eee;
+}
+
+.sita-rfq-card .rfq-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: var(--sita-primary);
+  margin: 0;
+}
+
+.sita-rfq-card .rfq-status {
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: white;
+  font-size: 12px;
+  font-weight: bold;
+  text-transform: uppercase;
+}
+
+.sita-rfq-card .rfq-status.pending-evaluation {
+  background-color: var(--sita-warning);
+  color: #212529;
+}
+
+.sita-rfq-card .rfq-status.pre-evaluation-in-progress {
+  background-color: #fd7e14;
+  color: white;
+}
+
+.sita-rfq-card .rfq-status.pre-evaluation-completed {
+  background-color: var(--sita-info);
+  color: white;
+}
+
+.sita-rfq-card .rfq-status.evaluation-in-progress {
+  background-color: var(--sita-info);
+  color: white;
+}
+
+.sita-rfq-card .rfq-status.evaluation-completed {
+  background-color: var(--sita-success);
+  color: white;
+}
+
+.sita-rfq-card .rfq-status.under-review {
+  background-color: var(--sita-info);
+  color: white;
+}
+
+.sita-rfq-card .rfq-status.completed {
+  background-color: var(--sita-success);
+  color: white;
+}
+
+.sita-rfq-card .rfq-status.bids-received {
+  background-color: var(--sita-success);
+  color: white;
+}
+
+/* Additional evaluation status classes */
+.status-pre-evaluation-required {
+  background-color: var(--sita-warning) !important;
+  color: #212529 !important;
+}
+
+.status-ready-for-evaluation {
+  background-color: var(--sita-info) !important;
+  color: white !important;
+}
+
+.status-not-started {
+  background-color: #6c757d !important;
+  color: white !important;
+}
+
+.status-in-progress {
+  background-color: var(--sita-info) !important;
+  color: white !important;
+}
+
+.status-completed {
+  background-color: var(--sita-success) !important;
+  color: white !important;
+}
+
+.status-disqualified {
+  background-color: var(--sita-danger) !important;
+  color: white !important;
+}
+
+.status-qualified {
+  background-color: var(--sita-success) !important;
+  color: white !important;
+}
+
+.sita-rfq-card .rfq-status.no-bids-closed{
+  background-color: var(--sita-danger);
+}
+
+.sita-rfq-card .rfq-status.no-bids-open {
+  background-color: var(--sita-warning);
+  color: #212529;
+}
+
+.sita-rfq-card .rfq-details {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 15px;
+  margin-bottom: 15px;
+}
+
+.sita-rfq-card .rfq-detail {
+  padding: 10px;
+  background: #f8f9fa;
+  border-radius: 4px;
+}
+
+.sita-rfq-card .rfq-detail strong {
+  color: var(--sita-primary);
+  display: block;
+  margin-bottom: 5px;
+  font-weight: var(--sita-font-weight-medium);
+}
+
+.sita-rfq-card .rfq-detail span {
+  color: #212529;
+  font-weight: var(--sita-font-weight-normal);
+}
+
+.sita-rfq-card .rfq-detail i {
+  margin-right: var(--sita-spacing-xs);
+}
+
+.sita-rfq-card .rfq-actions {
+  text-align: right;
+  padding-top: 10px;
+  border-top: 1px solid #eee;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.sita-rfq-card .rfq-actions .sita-btn {
+  flex: 0 0 auto;
+}
+
+/* Specialized status badges for RFQ cards */
+.submission-count {
+  background: #e3f2fd;
+  border: 1px solid #bbdefb;
+  color: #1976d2;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.submission-count i {
+  font-size: 10px;
+}
+
+.evaluation-progress {
+  background: #fff3cd;
+  border: 1px solid #ffeaa7;
+  color: #856404;
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: bold;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.evaluation-progress i {
+  font-size: 10px;
+}
+
+/* Button styles for RFQ cards */
+.sita-rfq-card .btn-primary {
+  background-color: var(--sita-primary);
+  border-color: var(--sita-primary);
+  color: white;
+  padding: 8px 16px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.sita-rfq-card .btn-primary:hover {
+  background-color: var(--sita-primary-hover);
+  color: white;
+  text-decoration: none;
+}
+
+.sita-rfq-card .btn-warning {
+  background-color: var(--sita-warning);
+  border-color: var(--sita-warning);
+  color: #212529;
+  padding: 8px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sita-rfq-card .btn-warning:hover {
+  background-color: #e0a800;
+  color: #212529;
+  text-decoration: none;
+}
+
+.sita-rfq-card .btn-info {
+  background-color: var(--sita-info);
+  border-color: var(--sita-info);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sita-rfq-card .btn-info:hover {
+  background-color: #138496;
+  color: white;
+  text-decoration: none;
+}
+
+.sita-rfq-card .btn-success {
+  background-color: var(--sita-success);
+  border-color: var(--sita-success);
+  color: white;
+  padding: 8px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sita-rfq-card .btn-success:hover {
+  background-color: #218838;
+  color: white;
+  text-decoration: none;
+}
+
+.sita-rfq-card .btn-secondary {
+  background-color: #6c757d;
+  border-color: #6c757d;
+  color: white;
+  padding: 8px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.sita-rfq-card .btn-secondary:hover {
+  background-color: #5a6268;
+  color: white;
+  text-decoration: none;
+}
+
+.sita-rfq-card .btn-secondary.disabled,
+.sita-rfq-card .btn-secondary:disabled {
+  background-color: #e9ecef;
+  border-color: #e9ecef;
+  color: #6c757d;
+  cursor: not-allowed;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.sita-rfq-card .btn-secondary.disabled:hover,
+.sita-rfq-card .btn-secondary:disabled:hover {
+  background-color: #e9ecef;
+  border-color: #e9ecef;
+  color: #6c757d;
+}
+
+/* Responsive Design for RFQ Cards */
+@media (max-width: 1200px) {
+  .sita-rfq-card .rfq-details {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .sita-rfq-card .rfq-details {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .sita-rfq-card .rfq-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .sita-rfq-card .rfq-actions {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 480px) {
+  .sita-rfq-card .rfq-details {
+    grid-template-columns: 1fr;
+  }
+
+  .sita-rfq-card {
+    padding: 15px;
+  }
+}
+
+/* Download Actions */
+.download-actions {
+    background: #fff;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+.download-section h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #333;
+    font-size: 16px;
+}
+
+.download-buttons {
+    display: flex;
+    gap: 15px;
+    flex-wrap: wrap;
+    padding-bottom: 16px;
+    justify-content: flex-end;
+}
+
+.btn-download {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border: 2px solid transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    min-width: 140px;
+    justify-content: center;
+}
+
+.btn-download:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn-pdf {
+    background-color: #dc3545;
+    color: white;
+    border-color: #dc3545;
+}
+
+.btn-pdf:hover {
+    background-color: #c82333;
+    border-color: #c82333;
+    color: white;
+}
+
+.btn-excel {
+    background-color: #28a745;
+    color: white;
+    border-color: #28a745;
+}
+
+.btn-excel:hover {
+    background-color: #218838;
+    border-color: #218838;
+    color: white;
+}
+
+.btn-csv {
+    background-color: #17a2b8;
+    color: white;
+    border-color: #17a2b8;
+}
+
+.btn-csv:hover {
+    background-color: #138496;
+    border-color: #138496;
+    color: white;
+}
+
+.btn-download i {
+    font-size: 16px;
+}
+
+/* Bootstrap Modal Styles */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 1050!important;
+    display: none;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    outline: 0;
+}
+
+.modal-dialog {
+    position: relative;
+    width: auto;
+    margin: 0.5rem;
+    pointer-events: none;
+}
+
+.modal.fade .modal-dialog {
+    transition: transform 0.3s ease-out;
+    transform: translate(0, -50px);
+}
+
+.modal.show .modal-dialog {
+    transform: none;
+}
+
+.modal-content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    pointer-events: auto;
+    background-color: #fff;
+    background-clip: padding-box;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    border-radius: 0.3rem;
+    box-shadow: 0 0.25rem 0.5rem rgba(0, 0, 0, 0.5);
+    outline: 0;
+}
+
+.modal-backdrop {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 1450 !important;
+    width: 100%;
+    height: 100%;
+    background-color: #000;
+    display: none;
+}
+.modal {
+    z-index: 1050 !important;
+}
+
+body.modal-open {
+    overflow: hidden;
+}
+
+.modal-backdrop.fade {
+    opacity: 0;
+}
+
+.modal-backdrop.show {
+    opacity: 0.5;
+}
+
+.modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 1rem 1rem;
+    border-bottom: 1px solid #dee2e6;
+    border-top-left-radius: calc(0.3rem - 1px);
+    border-top-right-radius: calc(0.3rem - 1px);
+}
+
+.modal-title {
+    margin-bottom: 0;
+    line-height: 1.5;
+    font-size: 1.25rem;
+    font-weight: 500;
+}
+
+.modal-body {
+    position: relative;
+    flex: 1 1 auto;
+    padding: 1rem;
+}
+
+.modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0.75rem;
+    border-top: 1px solid #dee2e6;
+    border-bottom-right-radius: calc(0.3rem - 1px);
+    border-bottom-left-radius: calc(0.3rem - 1px);
+}
+
+.modal-footer > * {
+    margin: 0.25rem;
+}
+
+.close {
+    float: right;
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1;
+    color: #000;
+    text-shadow: 0 1px 0 #fff;
+    opacity: 0.5;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+
+.close:hover {
+    opacity: 0.75;
+}
+
+@media (min-width: 576px) {
+    .modal-dialog {
+        max-width: 500px;
+        margin: 1.75rem auto;
+    }
+}

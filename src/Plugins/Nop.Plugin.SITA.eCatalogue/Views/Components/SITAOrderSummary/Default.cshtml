@@ -1,0 +1,223 @@
+@model RFQCartModel
+
+
+@using Nop.Core
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Media
+@using Nop.Core.Domain.Orders
+@using Nop.Core.Domain.Tax
+@using Nop.Web.Models.ShoppingCart
+@using Nop.Plugin.SITA.ECatalogue.Components
+@using Nop.Plugin.SITA.ECatalogue.Models
+
+@inject IWebHelper webHelper
+@inject IWorkContext workContext
+@inject MediaSettings mediaSettings
+@inject OrderSettings orderSettings
+@inject INopHtmlHelper NopHtml
+
+
+@{
+   
+    // Initialize DefaultValues to prevent NullReferenceException
+    var defaultValues = Model?.DefaultValues ?? new Dictionary<string, string>();
+
+    // Safely get checkout attributes with null checks
+    var checkoutAttributes = Model?.ShoppingCartModel?.CheckoutAttributes ?? new List<ShoppingCartModel.CheckoutAttributeModel>();
+
+    // Helper method to safely get attribute
+    ShoppingCartModel.CheckoutAttributeModel GetAttribute(string name) =>
+        checkoutAttributes.FirstOrDefault(c => c.Name == name);
+
+    // Helper method to safely get attribute values
+    IList<ShoppingCartModel.CheckoutAttributeValueModel> GetAttributeValues(string name) => GetAttribute(name)?.Values ?? new List<ShoppingCartModel.CheckoutAttributeValueModel>();
+
+
+    if (defaultValues.Count == 0)
+    {
+        // No Saved RFQ's
+        Model.CanEdit = false;
+        Model.CanPublish = true;
+        Model.CanSave = true;
+        Model.CanDelete = true;
+    } else {
+        // Existing RFQ's
+        Model.CanEdit = true;
+        Model.CanPublish = true;
+        Model.CanSave = true;
+        Model.CanDelete = true;
+    }
+
+    var validityPeriod = new Event
+    {
+        Admin = "[]",
+        Type = "SPSelect",
+        AttributeDBName = "ValidPeriod",
+        Data = defaultValues.ContainsKey("ValidPeriod") ? defaultValues["ValidPeriod"] : "",
+        AttributeValues = GetAttributeValues("RFQ validity period (in days)"),
+        Attribute = GetAttribute("RFQ validity period (in days)")
+    };
+
+    var configProvince = new Event
+    {
+        Admin = "[{\"subComponent\": \"Rotation\", \"subElement\": \"rotationContainer\" }]",
+        Type = "SPSelect",
+        AttributeDBName = "SupplierProvince",
+        Data = defaultValues.ContainsKey("SupplierProvince") ? defaultValues["SupplierProvince"] : "",
+        AttributeValues = GetAttributeValues("Supplier Province"),
+        Attribute = GetAttribute("Supplier Province")
+    };
+
+    var rfqDescription = new Event
+    {
+        Admin = "[]",
+        Type = "SPText",
+        AttributeDBName = "RFQDescription",
+        Data = defaultValues.ContainsKey("RFQDescription") ? defaultValues["RFQDescription"] : "",
+        AttributeValues = GetAttributeValues("RFQ description"),
+        Attribute = GetAttribute("RFQ description")
+    };
+
+    var configBudget = new Event
+    {
+        Admin = "[{\"subComponent\": \"PreferentialGoals\", \"subElement\": \"preferential\" }]",
+        Type = "Budget",
+        AttributeDBName = "ApprovedBudget",
+        Data = defaultValues.ContainsKey("ApprovedBudget") ? defaultValues["ApprovedBudget"] : "",
+        AttributeValues = GetAttributeValues("Approved Budget"),
+        Attribute = GetAttribute("Approved Budget")
+    };
+
+    var briefing = new Event
+    {
+        Admin = "[]",
+        Type = "SPBriefing",
+        AttributeDBName = "BriefingSession",
+        Data = defaultValues.ContainsKey("BriefingSession") ? defaultValues["BriefingSession"] : "",
+        AttributeValues = GetAttributeValues("Briefing Session"),
+        Attribute = GetAttribute("Briefing Session")
+    };
+
+    var publishDateTime = new Event
+    {
+        Admin = "[]",
+        Type = "SPDateTime",
+        AttributeDBName = "PublicationDate",
+        Data = defaultValues.ContainsKey("PublicationDate") ? defaultValues["PublicationDate"] : "",
+        AttributeValues = GetAttributeValues("Publication Date"),
+        Attribute = GetAttribute("Publication Date")
+    };
+
+    var closeDateTime = new Event
+    {
+        Admin = "[]",
+        Type = "SPDateTime",
+        AttributeDBName = "ClosingDate",
+        Data = defaultValues.ContainsKey("ClosingDate") ? defaultValues["ClosingDate"] : "",
+        AttributeValues = GetAttributeValues("Closing Date"),
+        Attribute = GetAttribute("Closing Date")
+    };
+
+    var specialCondition = new Event
+    {
+        Admin = "[]",
+        Type = "SPMultiLine",
+        AttributeDBName = "SpecialCondition",
+        Data = defaultValues.ContainsKey("SpecialCondition") ? defaultValues["SpecialCondition"] : "",
+        AttributeValues = GetAttributeValues("Special Conditions"),
+        Attribute = GetAttribute("Special Conditions")
+    };
+
+    var rotationContainer = new Event
+    {
+        Admin = "[]",
+        Type = "SupplierRotation",
+        AttributeDBName = "SupplierRotation",
+        Data = defaultValues.ContainsKey("SupplierRotation") ? defaultValues["SupplierRotation"] : "",
+        AttributeValues = GetAttributeValues("Supplier Rotation"),
+        Attribute = GetAttribute("Supplier Rotation")
+    };
+
+    var preferential = new Event
+    {
+        Admin = "[]",
+        AttributeDBName = "PreferentialGoals",
+        Type = "PreferentialGoals",
+        AttributeValues = GetAttributeValues("Preferential Goals"),
+        Attribute = GetAttribute("Preferential Goals")
+    };
+}
+
+<div>
+    <div>
+        @if (Model.ValidationResults != null && Model.ValidationResults.Count > 0)
+        {
+            // Insert validation errors partial view
+            @await Html.PartialAsync("_validation", Model.ValidationResults)
+        } 
+    </div>
+    <div class="order-summary-content">
+        @await Html.PartialAsync("_OrderReviewData", Model.ShoppingCartModel.OrderReviewData)
+        <form asp-controller="RFQCart" asp-action="Cart" method="post" enctype="multipart/form-data" id="shopping-cart-form">
+            @await Html.PartialAsync("_cartItems", Model.ShoppingCartModel)
+            <div class="cart-options">
+                @if (Model.ShoppingCartModel.IsEditable)
+                {
+                    <div class="common-buttons">
+                        <button type="submit" name="updatecart" id="updatecart" class="button-2 update-cart-button"
+                                style="display: none;">
+                            @T("ShoppingCart.UpdateCart")
+                        </button>
+
+                        <button type="submit" name="continueshopping"
+                                class="button-2 continue-shopping-button">
+                            @T("ShoppingCart.ContinueShopping")
+                        </button>
+                    </div>
+                }
+                @* Loading spinner overlay *@
+                <div id="component-loading" class="component-loading" style="display: none;">
+                    <div class="spinner-container">
+                        <i class="fa fa-spinner fa-spin fa-3x"></i>
+                        <p>Loading data...</p>
+                    </div>
+                </div>
+                <div class="checkout-attributes">
+                    <div id="validityPeriod">
+                        @await Component.InvokeAsync(typeof(SPSelectViewComponent), validityPeriod)
+                    </div>
+                    <div id="province">
+                        @await Component.InvokeAsync(typeof(SPSelectViewComponent), configProvince)
+                    </div>
+                    <div id="rfqDescription">
+                        @await Component.InvokeAsync(typeof(SPTextViewComponent), rfqDescription)
+                    </div>
+                    <div id="approveBudget">
+                        @await Component.InvokeAsync(typeof(BudgetViewComponent), configBudget)
+                    </div>
+                    <div id="briefingSession">
+                        @await Component.InvokeAsync(typeof(SPBriefingViewComponent), briefing)
+                    </div>
+                    <div id="publishDate">
+                        @await Component.InvokeAsync(typeof(SPDateTimeViewComponent), publishDateTime)
+                    </div>
+                    <div id="closingDate">
+                        @await Component.InvokeAsync(typeof(SPDateTimeViewComponent), closeDateTime)
+                    </div>
+                    <div id="specialCondition">
+                        @await Component.InvokeAsync(typeof(SPMultiLineViewComponent), specialCondition)
+                    </div>
+                    <div id="rotationContainer">
+                        @await Component.InvokeAsync(typeof(SupplierRotationViewComponent), rotationContainer)
+                    </div> 
+
+                </div>
+
+            </div>
+            <div id="preferential">
+                @await Component.InvokeAsync(typeof(PreferentialGoalsViewComponent), preferential)
+            </div>
+            @await Html.PartialAsync("_cartFooter", Model)
+        </form>
+    </div>
+</div>

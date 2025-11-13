@@ -1,0 +1,359 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@using Nop.Plugin.SITA.EvaluationPortal.Models.EvaluationSteps
+@model EvaluationWizardModel
+@{
+    var technicalModel = (TechnicalStepModel)Model.CurrentStepModel;
+}
+<div class="evaluation-step-content">
+    <h3>
+        <i class="fas fa-cogs"></i>
+        Step 2: Technical Evaluation - RFQ Clauses
+    </h3>
+
+    <div class="alert alert-info" style="margin-bottom: 1rem;">
+        <i class="fas fa-info-circle"></i>
+        <strong>Technical Evaluation - RFQ Clauses:</strong> Assess the technical competency of each qualified bid based
+        on functionality, non-functional requirements, and implementation approach.
+    </div>
+
+    @if (technicalModel?.Bids?.Any() == true)
+    {
+        <div class="sita-actions-bar" style="margin-bottom: 1rem; display: flex; justify-content: flex-end; gap: 8px;">
+            @if (technicalModel.TechnicalEvaluationStartDate == null)
+            {
+                <button type="button" class="sita-btn sita-btn-primary" id="start-technical-evaluation">
+                    <i class="fas fa-play" id="start-technical-icon"></i>
+                    <i class="fas fa-spinner fa-spin" id="start-technical-spinner" style="display: none;"></i>
+                    <span id="start-technical-text">Start Technical Evaluation</span>
+                </button>
+            }
+            
+            @* Always show Download Report button *@
+            <a href="@Url.Action("DownloadTechnicalReport", "EvaluationWizard", new { rfqId = Model.RFQId })"
+               class="sita-btn sita-btn-secondary">
+                <i class="fas fa-print"></i> Download Report
+            </a>
+        </div>
+
+        @* Display table when BidsTable is available (matches administrative step pattern) *@
+        @if (technicalModel?.BidsTable != null)
+        {
+            @await Html.SitaDataTableAsync(technicalModel.BidsTable)
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <strong>No table data available.</strong><br>
+                Please start the technical evaluation to view the table.
+            </div>
+        }
+        <div class="evaluation-step-summary mt-4">
+            <div class="alert alert-light">
+                <h5><i class="fas fa-chart-line"></i> Technical Evaluation Summary</h5>
+                <p class="mb-2">
+                    <strong>Progress:</strong>
+                    @{
+                        var qualifiedCount = technicalModel.Bids.Count(b => b.IsQualified);
+                        var totalBids = technicalModel.Bids.Count;
+                        var progressPercent = totalBids > 0 ? (int)Math.Round((double)qualifiedCount / totalBids * 100) : 0;
+                    }
+                    @qualifiedCount of @totalBids bids qualified for technical evaluation (@progressPercent%)
+                </p>
+                @if (technicalModel.IsStepComplete)
+                {
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Technical evaluation complete!</strong> All qualified bids have been processed.
+                    </div>
+                }
+                else if (technicalModel.TechnicalEvaluationStartDate != null)
+                {
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Technical evaluation in progress.</strong> Review the technical responsiveness and evaluate the bids.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>No qualified bids found</strong> for technical evaluation. Please ensure administrative evaluation is
+            complete first.
+        </div>
+    }
+</div>
+
+<style>
+    .evaluation-step-content {
+        background: var(--sita-gradient-subtle);
+        padding: 20px;
+        border-radius: var(--sita-border-radius-lg);
+        margin-bottom: 20px;
+    }
+
+    .sita-actions-bar {
+        background: white;
+        padding: 15px;
+        border-radius: var(--sita-border-radius-md);
+        box-shadow: var(--sita-shadow-sm);
+    }
+
+    .evaluation-step-summary {
+        background: white;
+        padding: 20px;
+        border-radius: var(--sita-border-radius-md);
+        box-shadow: var(--sita-shadow-sm);
+    }
+
+    .evaluation-summary-stats .stat-card {
+        background: var(--sita-gradient-subtle);
+        border: 1px solid #e9ecef;
+        border-radius: var(--sita-border-radius-md);
+        padding: 20px;
+        text-align: center;
+        margin-bottom: 16px;
+    }
+
+    .evaluation-summary-stats .stat-number {
+        font-size: 32px;
+        font-weight: var(--sita-font-weight-bold);
+        margin-bottom: 4px;
+    }
+
+    .evaluation-summary-stats .stat-label {
+        font-size: 14px;
+        color: #6c757d;
+        text-transform: uppercase;
+        font-weight: var(--sita-font-weight-medium);
+    }
+
+    .evaluation-bids-table {
+        border-collapse: separate;
+        border-spacing: 0;
+        border: 1px solid #e0e0e0;
+        border-radius: var(--sita-border-radius-lg);
+        overflow: hidden;
+        box-shadow: var(--sita-shadow-sm);
+    }
+
+    .evaluation-bids-table thead th {
+        background: var(--sita-primary);
+        color: white;
+        border: none;
+        padding: 16px;
+        font-weight: var(--sita-font-weight-bold);
+        font-size: 14px;
+        text-align: left;
+    }
+
+    .evaluation-bids-table tbody td {
+        padding: 16px;
+        border-bottom: 1px solid #f0f0f0;
+        vertical-align: middle;
+    }
+
+    .evaluation-bids-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .evaluation-bids-table tbody tr:hover {
+        background-color: #f8f9fa;
+    }
+
+    .currency {
+        font-weight: var(--sita-font-weight-bold);
+        color: var(--sita-primary);
+    }
+
+    .btn-group .btn {
+        margin-right: 4px;
+    }
+
+    .btn-group .btn:last-child {
+        margin-right: 0;
+    }
+</style>
+
+<script>
+    $(document).ready(function () {
+        $('#start-technical-evaluation').click(function() {
+            var $button = $(this);
+            var $icon = $('#start-technical-icon');
+            var $spinner = $('#start-technical-spinner');
+            var $text = $('#start-technical-text');
+
+            $button.prop('disabled', true);
+            $icon.hide();
+            $spinner.show();
+            $text.text('Starting Evaluation...');
+
+            $.ajax({
+                url: '@Url.Action("StartTechnicalEvaluation", "EvaluationWizard")',
+                type: 'POST',
+                data: {
+                    rfqId: @Model.RFQId,
+                    __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                },
+                success: function(response) {
+                    if (response.success) {
+                        $spinner.hide();
+                        $icon.removeClass('fa-play').addClass('fa-check').show();
+                        $text.text('Evaluation Started!');
+                        setTimeout(function() {
+                            window.location.reload();
+                        }, 1000);
+                    } else {
+                        $button.prop('disabled', false);
+                        $spinner.hide();
+                        $icon.show();
+                        $text.text('Start Technical Evaluation');
+                        alert('Error: ' + response.message);
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $button.prop('disabled', false);
+                    $spinner.hide();
+                    $icon.show();
+                    $text.text('Start Technical Evaluation');
+                    alert('Error starting technical evaluation: ' + error);
+                }
+            });
+        });
+
+        // Global function for viewRFQClauses - calls the main evaluateQuestionnaire function
+        window.viewRFQClauses = function(bidId, rfqId) {
+            console.log('viewRFQClauses called with bidId:', bidId, 'rfqId:', rfqId);
+            // Call the global evaluateQuestionnaire function from Index.cshtml
+            if (typeof evaluateQuestionnaire === 'function') {
+                evaluateQuestionnaire(bidId, rfqId, 'RFQClauses', 'RFQ Clauses');
+            } else {
+                alert('RFQ Clauses evaluation functionality is not available. Please refresh the page and try again.');
+            }
+        };
+
+        // Technical evaluation functions
+        window.viewTechnicalDetails = function(bidId, rfqId) {
+            console.log('viewTechnicalDetails called with bidId:', bidId, 'rfqId:', rfqId);
+            
+            // Show loading indicator
+            var loadingHtml = `
+                <div id="technical-details-popup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+                    <div style="background: white; border-radius: 8px; padding: 24px; max-width: 600px; width: 90%;">
+                        <div style="text-align: center;">
+                            <i class="fas fa-spinner fa-spin" style="font-size: 48px; color: #00539f;"></i>
+                            <p style="margin-top: 16px; color: #666;">Loading technical details...</p>
+                        </div>
+                    </div>
+                </div>`;
+            
+            $('body').append(loadingHtml);
+            
+            $.ajax({
+                url: '@Url.Action("GetBidStatusDetails", "EvaluationPortal")',
+                type: 'GET',
+                data: { bidId: bidId },
+                success: function(response) {
+                    $('#technical-details-popup').remove();
+                    
+                    if (response.success) {
+                        showTechnicalDetailsPopup(response.evaluation);
+                    } else {
+                        alert(response.message || 'Failed to load technical details');
+                    }
+                },
+                error: function(xhr, status, error) {
+                    $('#technical-details-popup').remove();
+                    console.error('Error loading technical details:', error);
+                    alert('Error loading technical details. Please try again.');
+                }
+            });
+        };
+        
+        // Function to show technical details in a popup
+        function showTechnicalDetailsPopup(data) {
+            var popupHtml = `
+                <div id="technical-details-popup" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+                    <div class="popup-content" style="background: white; border-radius: 8px; padding: 24px; max-width: 700px; width: 90%; max-height: 80vh; overflow-y: auto;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #00539f; padding-bottom: 16px;">
+                            <h3 style="margin: 0; color: #00539f;">
+                                <i class="fas fa-cogs"></i> Technical Submission Details
+                            </h3>
+                            <button class="close-tech-popup" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #666;">&times;</button>
+                        </div>
+                        
+                        <div style="margin-bottom: 16px;">
+                            <strong>Supplier:</strong> ${data.supplierName || 'N/A'}
+                        </div>
+                        
+                        <div style="margin-bottom: 16px;">
+                            <strong>Bid Reference:</strong> ${data.bidReference || 'N/A'}
+                        </div>
+                        
+                        <div style="margin-bottom: 16px;">
+                            <strong>Evaluation Date:</strong> ${data.evaluationDate || 'Not evaluated yet'}
+                        </div>
+                        
+                        <div style="margin-bottom: 16px;">
+                            <strong>Technical Status:</strong>
+                            <span style="margin-left: 8px; padding: 4px 12px; border-radius: 4px; background: ${data.evaluationStatus?.includes('Qualified') ? '#d4edda' : '#f8d7da'}; color: ${data.evaluationStatus?.includes('Qualified') ? '#155724' : '#721c24'};">
+                                ${data.evaluationStatus || 'Pending'}
+                            </span>
+                        </div>
+                        
+                        <div style="background: #f8f9fa; padding: 16px; border-radius: 4px; margin-top: 20px;">
+                            <h5 style="color: #00539f; margin-bottom: 12px;">Submission Information</h5>
+                            <p style="margin: 8px 0;"><strong>Submission Date:</strong> ${data.submissionDate || 'N/A'}</p>
+                            <p style="margin: 8px 0;"><strong>Bid Amount:</strong> R ${data.bidAmount ? parseFloat(data.bidAmount).toLocaleString('en-ZA', {minimumFractionDigits: 2}) : '0.00'}</p>
+                        </div>
+                        
+                        <div style="text-align: right; margin-top: 20px; padding-top: 16px; border-top: 1px solid #eee;">
+                            <button class="close-tech-popup" style="background: #6c757d; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">Close</button>
+                        </div>
+                    </div>
+                </div>`;
+            
+            $('body').append(popupHtml);
+            
+            // Bind close events
+            $('.close-tech-popup').on('click', function() {
+                $('#technical-details-popup').remove();
+            });
+            
+            // Allow clicking backdrop to close
+            $('#technical-details-popup').on('click', function(e) {
+                if (e.target === this) {
+                    $(this).remove();
+                }
+            });
+        }
+
+        window.evaluateTechnicalBid = function(bidId, isCompliant, reason) {
+            if (confirm('Are you sure you want to ' + (isCompliant ? 'mark as compliant' : 'mark as non-compliant') + ' this bid?')) {
+                $.ajax({
+                    url: '@Url.Action("EvaluateTechnicalBid", "EvaluationWizard")',
+                    type: 'POST',
+                    data: {
+                        rfqId: @Model.RFQId,
+                        bidId: bidId,
+                        isCompliant: isCompliant,
+                        reason: reason,
+                        __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+                    },
+                    success: function(result) {
+                        if (result.success) {
+                            window.location.reload();
+                        } else {
+                            alert('Error: ' + result.message);
+                        }
+                    },
+                    error: function() {
+                        alert('An error occurred during technical evaluation');
+                    }
+                });
+            }
+        };
+    });
+</script>

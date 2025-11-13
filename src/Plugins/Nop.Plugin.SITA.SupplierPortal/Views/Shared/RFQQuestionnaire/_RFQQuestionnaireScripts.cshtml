@@ -1,0 +1,590 @@
+<script type="text/javascript">
+    // Check if jQuery is loaded
+    if (typeof $ === 'undefined') {
+        console.error('jQuery is not loaded! RFQ Questionnaire functionality will not work.');
+    } else {
+        $(document).ready(function () {
+            // RFQ Questionnaire Manager
+            class RFQQuestionnaireManager {
+                constructor() {
+                    this.container = $('.rfq-questionnaire');
+                    this.questionnaire_id = this.container.data('questionnaire-id');
+                    this.questionnaireId = this.container.data('questionnaire-id');
+                    this.contextType = this.container.data('context-type');
+                    this.contextId = this.container.data('context-id');
+                    this.debounceTimer = null;
+                    this.lastSavedValues = new Map();
+                    this.savingQuestions = new Set();
+                    this.autoSaveTimers = new Map();
+                    this.autoSaveDelay = 1000;
+                    this.DEBOUNCE_DELAY = 1000; // 1 second for text inputs
+
+                    if (this.container.length === 0) {
+                        console.warn('No RFQ questionnaire container found!');
+                        return;
+                    }
+
+                    this.init();
+                }
+
+                init() {
+                    this.initializeCurrentValues();
+                    this.attachEventHandlers();
+                    this.initFileUploads();
+                    this.initCharacterCounters();
+                    this.initNumericValidation();
+                }
+
+                initializeCurrentValues() {
+                    // Initialize the lastSavedValues map with current form values
+                    // This prevents duplicate saves when user first interacts with the form
+                    this.container.find('.question-input').each((index, element) => {
+                        const $element = $(element);
+                        const questionId = $element.data('question-id');
+
+                        if (questionId) {
+                            let currentValue = '';
+
+                            if ($element.attr('type') === 'radio') {
+                                const questionGroup = $element.closest('.question-group');
+                                currentValue = questionGroup.find('input[type="radio"]:checked').val() || '';
+                            } else if ($element.attr('type') === 'checkbox') {
+                                currentValue = $element.is(':checked') ? $element.val() : '';
+                            } else if ($element.attr('type') === 'file') {
+                                // Skip file inputs
+                                return;
+                            } else {
+                                currentValue = $element.val() || '';
+                            }
+
+                            // Only store if there's a value (don't store empty values)
+                            if (currentValue) {
+                                this.lastSavedValues.set(questionId, currentValue);
+                            }
+                        }
+                    });
+                }
+
+                attachEventHandlers() {
+                    // Remove any existing event handlers first to prevent duplicates
+                    this.container.off('.rfqQuestionnaire');
+
+                    // Auto-save on input with debouncing (for text inputs, textareas, number inputs)
+                    this.container.on('input.rfqQuestionnaire', 'input[type="text"].question-input, input[type="number"].question-input, textarea.question-input', (e) => {
+                        const questionId = $(e.target).data('question-id');
+                        this.debounceAutoSave(questionId, () => {
+                            this.saveResponse(questionId, $(e.target));
+                        });
+                    });
+
+                    // Auto-save on change for radio buttons, checkboxes, and selects (immediate save)
+                    this.container.on('change.rfqQuestionnaire', 'input[type="radio"].question-input, input[type="checkbox"].question-input, select.question-input', (e) => {
+                        const $target = $(e.target);
+                        const questionId = $target.data('question-id');
+
+                        // For radio buttons, only process if it's checked (ignore unchecked radio events)
+                        if ($target.attr('type') === 'radio' && !$target.is(':checked')) {
+                            return;
+                        }
+                        this.saveResponse(questionId, $target);
+                    });
+
+                    // Validate questionnaire button
+                    this.container.on('click.rfqQuestionnaire', '.validate-questionnaire', () => {
+                        this.validateQuestionnaire();
+                    });
+
+                    // File upload handlers
+                    this.container.on('click.rfqQuestionnaire', '.file-browse-btn', (e) => {
+                        const target = $(e.target).closest('.file-drop-zone').data('target');
+                        $(target).click();
+                    });
+
+                    this.container.on('click.rfqQuestionnaire', '.remove-file-btn', (e) => {
+                        e.preventDefault();
+                        this.removeFile($(e.target).closest('.remove-file-btn'));
+                    });
+                }
+
+                debounceAutoSave(questionId, callback) {
+                    // Clear existing timer for this question
+                    if (this.autoSaveTimers.has(questionId)) {
+                        clearTimeout(this.autoSaveTimers.get(questionId));
+                    }
+
+                    // Set new timer
+                    const timer = setTimeout(callback, this.autoSaveDelay);
+                    this.autoSaveTimers.set(questionId, timer);
+                }
+
+                async saveResponse(questionId, inputElement) {
+                    // Prevent duplicate saves for the same question
+                    if (this.savingQuestions.has(questionId)) {
+                        return;
+                    }
+
+                    const questionGroup = inputElement.closest('.question-group');
+                    const saveIndicator = questionGroup.find('.save-indicator');
+                    const saveMessage = saveIndicator.find('.save-message');
+
+                    try {
+                        // Get response value based on input type
+                        let responseValue = '';
+                        if (inputElement.attr('type') === 'radio') {
+                            responseValue = questionGroup.find('input[type="radio"]:checked').val() || '';
+                        } else if (inputElement.attr('type') === 'file') {
+                            // File uploads are handled separately
+                            return;
+                        } else {
+                            responseValue = inputElement.val() || '';
+                        }
+
+                        // Check if value has actually changed
+                        const lastValue = this.lastSavedValues.get(questionId);
+                        if (lastValue === responseValue) {
+                            return;
+                        }
+
+                        // Store the previous value in case we need to revert
+                        const previousValue = lastValue;
+
+                        // Immediately store the value being processed to prevent race conditions
+                        this.lastSavedValues.set(questionId, responseValue);
+
+                        // Mark as saving
+                        this.savingQuestions.add(questionId);
+
+                        // Show saving state
+                        this.showSaveState(saveIndicator, 'saving');
+                        saveMessage.text('@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.Saving")');
+
+                        // Make AJAX call to new RFQQuestionnaireController
+                        const response = await $.ajax({
+                            url: '@Url.Action("SaveResponse", "RFQQuestionnaire")',
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                questionId: parseInt(questionId),
+                                contextType: this.contextType,
+                                contextId: this.contextId,
+                                responseValue: responseValue
+                            }),
+                            headers: {
+                                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() || ''
+                            }
+                        });
+
+                        if (response.success) {
+                            // Value is already stored, just update UI
+                            this.showSaveState(saveIndicator, 'saved');
+                            saveMessage.text('@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.Saved")');
+
+                            // Hide after 3 seconds
+                            setTimeout(() => {
+                                saveIndicator.fadeOut();
+                            }, 3000);
+                        } else {
+                            // Revert to previous value on failure
+                            if (previousValue !== undefined) {
+                                this.lastSavedValues.set(questionId, previousValue);
+                            } else {
+                                this.lastSavedValues.delete(questionId);
+                            }
+
+                            this.showSaveState(saveIndicator, 'error');
+                            saveMessage.text(response.message || '@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.SaveError")');
+                        }
+
+                    } catch (error) {
+                        // Revert to previous value on error
+                        if (previousValue !== undefined) {
+                            this.lastSavedValues.set(questionId, previousValue);
+                        } else {
+                            this.lastSavedValues.delete(questionId);
+                        }
+
+                        console.error('Error saving response:', error);
+                        this.showSaveState(saveIndicator, 'error');
+                        saveMessage.text('@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.SaveError")');
+                    } finally {
+                        // Always remove from saving set
+                        this.savingQuestions.delete(questionId);
+                    }
+                }
+
+                showSaveState(saveIndicator, state) {
+                    const savingIcon = saveIndicator.find('.saving-icon');
+                    const savedIcon = saveIndicator.find('.saved-icon');
+                    const errorIcon = saveIndicator.find('.error-icon');
+
+                    // Hide all icons first
+                    savingIcon.hide();
+                    savedIcon.hide();
+                    errorIcon.hide();
+
+                    // Show appropriate icon
+                    switch (state) {
+                        case 'saving':
+                            savingIcon.show();
+                            break;
+                        case 'saved':
+                            savedIcon.show();
+                            break;
+                        case 'error':
+                            errorIcon.show();
+                            break;
+                    }
+
+                    saveIndicator.show();
+                }
+
+                async validateQuestionnaire() {
+                    const validationSummary = this.container.find('.validation-summary');
+                    const validationErrors = validationSummary.find('.validation-errors');
+
+                    try {
+                        const response = await $.ajax({
+                            url: '@Url.Action("ValidateQuestionnaire", "RFQQuestionnaire")',
+                            type: 'POST',
+                            contentType: 'application/json',
+                            data: JSON.stringify({
+                                questionnaireId: this.questionnaireId,
+                                contextType: this.contextType,
+                                contextId: this.contextId
+                            }),
+                            headers: {
+                                'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() || ''
+                            }
+                        });
+
+                        if (response.success) {
+                            validationSummary.removeClass('alert-danger').addClass('alert-success');
+                            validationErrors.html('<li>@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.ValidationSuccess")</li>');
+                            validationSummary.show();
+
+                            // Hide validation messages on individual questions
+                            this.container.find('.validation-message').hide();
+                        } else {
+                            validationSummary.removeClass('alert-success').addClass('alert-danger');
+                            validationErrors.empty();
+
+                            if (response.errors && response.errors.length > 0) {
+                                response.errors.forEach(error => {
+                                    validationErrors.append(`<li>${error}</li>`);
+                                });
+                            } else {
+                                validationErrors.html('<li>@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.ValidationFailed")</li>');
+                            }
+
+                            validationSummary.show();
+                        }
+
+                    } catch (error) {
+                        console.error('Error validating questionnaire:', error);
+                        validationSummary.removeClass('alert-success').addClass('alert-danger');
+                        validationErrors.html('<li>@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.ValidationError")</li>');
+                        validationSummary.show();
+                    }
+                }
+
+                initFileUploads() {
+                    this.container.on('change.rfqQuestionnaire', 'input[type="file"]', (e) => {
+                        const fileInput = $(e.target);
+                        const questionId = fileInput.data('question-id');
+                        const file = e.target.files[0];
+
+                        if (file) {
+                            this.uploadFile(questionId, file, fileInput);
+                        }
+                    });
+
+                    // Drag and drop support
+                    this.container.on('dragover.rfqQuestionnaire dragenter.rfqQuestionnaire', '.file-drop-zone', (e) => {
+                        e.preventDefault();
+                        $(e.target).addClass('drag-over');
+                    });
+
+                    this.container.on('dragleave.rfqQuestionnaire', '.file-drop-zone', (e) => {
+                        $(e.target).removeClass('drag-over');
+                    });
+
+                    this.container.on('drop.rfqQuestionnaire', '.file-drop-zone', (e) => {
+                        e.preventDefault();
+                        $(e.target).removeClass('drag-over');
+
+                        const files = e.originalEvent.dataTransfer.files;
+                        if (files.length > 0) {
+                            const fileInput = $(e.target).find('input[type="file"]');
+                            const questionId = fileInput.data('question-id');
+                            this.uploadFile(questionId, files[0], fileInput);
+                        }
+                    });
+                }
+
+                async uploadFile(questionId, file, fileInput) {
+                    const questionGroup = fileInput.closest('.question-group');
+                    const progressContainer = questionGroup.find('.upload-progress');
+                    const progressBar = progressContainer.find('.progress-bar');
+                    const uploadStatus = progressContainer.find('.upload-status');
+
+                    // Show progress
+                    progressContainer.show();
+
+                    const formData = new FormData();
+                    formData.append('file', file);
+                    formData.append('questionId', questionId);
+                    formData.append('contextType', this.contextType);
+                    formData.append('contextId', this.contextId);
+
+                    try {
+                        const response = await $.ajax({
+                            url: '@Url.Action("UploadFile", "RFQQuestionnaire")',
+                            type: 'POST',
+                            data: formData,
+                            processData: false,
+                            contentType: false,
+                            xhr: function () {
+                                const xhr = new window.XMLHttpRequest();
+                                xhr.upload.addEventListener('progress', function (evt) {
+                                    if (evt.lengthComputable) {
+                                        const percentComplete = (evt.loaded / evt.total) * 100;
+                                        progressBar.css('width', percentComplete + '%');
+                                    }
+                                }, false);
+                                return xhr;
+                            }
+                        });
+
+                        if (response.success) {
+                            uploadStatus.text('@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.UploadSuccess")');
+
+                            // Update uploaded files display
+                            const uploadedFiles = questionGroup.find('.uploaded-files');
+                            uploadedFiles.html(`
+                                <div class="uploaded-file">
+                                    <div class="d-flex align-items-center">
+                                        <i class="fas fa-file text-primary me-2"></i>
+                                        <span class="file-name">${file.name}</span>
+                                        <button type="button" class="btn btn-sm btn-outline-danger ms-auto remove-file-btn" data-file="${response.filePath}">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `);
+
+                            setTimeout(() => {
+                                progressContainer.hide();
+                            }, 2000);
+                        } else {
+                            uploadStatus.text(response.message || '@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.UploadError")');
+                        }
+
+                    } catch (error) {
+                        console.error('Error uploading file:', error);
+                        uploadStatus.text('@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.UploadError")');
+                    }
+                }
+
+                removeFile(removeBtn) {
+                    const filePath = removeBtn.data('file');
+                    const questionGroup = removeBtn.closest('.question-group');
+
+                    // Remove from UI immediately
+                    removeBtn.closest('.uploaded-file').remove();
+
+                    // Clear the file input
+                    const fileInput = questionGroup.find('input[type="file"]');
+                    fileInput.val('');
+
+                    // Optionally make AJAX call to remove from server
+                    // This would depend on your file management strategy
+                }
+
+                initCharacterCounters() {
+                    this.container.on('input.rfqQuestionnaire keyup.rfqQuestionnaire', 'textarea[maxlength]', (e) => {
+                        const textarea = $(e.target);
+                        const maxLength = parseInt(textarea.attr('maxlength'));
+                        const currentLength = textarea.val().length;
+                        const counter = textarea.siblings('.character-count');
+
+                        counter.text(`${currentLength}/${maxLength}`);
+                        counter.toggleClass('text-danger', currentLength > maxLength * 0.9);
+                    });
+                }
+
+                initNumericValidation() {
+                    this.container.on('input.rfqQuestionnaire', 'input[type="number"]', (e) => {
+                        const input = $(e.target);
+                        const value = parseFloat(input.val());
+                        const min = parseFloat(input.attr('min'));
+                        const max = parseFloat(input.attr('max'));
+
+                        let validationMessage = '';
+
+                        if (!isNaN(min) && value < min) {
+                            validationMessage = `@T("Plugins.SITA.SupplierPortal.RFQQuestion.ValidationMin")`.replace('{0}', min);
+                        } else if (!isNaN(max) && value > max) {
+                            validationMessage = `@T("Plugins.SITA.SupplierPortal.RFQQuestion.ValidationMax")`.replace('{0}', max);
+                        }
+
+                        const validationDiv = input.closest('.question-group').find('.validation-message');
+                        if (validationMessage) {
+                            validationDiv.text(validationMessage).show();
+                            input.addClass('is-invalid');
+                        } else {
+                            validationDiv.hide();
+                            input.removeClass('is-invalid');
+                        }
+                    });
+                }
+            } // End of RFQQuestionnaireManager class
+
+            // Initialize questionnaire manager if questionnaire exists (singleton pattern)
+            if ($('.rfq-questionnaire').length > 0) {
+                // Prevent multiple initializations by checking if already initialized
+                if (!window.rfqQuestionnaireManagerInitialized) {
+                    try {
+                        new RFQQuestionnaireManager();
+                        window.rfqQuestionnaireManagerInitialized = true;
+                    } catch (error) {
+                        console.error('Error initializing RFQQuestionnaireManager:', error);
+                    }
+                }
+            }
+
+                // Enable/disable Next button based on completion of questions & SBD uploads
+                function updateNextButtonState() {
+                    let allQuestionsAnswered = true;
+                    $('.question-group').each(function () {
+                        const input = $(this).find('.question-input');
+                        if (input.length && !input.val()) {
+                            allQuestionsAnswered = false;
+                        }
+                    });
+
+                    let allSBDUploaded = true;
+                    $('.sbd-upload').each(function () {
+                        if (!$(this).find('.uploaded-file').length) {
+                            allSBDUploaded = false;
+                        }
+                    });
+
+                    const nextBtn = $('#nextButton');
+                    if (allQuestionsAnswered && allSBDUploaded) {
+                        nextBtn.prop('disabled', false);
+                    } else {
+                        nextBtn.prop('disabled', true);
+                    }
+                }
+
+                // Run on input/file changes
+                $('.question-input, .sbd-upload input[type="file"]').on('change', updateNextButtonState);
+                updateNextButtonState(); // initial check
+
+       
+        });
+    }
+</script>
+
+<style>
+    .rfq-questionnaire {
+        max-width: 800px;
+    }
+
+    .question-group {
+        margin-bottom: 2rem;
+        padding: 1.5rem;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+    }
+
+    .question-header {
+        margin-bottom: 1rem;
+    }
+
+    .question-label {
+        font-weight: 600;
+        color: #495057;
+        display: block;
+        margin-bottom: 0.5rem;
+    }
+
+    .required-indicator {
+        font-weight: bold;
+    }
+
+    .help-text {
+        margin-top: 0.25rem;
+        font-style: italic;
+    }
+
+    .question-input {
+        margin-bottom: 0.5rem;
+    }
+
+    .question-input.is-invalid {
+        border-color: #dc3545;
+    }
+
+    .save-indicator {
+        margin-top: 0.5rem;
+    }
+
+    .form-check-group .form-check {
+        margin-bottom: 0.5rem;
+    }
+
+    .file-drop-zone {
+        background-color: #ffffff;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .file-drop-zone:hover,
+    .file-drop-zone.drag-over {
+        background-color: #e3f2fd;
+        border-color: #2196f3;
+    }
+
+    .uploaded-file {
+        padding: 0.5rem;
+        background-color: #ffffff;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        margin-bottom: 0.5rem;
+    }
+
+    .character-count .text-warning {
+        color: #ffc107 !important;
+    }
+
+    .character-count .text-danger {
+        color: #dc3545 !important;
+    }
+
+    .questionnaire-actions {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid #dee2e6;
+    }
+
+    .validation-summary {
+        margin-top: 1rem;
+    }
+
+    .numeric-constraints {
+        margin-top: 0.25rem;
+    }
+
+    @@media (max-width: 768px) {
+        .rfq-questionnaire {
+            max-width: 100%;
+        }
+
+        .question-group {
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+    }
+</style>

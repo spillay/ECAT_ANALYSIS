@@ -1,0 +1,157 @@
+@model PendingAwardsModel
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@using Nop.Plugin.SITA.SupplierPortal.Models.Shared
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Pending Awards";
+
+    // Add shared SITA styles
+    NopHtml.AppendCssFileParts("~/Themes/eCatalogue/Content/css/sita-shared.css");
+
+    // Create breadcrumb navigation
+    var breadcrumb = new SitaBreadcrumbModel();
+    breadcrumb.AddItem("Evaluation Portal", Url.Action("Index", "EvaluationPortal"), isActive: false);
+    breadcrumb.AddItem("Pending Awards", isActive: true);
+
+    // Create page header
+    var summaryText = $"View RFQs that are ready to be awarded";
+
+    var pageHeader = SitaPageHeaderModel.CreateWithBreadcrumb(
+    "Pending Awards",
+    summaryText,
+    breadcrumb,
+    "fas fa-gavel"
+    );
+
+    // Create filter model with all required fields
+    var filterModel = new SitaFilterModel();
+    filterModel.AddDropdown("Department", "department", new Dictionary<string, string>(), "All Departments");
+    filterModel.AddDropdown("Status", "status", new Dictionary<string, string>(), "All Statuses");
+    // Configure search box for RFQ Number or Title
+    filterModel.ShowSearchBox = true;
+    filterModel.SearchPlaceholder = "Search RFQ number or title...";
+    filterModel.ShowClearButton = true;
+}
+
+@await Html.SitaPageHeaderAsync(pageHeader)
+
+@await Html.SitaFilterAsync(filterModel)
+
+<!-- Render antiforgery token for AJAX posts -->
+<div id="anti-forgery-token" style="display:none">@Html.AntiForgeryToken()</div>
+
+<div class="reports-table-container" id="pending-awards-table">
+    @await Html.PartialAsync("~/Plugins/SITA.EvaluationPortal/Views/EvaluationPortal/_PendingAwardsTable.cshtml", Model)
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Use same loader for options
+        loadReportsDepartmentOptions();
+        loadReportsStatusOptions();
+
+        window.onSitaFiltersApplied = function (filters) {
+            applyPendingAwardsFilters(filters);
+        };
+
+        window.onSitaFiltersCleared = function () {
+            applyPendingAwardsFilters({});
+        };
+    });
+
+    function loadReportsDepartmentOptions() {
+        var attempt = 0;
+        function tryLoad() {
+            attempt++;
+            $.get('@Url.Action("GetReportsDepartmentOptions", "EvaluationPortal")')
+                .done(function (data) {
+                    if (data.success) {
+                        var departmentSelect = $('select[name="department"]');
+                        if (departmentSelect.length === 0) {
+                            if (attempt < 5) {
+                                // retry after short delay if the filter control isn't rendered yet
+                                return setTimeout(tryLoad, 150);
+                            }
+                            console.warn('Department select not found after retries');
+                            return;
+                        }
+
+                        departmentSelect.empty();
+
+                        $.each(data.options, function (index, option) {
+                            departmentSelect.append($('<option></option>').val(option.value).text(option.text));
+                        });
+                    } else {
+                        console.warn('GetReportsDepartmentOptions returned success=false');
+                    }
+                })
+                .fail(function (jqxhr, status, err) {
+                    console.error('Failed to load department options', status, err);
+                });
+        }
+
+        tryLoad();
+    }
+
+    function loadReportsStatusOptions() {
+        var attempt = 0;
+        function tryLoad() {
+            attempt++;
+            $.get('@Url.Action("GetReportsStatusOptions", "EvaluationPortal")')
+                .done(function (data) {
+                    if (data.success) {
+                        var statusSelect = $('select[name="status"]');
+                        if (statusSelect.length === 0) {
+                            if (attempt < 5) {
+                                return setTimeout(tryLoad, 150);
+                            }
+                            console.warn('Status select not found after retries');
+                            return;
+                        }
+
+                        statusSelect.empty();
+
+                        $.each(data.options, function (index, option) {
+                            statusSelect.append($('<option></option>').val(option.value).text(option.text));
+                        });
+                    } else {
+                        console.warn('GetReportsStatusOptions returned success=false');
+                    }
+                })
+                .fail(function (jqxhr, status, err) {
+                    console.error('Failed to load status options', status, err);
+                });
+        }
+
+        tryLoad();
+    }
+
+    function applyPendingAwardsFilters(filters) {
+        // remember current filters globally so partials can trigger refreshes
+        window.currentSitaFilters = filters || {};
+
+        var filterData = {
+            Department: filters.department || '',
+            Status: filters.status || '',
+            DateFrom: filters.dateFrom || '',
+            DateTo: filters.dateTo || '',
+            SearchTerm: filters.search || ''
+        };
+
+        var token = $('input[name="__RequestVerificationToken"]').first().val();
+        if (token) filterData.__RequestVerificationToken = token;
+
+        $('#pending-awards-table').addClass('loading');
+
+        $.post('@Url.Action("PendingAwardsFilter", "EvaluationPortal")', filterData)
+            .done(function (data) {
+                if (data.success) {
+                    $('#pending-awards-table').html(data.html);
+                } else {
+                    console.error('Pending awards filter failed', data.message);
+                }
+            })
+            .fail(function () { console.error('Failed to apply pending awards filters'); })
+            .always(function () { $('#pending-awards-table').removeClass('loading'); });
+    }
+</script>

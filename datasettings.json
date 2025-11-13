@@ -1,0 +1,4 @@
+{
+  "DataProvider": "mysql",
+  "DataConnectionString": "Server=10.125.107.82;User ID=sita_admin;Password=Sita_admin@123;Database=ecat_dev;Allow User Variables=True;Use XA Transactions=False"
+}

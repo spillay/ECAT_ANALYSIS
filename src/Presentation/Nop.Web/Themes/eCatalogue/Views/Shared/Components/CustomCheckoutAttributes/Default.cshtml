@@ -1,0 +1,463 @@
+@model ShoppingCartModel
+@using System.Text
+@{
+    // Phase 3: Enhanced date picker implementation with business rules
+    var today = DateTime.Now.ToString("yyyy-MM-dd");
+    var maxDate = DateTime.Now.AddYears(2).ToString("yyyy-MM-dd"); // 2 years in future max
+    var attributeScripts = new StringBuilder();
+    NopHtml.AppendCssFileParts("~/Themes/eCatalogue/Content/css/checkout-attributes-custom.css");
+}
+
+<div class="custom-checkout-attributes">
+    <h3>✨ Enhanced Checkout Attributes - Phase 3</h3>
+    <p>Found @Model.CheckoutAttributes.Count checkout attributes with smart field detection</p>
+
+    @if (Model.CheckoutAttributes.Count > 0)
+    {
+        <div class="checkout-attributes-list">
+            @foreach (var checkoutAttribute in Model.CheckoutAttributes)
+            {
+                var controlId = $"checkout_attribute_{checkoutAttribute.Id}";
+                var renderingType = checkoutAttribute.DefaultValue ?? "standard";
+                
+                <div class="checkout-attribute-item @($"render-type-{renderingType}")"
+                     style="margin-bottom: 20px; padding: 15px; border: 1px solid #ddd; border-radius: 8px; background: #fafafa;">
+                    
+                    <div class="attribute-header">
+                        <strong>@checkoutAttribute.Name</strong>
+                        @if (checkoutAttribute.IsRequired)
+                        {
+                            <span class="required" style="color: #dc3545; margin-left: 5px;">*</span>
+                        }
+                    </div>
+                    
+                    @if (!string.IsNullOrEmpty(checkoutAttribute.TextPrompt))
+                    {
+                        <div class="attribute-prompt" style="margin: 8px 0; color: #666; font-size: 0.9em;">
+                            @checkoutAttribute.TextPrompt
+                        </div>
+                    }
+
+                    <div class="attribute-control" style="margin-top: 10px;">
+                        @if (renderingType == "date-picker")
+                        {
+                            @* Phase 3: Enhanced Date Picker with Business Rules *@
+                            <div class="date-picker-container">
+                                <input type="date" 
+                                       name="@controlId" 
+                                       id="@controlId"
+                                       class="form-control enhanced-date-picker"
+                                       data-attribute-type="date-picker"
+                                       min="@today"
+                                       max="@maxDate"
+                                       @(checkoutAttribute.IsRequired ? "required" : "") />
+                                <div class="field-validation-container">
+                                    <span class="field-validation-valid" data-valmsg-for="@controlId" data-valmsg-replace="true"></span>
+                                </div>
+                                <small class="form-text text-muted" style="display: block; margin-top: 5px;">
+                                    Select a date between today and @DateTime.Now.AddYears(2).ToString("MMM dd, yyyy")
+                                </small>
+                            </div>
+                            
+                            attributeScripts.AppendLine($"setupDatePicker('{controlId}');");
+                        }
+                        else if (renderingType == "decimal-input")
+                        {
+                            @* Phase 4: Enhanced Decimal Input *@
+                            <div class="decimal-input-container">
+                                <input type="text" 
+                                       name="@controlId" 
+                                       id="@controlId"
+                                       class="form-control enhanced-decimal-input"
+                                       data-attribute-type="decimal-input"
+                                       placeholder="0.00"
+                                       pattern="^[0-9]+(\.[0-9]{1,2})?$"
+                                       inputmode="decimal"
+                                       autocomplete="off"
+                                       spellcheck="false"
+                                       @(checkoutAttribute.IsRequired ? "required" : "") />
+                                <div class="field-validation-container">
+                                    <span class="field-validation-valid" data-valmsg-for="@controlId" data-valmsg-replace="true"></span>
+                                </div>
+                                <small class="form-text text-muted" style="display: block; margin-top: 5px;">
+                                    Enter amount in rands (e.g., 1000.50)
+                                </small>
+                            </div>
+                            
+                            attributeScripts.AppendLine($"setupDecimalInput('{controlId}');");
+                        }
+                        else
+                        {
+                            @* Standard NopCommerce rendering *@
+                            <input type="text" 
+                                   name="@controlId" 
+                                   id="@controlId"
+                                   class="form-control standard-input"
+                                   placeholder="Enter @(checkoutAttribute.Name.ToLower())"
+                                   @(checkoutAttribute.IsRequired ? "required" : "") />
+                            <small class="form-text text-muted" style="display: block; margin-top: 5px;">
+                                Standard text input
+                            </small>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <p>No checkout attributes configured.</p>
+    }
+</div>
+
+<script>
+    $(document).ready(function () {
+        console.log('✅ Phase 5: Enhanced Checkout Attributes loaded!');
+        console.log('Found ' + @Model.CheckoutAttributes.Count + ' checkout attributes with smart detection');
+        
+        // Initialize all enhanced controls
+        initializeEnhancedCheckoutAttributes();
+        
+        // Execute attribute-specific setup scripts
+        @Html.Raw(attributeScripts.ToString())
+    });
+
+    function initializeEnhancedCheckoutAttributes() {
+        // Initialize all date pickers
+        $('.enhanced-date-picker').each(function() {
+            setupDatePicker(this.id);
+        });
+        
+        // Initialize all decimal inputs
+        $('.enhanced-decimal-input').each(function() {
+            setupDecimalInput(this.id);
+        });
+        
+        console.log('🔧 Enhanced controls initialized');
+    }
+
+    function setupDatePicker(controlId) {
+        var $input = $('#' + controlId);
+        if ($input.length === 0) return;
+        
+        // Business rule: Set minimum date to today
+        var today = new Date().toISOString().split('T')[0];
+        var maxDate = new Date();
+        maxDate.setFullYear(maxDate.getFullYear() + 2);
+        var maxDateStr = maxDate.toISOString().split('T')[0];
+        
+        $input.attr('min', today);
+        $input.attr('max', maxDateStr);
+        
+        // Enhanced validation on change
+        $input.on('change', function() {
+            validateDateInput(this);
+            triggerNopCommerceCheckoutUpdate();
+        });
+        
+        // Real-time validation on input
+        $input.on('input', function() {
+            validateDateInput(this);
+        });
+        
+        console.log('📅 Date picker setup complete for: ' + controlId);
+    }
+
+    function validateDateInput(input) {
+        var $input = $(input);
+        var value = $input.val();
+        var $validationSpan = $input.closest('.date-picker-container').find('.field-validation-valid');
+        
+        // Clear previous validation
+        $validationSpan.removeClass('field-validation-error').addClass('field-validation-valid').text('');
+        $input.removeClass('input-validation-error');
+        
+        if (!value) {
+            if ($input.prop('required')) {
+                showValidationError($input, $validationSpan, 'Date is required');
+            }
+            return false;
+        }
+        
+        var selectedDate = new Date(value);
+        var today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        var maxDate = new Date();
+        maxDate.setFullYear(maxDate.getFullYear() + 2);
+        maxDate.setHours(23, 59, 59, 999);
+        
+        // Business rule validations
+        if (selectedDate < today) {
+            showValidationError($input, $validationSpan, 'Date cannot be in the past');
+            return false;
+        }
+        
+        if (selectedDate > maxDate) {
+            showValidationError($input, $validationSpan, 'Date cannot be more than 2 years in the future');
+            return false;
+        }
+        
+        // Success validation
+        $validationSpan.removeClass('field-validation-error').addClass('field-validation-valid').text('✓ Valid date selected');
+        $input.removeClass('input-validation-error');
+        
+        return true;
+    }
+
+    function setupDecimalInput(controlId) {
+        var $input = $('#' + controlId);
+        if ($input.length === 0) return;
+        
+        // Format on input (real-time) - more aggressive filtering
+        $input.on('input', function() {
+            var value = $(this).val();
+            // Remove any non-numeric characters except decimal point
+            var cleanValue = value.replace(/[^0-9.]/g, '');
+            if (cleanValue !== value) {
+                $(this).val(cleanValue);
+            }
+            formatDecimalInput(this);
+        });
+        
+        // Handle focus - remove formatting for easier editing
+        $input.on('focus', function() {
+            var cleanValue = $(this).data('clean-value') || $(this).val().replace(/[^0-9.]/g, '');
+            $(this).val(cleanValue);
+        });
+        
+        // Handle blur - reformat and validate
+        $input.on('blur', function() {
+            var value = $(this).val();
+            // Clean the value first
+            var cleanValue = value.replace(/[^0-9.]/g, '');
+            
+            if (cleanValue) {
+                // If it's just a number without decimal, treat as whole number
+                if (!cleanValue.includes('.')) {
+                    cleanValue = cleanValue + '.00';
+                }
+                // If it ends with just a decimal point, add 00
+                else if (cleanValue.endsWith('.')) {
+                    cleanValue = cleanValue + '00';
+                }
+                // If it has only one decimal place, add a zero
+                else if (cleanValue.split('.')[1] && cleanValue.split('.')[1].length === 1) {
+                    cleanValue = cleanValue + '0';
+                }
+                
+                $(this).val(cleanValue);
+            }
+            
+            formatDecimalInput(this);
+            validateDecimalInput(this);
+            triggerNopCommerceCheckoutUpdate();
+        });
+        
+        // Handle paste events - clean pasted content
+        $input.on('paste', function(e) {
+            setTimeout(() => {
+                var value = $(this).val();
+                var cleanValue = value.replace(/[^0-9.]/g, '');
+                $(this).val(cleanValue);
+                formatDecimalInput(this);
+                validateDecimalInput(this);
+            }, 10);
+        });
+        
+        // Prevent invalid characters on keypress
+        $input.on('keypress', function(e) {
+            var char = String.fromCharCode(e.which);
+            var currentValue = $(this).val().replace(/[^0-9.]/g, ''); // Clean current value
+            
+            // Allow: backspace, delete, tab, escape, enter
+            if ([8, 9, 27, 13, 46].indexOf(e.keyCode) !== -1 ||
+                // Allow: Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X
+                (e.keyCode === 65 && e.ctrlKey === true) ||
+                (e.keyCode === 67 && e.ctrlKey === true) ||
+                (e.keyCode === 86 && e.ctrlKey === true) ||
+                (e.keyCode === 88 && e.ctrlKey === true)) {
+                return;
+            }
+            
+            // Ensure that it is a number or decimal point
+            if ((char < '0' || char > '9') && char !== '.') {
+                e.preventDefault();
+                return;
+            }
+            
+            // Only allow one decimal point
+            if (char === '.' && currentValue.indexOf('.') !== -1) {
+                e.preventDefault();
+                return;
+            }
+        });
+        
+        // Additional safeguard - prevent any non-numeric input on keydown
+        $input.on('keydown', function(e) {
+            // Allow: backspace, delete, tab, escape, enter, home, end, left, right
+            if ([8, 9, 27, 13, 35, 36, 37, 39, 46].indexOf(e.keyCode) !== -1 ||
+                // Allow: Ctrl+A, Ctrl+C, Ctrl+V, Ctrl+X, Ctrl+Z
+                (e.ctrlKey === true && [65, 67, 86, 88, 90].indexOf(e.keyCode) !== -1)) {
+                return;
+            }
+            
+            // Ensure that it is a number or decimal point
+            if ((e.shiftKey || (e.keyCode < 48 || e.keyCode > 57)) && (e.keyCode < 96 || e.keyCode > 105) && e.keyCode !== 190 && e.keyCode !== 110) {
+                e.preventDefault();
+            }
+        });
+        
+        console.log('💰 Enhanced decimal input setup complete for: ' + controlId);
+    }
+
+    function formatDecimalInput(input) {
+        var value = $(input).val();
+        var cursorPosition = input.selectionStart;
+        
+        // Remove non-numeric characters except decimal point
+        var cleanValue = value.replace(/[^0-9.]/g, '');
+        
+        // Ensure only one decimal point
+        var parts = cleanValue.split('.');
+        if (parts.length > 2) {
+            cleanValue = parts[0] + '.' + parts.slice(1).join('');
+        }
+        
+        // Limit to 2 decimal places
+        if (parts[1] && parts[1].length > 2) {
+            cleanValue = parts[0] + '.' + parts[1].substring(0, 2);
+        }
+        
+        // Format for display with thousands separators
+        var displayValue = cleanValue;
+        if (cleanValue) {
+            // If the value ends with just a decimal point, keep it for editing
+            if (cleanValue.endsWith('.') && parts[1] === '') {
+                var integerPart = parseFloat(parts[0]);
+                if (!isNaN(integerPart)) {
+                    displayValue = integerPart.toLocaleString('en-ZA') + '.';
+                }
+            } else {
+                var num = parseFloat(cleanValue);
+                if (!isNaN(num)) {
+                    // Always show 2 decimal places for completed numbers
+                    displayValue = num.toLocaleString('en-ZA', {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2
+                    });
+                }
+            }
+        }
+        
+        // Update the input value
+        $(input).val(displayValue);
+        $(input).data('clean-value', cleanValue); // Store clean value for validation
+        
+        // Restore cursor position (approximately)
+        if (cursorPosition <= displayValue.length) {
+            input.setSelectionRange(cursorPosition, cursorPosition);
+        }
+    }
+
+    function validateDecimalInput(input) {
+        var $input = $(input);
+        var displayValue = $input.val();
+        var cleanValue = $input.data('clean-value') || displayValue.replace(/[^0-9.]/g, '');
+        var $validationSpan = $input.closest('.decimal-input-container').find('.field-validation-valid');
+        
+        // Clear previous validation
+        $validationSpan.removeClass('field-validation-error').addClass('field-validation-valid').text('');
+        $input.removeClass('input-validation-error');
+        
+        if (!cleanValue) {
+            if ($input.prop('required')) {
+                showValidationError($input, $validationSpan, 'Amount is required');
+            }
+            return false;
+        }
+        
+        var numericValue = parseFloat(cleanValue);
+        
+        if (isNaN(numericValue) || numericValue < 0) {
+            showValidationError($input, $validationSpan, 'Please enter a valid positive amount');
+            return false;
+        }
+        
+        if (numericValue > 9999999.99) {
+            showValidationError($input, $validationSpan, 'Amount cannot exceed R9,999,999.99');
+            return false;
+        }
+        
+        if (numericValue > 0 && numericValue < 0.01) {
+            showValidationError($input, $validationSpan, 'Minimum amount is R0.01');
+            return false;
+        }
+        
+        // Success validation - show formatted amount in Rands
+        var formattedAmount = 'R' + numericValue.toLocaleString('en-ZA', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+        
+        $validationSpan.removeClass('field-validation-error').addClass('field-validation-valid')
+                      .html('<span style="color: #28a745;">✓ Amount: ' + formattedAmount + '</span>');
+        $input.removeClass('input-validation-error');
+        
+        return true;
+    }
+
+    function showValidationError($input, $validationSpan, message) {
+        $validationSpan.removeClass('field-validation-valid').addClass('field-validation-error').text(message);
+        $input.addClass('input-validation-error');
+    }
+
+    function triggerNopCommerceCheckoutUpdate() {
+        // Integrate with NopCommerce's checkout attribute change handling
+        if (typeof window.checkoutAttributeChange === 'function') {
+            window.checkoutAttributeChange();
+        }
+        
+        console.log('🔄 Checkout attributes updated');
+    }
+
+    // Global validation function for form submission
+    window.validateEnhancedCheckoutAttributes = function() {
+        var isValid = true;
+        
+        // Validate all date pickers
+        $('.enhanced-date-picker').each(function() {
+            if (!validateDateInput(this)) {
+                isValid = false;
+            }
+        });
+        
+        // Validate all decimal inputs
+        $('.enhanced-decimal-input').each(function() {
+            if (!validateDecimalInput(this)) {
+                isValid = false;
+            }
+        });
+        
+        return isValid;
+    };
+    
+    // Phase 4: Handle form submission - ensure clean values are submitted
+    $(document).ready(function() {
+        // Find the checkout form (this could be the cart form or checkout form)
+        var $checkoutForm = $('form[action*="cart"], form[action*="checkout"], #shopping-cart-form');
+        
+        if ($checkoutForm.length > 0) {
+            $checkoutForm.on('submit', function() {
+                // Before submission, ensure all decimal inputs have clean values
+                $('.enhanced-decimal-input').each(function() {
+                    var cleanValue = $(this).data('clean-value') || $(this).val().replace(/[^0-9.]/g, '');
+                    $(this).val(cleanValue);
+                });
+            });
+        }
+        
+        console.log('💰 Form submission handler configured for decimal inputs');
+    });
+
+</script>

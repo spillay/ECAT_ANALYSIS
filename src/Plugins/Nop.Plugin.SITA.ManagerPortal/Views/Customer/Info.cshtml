@@ -1,0 +1,284 @@
+@{
+    Layout = "_PublicLayout";
+}
+
+@await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.CustomerInfoTop, additionalData = Model })
+
+<div class="page customer-info-page">
+    <div class="page-title">
+        <h1>@T("Account.CustomerInfo")</h1>
+    </div>
+    <div class="page-body">
+        @using (Html.BeginForm("Info", "Customer", FormMethod.Post, new { @class = "form-horizontal", enctype = "multipart/form-data" }))
+        {
+            @Html.AntiForgeryToken()
+            
+            <div class="form-fields">
+                <div class="inputs">
+                    <fieldset class="form-group">
+                        <legend>@T("Account.YourPersonalDetails")</legend>
+                        
+                        @if (Model.GenderEnabled)
+                        {
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label">@T("Account.Fields.Gender"):</label>
+                                <div class="col-md-9">
+                                    <div class="form-check form-check-inline">
+                                        @Html.RadioButton("Gender", "M", (Model.Gender == "M"), new { @class = "form-check-input", id = "gender-male" })
+                                        <label class="form-check-label" for="gender-male">
+                                            @T("Account.Fields.Gender.Male")
+                                        </label>
+                                    </div>
+                                    <div class="form-check form-check-inline">
+                                        @Html.RadioButton("Gender", "F", (Model.Gender == "F"), new { @class = "form-check-input", id = "gender-female" })
+                                        <label class="form-check-label" for="gender-female">
+                                            @T("Account.Fields.Gender.Female")
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.FirstNameEnabled)
+                        {
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="FirstName">
+                                    @T("Account.Fields.FirstName"):
+                                    @if (Model.FirstNameRequired)
+                                    {
+                                        <span class="required">*</span>
+                                    }
+                                </label>
+                                <div class="col-md-9">
+                                    @Html.TextBoxFor(model => model.FirstName, new { @class = "form-control", placeholder = T("Account.Fields.FirstName") })
+                                    @Html.ValidationMessageFor(model => model.FirstName)
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.LastNameEnabled)
+                        {
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="LastName">
+                                    @T("Account.Fields.LastName"):
+                                    @if (Model.LastNameRequired)
+                                    {
+                                        <span class="required">*</span>
+                                    }
+                                </label>
+                                <div class="col-md-9">
+                                    @Html.TextBoxFor(model => model.LastName, new { @class = "form-control", placeholder = T("Account.Fields.LastName") })
+                                    @Html.ValidationMessageFor(model => model.LastName)
+                                </div>
+                            </div>
+                        }
+                        
+                        <div class="form-group row">
+                            <label class="col-md-3 col-form-label" for="Email">
+                                @T("Account.Fields.Email"):
+                                <span class="required">*</span>
+                            </label>
+                            <div class="col-md-9">
+                                @Html.TextBoxFor(model => model.Email, new { @class = "form-control", placeholder = T("Account.Fields.Email") })
+                                @Html.ValidationMessageFor(model => model.Email)
+                            </div>
+                        </div>
+                        
+                        @if (Model.UsernamesEnabled)
+                        {
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="Username">
+                                    @T("Account.Fields.Username"):
+                                    <span class="required">*</span>
+                                </label>
+                                <div class="col-md-9">
+                                    @Html.TextBoxFor(model => model.Username, new { @class = "form-control", placeholder = T("Account.Fields.Username") })
+                                    @Html.ValidationMessageFor(model => model.Username)
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.CompanyEnabled)
+                        {
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="Company">
+                                    @T("Account.Fields.Company"):
+                                    @if (Model.CompanyRequired)
+                                    {
+                                        <span class="required">*</span>
+                                    }
+                                </label>
+                                <div class="col-md-9">
+                                    @Html.TextBoxFor(model => model.Company, new { @class = "form-control", placeholder = T("Account.Fields.Company") })
+                                    @Html.ValidationMessageFor(model => model.Company)
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.StreetAddressEnabled)
+                        {
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="StreetAddress">
+                                    @T("Account.Fields.StreetAddress"):
+                                    @if (Model.StreetAddressRequired)
+                                    {
+                                        <span class="required">*</span>
+                                    }
+                                </label>
+                                <div class="col-md-9">
+                                    @Html.TextBoxFor(model => model.StreetAddress, new { @class = "form-control", placeholder = T("Account.Fields.StreetAddress") })
+                                    @Html.ValidationMessageFor(model => model.StreetAddress)
+                                </div>
+                            </div>
+                        }
+                        
+                        @if (Model.PhoneEnabled)
+                        {
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label" for="Phone">
+                                    @T("Account.Fields.Phone"):
+                                    @if (Model.PhoneRequired)
+                                    {
+                                        <span class="required">*</span>
+                                    }
+                                </label>
+                                <div class="col-md-9">
+                                    @Html.TextBoxFor(model => model.Phone, new { @class = "form-control", placeholder = T("Account.Fields.Phone") })
+                                    @Html.ValidationMessageFor(model => model.Phone)
+                                </div>
+                            </div>
+                        }
+                    </fieldset>
+                    
+                    @{
+                        // Check if current user is a buyer (not a manager)
+                        var currentCustomer = await WorkContext.GetCurrentCustomerAsync();
+                        var isManager = await CustomerService.IsInCustomerRoleAsync(currentCustomer, "Managers");
+                    }
+                    
+                    @if (!isManager)
+                    {
+                        <fieldset class="form-group manager-assignment-section">
+                            <legend>Manager Assignment</legend>
+                            <div class="form-group row">
+                                <div class="col-md-12">
+                                    <div class="alert alert-info">
+                                        <i class="fas fa-info-circle"></i>
+                                        You can select or change your assigned manager here. This helps with RFQ approvals and workflow management.
+                                    </div>
+                                    @await Component.InvokeAsync("ManagerSelection", new { mode = "profile", customerId = currentCustomer.Id })
+                                </div>
+                            </div>
+                        </fieldset>
+                    }
+                    
+                    @if (Model.DateOfBirthEnabled)
+                    {
+                        <fieldset class="form-group">
+                            <legend>@T("Account.Fields.DateOfBirth")</legend>
+                            <div class="form-group row">
+                                <label class="col-md-3 col-form-label">
+                                    @T("Account.Fields.DateOfBirth"):
+                                    @if (Model.DateOfBirthRequired)
+                                    {
+                                        <span class="required">*</span>
+                                    }
+                                </label>
+                                <div class="col-md-9">
+                                    @Html.DatePickerDropDowns(Html.FieldNameFor(x => x.DateOfBirthDay),
+                                        Html.FieldNameFor(x => x.DateOfBirthMonth),
+                                        Html.FieldNameFor(x => x.DateOfBirthYear),
+                                        DateTime.Now.Year - 110,
+                                        DateTime.Now.Year,
+                                        Model.DateOfBirthDay,
+                                        Model.DateOfBirthMonth,
+                                        Model.DateOfBirthYear)
+                                    @Html.ValidationMessageFor(model => model.DateOfBirthDay)
+                                    @Html.ValidationMessageFor(model => model.DateOfBirthMonth)
+                                    @Html.ValidationMessageFor(model => model.DateOfBirthYear)
+                                </div>
+                            </div>
+                        </fieldset>
+                    }
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <input type="submit" name="save-info-button" class="btn btn-primary save-customer-info-button" value="@T("Common.Save")" />
+            </div>
+        }
+        
+        @await Component.InvokeAsync("Widget", new { widgetZone = PublicWidgetZones.CustomerInfoBottom, additionalData = Model })
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Handle manager selection updates
+    $('.manager-assignment-section').on('change', 'input[name="SelectedManagerId"]', function() {
+        var selectedManagerId = $(this).val();
+        var customerId = @(await WorkContext.GetCurrentCustomerAsync()).Id;
+        
+        // Update manager assignment via AJAX
+        $.post('@Url.Action("UpdateManagerAssignment", "ManagerPortal")', {
+            customerId: customerId,
+            managerId: selectedManagerId
+        })
+        .done(function(response) {
+            if (response.success) {
+                showNotification('success', response.message || 'Manager assignment updated successfully');
+            } else {
+                showNotification('error', response.message || 'Failed to update manager assignment');
+            }
+        })
+        .fail(function() {
+            showNotification('error', 'Failed to update manager assignment');
+        });
+    });
+    
+    // Show notification function
+    function showNotification(type, message) {
+        var alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+        var notification = $('<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+            '<i class="fas fa-' + (type === 'success' ? 'check-circle' : 'exclamation-triangle') + '"></i> ' +
+            message +
+            '<button type="button" class="close" data-dismiss="alert" aria-label="Close">' +
+            '<span aria-hidden="true">&times;</span>' +
+            '</button>' +
+            '</div>');
+        
+        $('.manager-assignment-section').prepend(notification);
+        
+        // Auto-hide after 5 seconds
+        setTimeout(function() {
+            notification.fadeOut();
+        }, 5000);
+    }
+});
+</script>
+
+<style>
+.manager-assignment-section {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid #e3e6f0;
+    border-radius: 8px;
+    background-color: #f8f9fc;
+}
+
+.manager-assignment-section legend {
+    font-size: 18px;
+    font-weight: 600;
+    color: #5a5c69;
+    padding: 0 15px;
+    margin-bottom: 15px;
+}
+
+.manager-assignment-section .alert {
+    margin-bottom: 15px;
+}
+
+.manager-assignment-section .alert i {
+    margin-right: 8px;
+}
+</style>

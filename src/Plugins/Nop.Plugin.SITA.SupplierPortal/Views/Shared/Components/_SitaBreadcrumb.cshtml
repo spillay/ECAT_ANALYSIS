@@ -1,0 +1,47 @@
+@model SitaBreadcrumbModel
+@{
+    // Ensure we have items to display
+    if (Model?.Items == null || !Model.Items.Any())
+    {
+        return;
+    }
+}
+
+<nav aria-label="@Model.AriaLabel" class="@Model.CssClass">
+    <ol class="sita-breadcrumb">
+        @foreach (var item in Model.Items)
+        {
+            <li class="breadcrumb-item @(item.IsActive ? "active" : "") @(item.CssClass ?? "")">
+                @if (item.IsActive)
+                {
+                    @* Current/Active item - no link *@
+                    @if (!string.IsNullOrEmpty(item.Icon))
+                    {
+                        <i class="@item.Icon" aria-hidden="true"></i>
+                    }
+                    <span title="@item.Title">@item.Text</span>
+                }
+                else if (!string.IsNullOrEmpty(item.Url))
+                {
+                    @* Linked breadcrumb item *@
+                    <a href="@item.Url" title="@item.Title">
+                        @if (!string.IsNullOrEmpty(item.Icon))
+                        {
+                            <i class="@item.Icon" aria-hidden="true"></i>
+                        }
+                        @item.Text
+                    </a>
+                }
+                else
+                {
+                    @* Non-linked item (rare case) *@
+                    @if (!string.IsNullOrEmpty(item.Icon))
+                    {
+                        <i class="@item.Icon" aria-hidden="true"></i>
+                    }
+                    <span title="@item.Title">@item.Text</span>
+                }
+            </li>
+        }
+    </ol>
+</nav>

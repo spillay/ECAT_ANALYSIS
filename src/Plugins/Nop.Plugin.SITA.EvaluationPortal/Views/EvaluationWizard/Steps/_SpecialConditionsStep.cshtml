@@ -1,0 +1,280 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@using Nop.Plugin.SITA.EvaluationPortal.Models.EvaluationSteps
+@model EvaluationWizardModel
+@{
+    var specialConditionsModel = (SpecialConditionsStepModel)Model.CurrentStepModel;
+}
+<div class="evaluation-step-content">
+    <h3>
+        <i class="fas fa-shield-alt"></i>
+        Step 3: Special Conditions of Contract Verification
+    </h3>
+
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>Special Conditions of Contract Verification:</strong> Review supplier acceptance of special conditions
+        and
+        evaluate any alternative solutions proposed for non-accepted conditions.
+    </div>
+
+    @if (specialConditionsModel?.Bids?.Any() == true)
+    {
+        @if (specialConditionsModel?.BidsTable != null)
+        {
+            @await Html.SitaDataTableAsync(specialConditionsModel.BidsTable)
+        }
+        else
+        {
+            <div class="alert alert-warning">
+                <strong>No table data available.</strong><br>
+            </div>
+        }
+        <div class="evaluation-step-summary mt-4">
+            <div class="alert alert-light">
+                <h5><i class="fas fa-tasks"></i> Special Conditions Evaluation Summary</h5>
+                <p class="mb-2">
+                    <strong>Progress:</strong>
+                    @{
+                        var sbdApprovedCount = specialConditionsModel.Bids.Count(b => b.SpecialConditionsAccepted == true);
+                        var totalBids = specialConditionsModel.Bids.Count;
+                        var progressPercent = totalBids > 0 ? (int)Math.Round((double)sbdApprovedCount / totalBids * 100) : 0;
+                    }
+                    @sbdApprovedCount of @totalBids bids processed for special conditions verification
+                </p>
+                @if (specialConditionsModel.IsStepComplete)
+                {
+                    <div class="alert alert-success mt-3">
+                        <i class="fas fa-check-circle"></i>
+                        <strong>Special conditions verification complete!</strong> All bids have been processed.
+                    </div>
+                }
+                else
+                {
+                    <div class="alert alert-info mt-3">
+                        <i class="fas fa-info-circle"></i>
+                        <strong>Special conditions verification step.</strong> Review supplier acceptance of special
+                        conditions and evaluate any alternative solutions.
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            <strong>No qualified bids found</strong> for special conditions verification. Please ensure previous
+            evaluation steps are complete.
+        </div>
+    }
+</div>
+<script type="text/javascript">
+    // Global function to view special conditions (following the existing pattern)
+    function viewSpecialConditions(bidId, rfqId) {
+        console.log('viewSpecialConditions called with bidId:', bidId, 'rfqId:', rfqId);
+        // Get special conditions data
+        $.ajax({
+            url: '@Url.Action("GetSpecialConditionsData", "EvaluationWizard")',
+            type: 'GET',
+            data: { bidId: bidId, rfqId: rfqId },
+            success: function (response) {
+                console.log('Special Conditions AJAX response:', response);
+                if (response.success) {
+                    showSpecialConditionsPopup(response.data);
+                } else {
+                    console.error('Failed to load special conditions data:', response.message);
+                    alert('Failed to load special conditions data: ' + response.message);
+                }
+            },
+            error: function (xhr, status, error) {
+                console.error('Special Conditions AJAX error:', xhr, status, error);
+                alert('Failed to load special conditions data. Please try again.');
+            }
+        });
+    }
+    // Function to display special conditions in a popup (following existing pattern)
+    function showSpecialConditionsPopup(data) {
+        var popupId = 'special-conditions-popup';
+        var popupHtml = `
+            <div id="${popupId}" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 9999; display: flex; align-items: center; justify-content: center;">
+                <div class="popup-content" style="background: white; border-radius: 8px; max-width: 800px; max-height: 80vh; overflow-y: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+                    <div style="padding: 20px; border-bottom: 1px solid #eee;">
+                        <h4 style="margin: 0; color: #00539f;">Special Conditions Review</h4>
+                        <p style="color: #666; margin: 8px 0 0 0;">Review the special conditions for this submission.</p>
+                    </div>`;
+        if (data) {
+            popupHtml += `<div style="padding: 20px;">
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: bold; display: block; margin-bottom: 8px; color: #333;">Special Conditions:</label>
+                    <div style="border: 1px solid #ddd; border-radius: 4px; padding: 15px; background-color: #f9f9f9; min-height: 120px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; font-family: Arial, sans-serif; line-height: 1.5; text-align: left !important; justify-content: flex-start; align-items: flex-start;">
+                        ${data.specialConditions || 'No special conditions specified.'}
+                    </div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: bold; display: block; margin-bottom: 8px; color: #333;">Non-Accepted Conditions:</label>
+                    <div style="border: 1px solid #ddd; border-radius: 4px; padding: 15px; background-color: #f9f9f9; min-height: 120px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; font-family: Arial, sans-serif; line-height: 1.5; text-align: left !important; justify-content: flex-start; align-items: flex-start;">
+                        ${data.nonAcceptedConditions || 'No non-accepted conditions specified.'}
+                    </div>
+                </div>
+                <div style="margin-bottom: 15px;">
+                    <label style="font-weight: bold; display: block; margin-bottom: 8px; color: #333;">Alternative Solution:</label>
+                    <div style="border: 1px solid #ddd; border-radius: 4px; padding: 15px; background-color: #f9f9f9; min-height: 120px; max-height: 200px; overflow-y: auto; white-space: pre-wrap; font-family: Arial, sans-serif; line-height: 1.5; text-align: left !important; justify-content: flex-start; align-items: flex-start;">
+                        ${data.alternativeSolution || 'No alternative solution specified.'}
+                    </div>
+                </div>
+            </div>`;
+        } else {
+            popupHtml += `<div style="padding: 20px;">
+                <div style="text-align: center; color: #999; padding: 40px;">
+                    <i class="fas fa-info-circle" style="font-size: 48px; margin-bottom: 16px;"></i>
+                    <p style="margin: 0;">No special conditions data available for this submission.</p>
+                </div>
+            </div>`;
+        }
+        popupHtml += `
+                    <div style="text-align: right; margin-top: 20px; padding: 16px 20px; border-top: 1px solid #eee;">
+                        <button class="close-special-conditions-popup-btn" style="background: #6c757d; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-right: 8px;">Close</button>`;
+        // Show action buttons if status is pending
+        if (data.status === 'Pending') {
+            popupHtml += `
+                        <button class="reject-special-conditions-btn" data-bid-id="${data.bidId}" style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-right: 8px;"><i class="fas fa-times"></i> Reject</button>
+                        <button class="approve-special-conditions-btn" data-bid-id="${data.bidId}" style="background: #28a745; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;"><i class="fas fa-check"></i> Accept</button>`;
+        }
+        popupHtml += `
+                    </div>
+                </div>
+            </div>`;
+        $('body').append(popupHtml);
+        // Handle close popup events
+        $(document).on('click', '.close-special-conditions-popup-btn', function () {
+            $(`#${popupId}`).remove();
+        });
+        // Handle click outside popup to close
+        $(document).on('click', `#${popupId}`, function (e) {
+            if (e.target === this) {
+                $(this).remove();
+            }
+        });
+        // Handle special conditions approval
+        $(document).on('click', '.approve-special-conditions-btn', function () {
+            var bidId = $(this).data('bid-id');
+            approveSpecialConditions(bidId);
+        });
+        // Handle special conditions rejection
+        $(document).on('click', '.reject-special-conditions-btn', function () {
+            var bidId = $(this).data('bid-id');
+            rejectSpecialConditions(bidId);
+        });
+    }
+    // Function to approve special conditions evaluation
+    function approveSpecialConditions(bidId) {
+        $.ajax({
+            url: '@Url.Action("EvaluateSpecialConditions", "EvaluationWizard")',
+            type: 'POST',
+            data: {
+                bidId: bidId,
+                action: 'Accept',
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    $('#special-conditions-popup').remove();
+                    console.log('Special conditions approval response:', response);
+                    alert('Special conditions accepted successfully.');
+                    refreshBidTable();
+                } else {
+                    alert('Failed to accept special conditions: ' + response.message);
+                }
+            },
+            error: function () {
+                alert('Failed to complete special conditions evaluation. Please try again.');
+            }
+        });
+    }
+    // Function to reject special conditions evaluation with reason
+    function rejectSpecialConditions(bidId) {
+        var popupId = 'special-conditions-popup';
+        var $popup = $(`#${popupId}`);
+        // Hide the approve/reject buttons and show rejection form
+        $popup.find('.approve-special-conditions-btn, .reject-special-conditions-btn').hide();
+        // Add rejection form if it doesn't exist
+        if ($popup.find('.rejection-form').length === 0) {
+            var rejectionFormHtml = `
+                <div class="rejection-form" style="margin-top: 16px; padding-top: 16px; border-top: 1px solid #eee;">
+                    <label for="rejection-reason-specialconditions" style="display: block; margin-bottom: 8px; font-weight: bold;">Reason for Rejection:</label>
+                    <textarea id="rejection-reason-specialconditions" rows="3" style="width: 100%; border: 1px solid #ddd; border-radius: 4px; padding: 8px;" placeholder="Please provide a reason for rejecting the special conditions..."></textarea>
+                    <div style="text-align: right; margin-top: 12px;">
+                        <button class="cancel-rejection-btn" style="background: #6c757d; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer; margin-right: 8px;">
+                            <i class="fas fa-times"></i> Cancel
+                        </button>
+                        <button class="save-rejection-btn"
+                                data-bid-id="${bidId}"
+                                style="background: #dc3545; color: white; border: none; padding: 8px 16px; border-radius: 4px; cursor: pointer;">
+                            <i class="fas fa-paper-plane"></i> Send Rejection
+                        </button>
+                    </div>
+                </div>`;
+            $popup.find('.popup-content').append(rejectionFormHtml);
+            // Focus on the textarea
+            setTimeout(() => {
+                $('#rejection-reason-specialconditions').focus();
+            }, 100);
+        }
+    }
+    // Handle cancel rejection
+    $(document).on('click', '.cancel-rejection-btn', function () {
+        var $popup = $(this).closest('.popup-content');
+        $popup.find('.rejection-form').remove();
+        $popup.find('.approve-special-conditions-btn, .reject-special-conditions-btn').show();
+    });
+    // Handle save rejection
+    $(document).on('click', '.save-rejection-btn', function () {
+        var bidId = $(this).data('bid-id');
+        var rejectionReason = $('#rejection-reason-specialconditions').val().trim();
+        if (rejectionReason === '') {
+            alert('Please provide a reason for the rejection.');
+            $('#rejection-reason-specialconditions').focus();
+            return;
+        }
+        // Disable the button and show loading state
+        $(this).prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Sending...');
+        $.ajax({
+            url: '@Url.Action("EvaluateSpecialConditions", "EvaluationWizard")',
+            type: 'POST',
+            data: {
+                bidId: bidId,
+                action: 'Reject',
+                rejectionReason: rejectionReason,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function (response) {
+                if (response.success) {
+                    $('#special-conditions-popup').remove();
+                    console.log('Special conditions rejection response:', response);
+                    alert('Special conditions rejected and feedback sent to supplier.');
+                    refreshBidTable();
+                } else {
+                    alert('Failed to reject special conditions: ' + response.message);
+                    // Re-enable the button
+                    $('.save-rejection-btn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Send Rejection');
+                }
+            },
+            error: function () {
+                alert('Failed to reject special conditions. Please try again.');
+                // Re-enable the button
+                $('.save-rejection-btn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Send Rejection');
+            }
+        });
+    });
+    // Global function to refresh bid table after successful evaluation
+    function refreshBidTable() {
+        // For now, just reload the page to ensure all data is fresh
+        window.location.reload();
+    }
+    // Global event delegation for Special Conditions button
+    $(document).on('click', '.btn-special-conditions', function () {
+        var bidId = $(this).data('bid-id');
+        var rfqId = $(this).data('rfq-id');
+        viewSpecialConditions(bidId, rfqId);
+    });
+</script>

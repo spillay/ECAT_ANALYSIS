@@ -1,0 +1,30 @@
+@model Nop.Plugin.Sita.ContractManagement.Models.ContractListModel
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Contract #</th>
+            <th>Provinces</th>
+            <th>Active</th>
+            <th>Created</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var c in Model.Contracts)
+        {
+            <tr>
+                <td>@c.ContractNumber</td>
+                <td>@c.ProvincesCsv</td>
+                <td>@(c.IsActive ? "Yes" : "No")</td>
+                <td>@c.CreatedOnUtc</td>
+                <td class="text-end">
+                    <a class="btn btn-sm btn-outline-primary" href="@Url.Action("Edit", new { id = c.Id })">Edit</a>
+                    <form asp-action="Delete" method="post" class="d-inline" onsubmit="return confirm('Delete this contract?');">
+                        <input type="hidden" name="id" value="@c.Id" />
+                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                    </form>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

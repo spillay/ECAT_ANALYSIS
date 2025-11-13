@@ -1,0 +1,10 @@
+﻿{
+  "Group": "Custom",
+  "FriendlyName": "Upload Vendor Award Letter",
+  "SystemName": "Nop.Plugin.Custom.VendorAwardLetter",
+  "Version": "1.0",
+  "SupportedVersions": [ "4.80" ],
+  "Author": "Elton Oliver",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Custom.VendorAwardLetter.dll"
+}

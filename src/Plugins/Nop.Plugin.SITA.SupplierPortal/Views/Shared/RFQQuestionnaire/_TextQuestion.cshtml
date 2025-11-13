@@ -1,0 +1,19 @@
+@using Nop.Plugin.SITA.SupplierPortal.Domain
+@model RFQQuestion
+@{
+    var currentResponse = ViewData["CurrentResponse"]?.ToString() ?? string.Empty;
+    var readOnly = ViewData["ReadOnly"] as bool? ?? false;
+    var questionId = $"question_{Model.Id}";
+}
+
+<div class="text-question">
+    <input type="text" class="form-control question-input" id="@questionId" name="@questionId" value="@currentResponse"
+        data-question-id="@Model.Id" data-question-type="text" data-required="@Model.IsRequired.ToString().ToLower()"
+        placeholder="@T("Plugins.SITA.SupplierPortal.RFQQuestion.TextPlaceholder")" @(readOnly ? "readonly" : "")
+        @(Model.IsRequired ? "required" : "") />
+
+    @if (!string.IsNullOrEmpty(Model.ValidationRules))
+    {
+        <input type="hidden" class="validation-rules" value="@Model.ValidationRules" />
+    }
+</div>

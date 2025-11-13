@@ -1,0 +1,354 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@model BidEvaluationWizardModel
+
+<style>
+    /* Preferential Goals Step Styles */
+    .preferential-section {
+        background: white;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        margin-bottom: 20px;
+        overflow: hidden;
+    }
+
+    .preferential-header {
+        background: #00539f;
+        color: white;
+        padding: 15px 20px;
+        font-weight: 600;
+        font-size: 16px;
+    }
+
+    .preferential-content {
+        padding: 20px;
+    }
+
+    .goal-item {
+        margin-bottom: 25px;
+        padding: 20px;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        background: #f8f9fa;
+    }
+
+    .goal-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .goal-label {
+        font-weight: 600;
+        color: #00539f;
+        margin-bottom: 10px;
+        font-size: 15px;
+    }
+
+    .goal-description {
+        color: #333;
+        line-height: 1.6;
+        font-size: 14px;
+        margin-bottom: 15px;
+    }
+
+    .score-input-group {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-top: 15px;
+    }
+
+    .score-input {
+        width: 100px;
+        padding: 8px 12px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        text-align: center;
+        font-weight: 600;
+    }
+
+    .max-score {
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .score-bar {
+        flex: 1;
+        height: 8px;
+        background: #e9ecef;
+        border-radius: 4px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .score-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #28a745 0%, #20c997 100%);
+        width: 0%;
+        transition: width 0.3s ease;
+    }
+
+    /* Status */
+    .evaluation-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 13px;
+        float: right;
+        margin-bottom: 20px;
+    }
+
+    .evaluation-status.completed {
+        background: #d4edda;
+        color: #155724;
+        border: 1px solid #c3e6cb;
+    }
+
+    .evaluation-status.pending {
+        background: #fff3cd;
+        color: #856404;
+        border: 1px solid #ffeaa7;
+    }
+
+    /* Step header with status */
+    .step-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 30px;
+        clear: both;
+    }
+
+    .step-header h3 {
+        margin: 0;
+        color: #00539f;
+    }
+
+    .total-score {
+        background: #00539f;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 8px;
+        text-align: center;
+        margin-top: 20px;
+        font-weight: 600;
+        font-size: 18px;
+    }
+
+    .notes-section {
+        margin-top: 20px;
+    }
+
+    .notes-textarea {
+        width: 100%;
+        min-height: 100px;
+        padding: 12px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        resize: vertical;
+        font-family: inherit;
+    }
+
+    /* Responsive Design */
+    @@media (max-width: 768px) {
+        .step-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 15px;
+        }
+
+        .evaluation-status {
+            float: none;
+            align-self: flex-end;
+        }
+
+        .score-input-group {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 10px;
+        }
+
+        .score-bar {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="step-content">
+    <!-- Step header with status on the right -->
+    @{
+        var statusClass = Model.PreferentialGoalsEvaluated ? "completed" : "pending";
+        var statusIcon = Model.PreferentialGoalsEvaluated ? "fas fa-check-circle" : "fas fa-clock";
+    }
+
+    <div class="step-header">
+        <h3>
+            <i class="fas fa-target"></i>
+            Preferential Goals Assessment
+        </h3>
+        <div class="evaluation-status @statusClass">
+            <i class="@statusIcon"></i>
+            <span>Status: @Model.PreferentialGoalsStatus</span>
+        </div>
+    </div>
+
+    <!-- Preferential Goals Evaluation Section -->
+    <div class="preferential-section">
+        <div class="preferential-header">
+            <i class="fas fa-chart-line"></i>
+            B-BBEE & Preferential Procurement Assessment
+        </div>
+        <div class="preferential-content">
+            <!-- B-BBEE Score -->
+            <div class="goal-item">
+                <div class="goal-label">1. B-BBEE (Broad-Based Black Economic Empowerment) Rating</div>
+                <div class="goal-description">
+                    Assess the supplier's B-BBEE certificate level and corresponding points allocation based on the
+                    preferential procurement policy framework.
+                </div>
+                <div class="score-input-group">
+                    <input type="number" class="score-input" id="bbeeScore" min="0" max="20" value="0"
+                        oninput="updateScoreBar('bbee', this.value, 20)">
+                    <span class="max-score">/ 20 points</span>
+                    <div class="score-bar">
+                        <div class="score-fill" id="bbeeFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Local Content -->
+            <div class="goal-item">
+                <div class="goal-label">2. Local Content & Production</div>
+                <div class="goal-description">
+                    Evaluate the percentage of local content in the products/services offered and local production
+                    capabilities.
+                </div>
+                <div class="score-input-group">
+                    <input type="number" class="score-input" id="localContentScore" min="0" max="15" value="0"
+                        oninput="updateScoreBar('localContent', this.value, 15)">
+                    <span class="max-score">/ 15 points</span>
+                    <div class="score-bar">
+                        <div class="score-fill" id="localContentFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Skills Development -->
+            <div class="goal-item">
+                <div class="goal-label">3. Skills Development & Job Creation</div>
+                <div class="goal-description">
+                    Assessment of the supplier's commitment to skills development programs and job creation initiatives.
+                </div>
+                <div class="score-input-group">
+                    <input type="number" class="score-input" id="skillsScore" min="0" max="10" value="0"
+                        oninput="updateScoreBar('skills', this.value, 10)">
+                    <span class="max-score">/ 10 points</span>
+                    <div class="score-bar">
+                        <div class="score-fill" id="skillsFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Enterprise Development -->
+            <div class="goal-item">
+                <div class="goal-label">4. Enterprise & Supplier Development</div>
+                <div class="goal-description">
+                    Evaluation of support provided to small, medium and micro enterprises (SMMEs) and supplier
+                    development programs.
+                </div>
+                <div class="score-input-group">
+                    <input type="number" class="score-input" id="enterpriseScore" min="0" max="5" value="0"
+                        oninput="updateScoreBar('enterprise', this.value, 5)">
+                    <span class="max-score">/ 5 points</span>
+                    <div class="score-bar">
+                        <div class="score-fill" id="enterpriseFill"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Total Score Display -->
+            <div class="total-score" id="totalScore">
+                Total Preferential Goals Score: <span id="totalPoints">0</span> / 20 points
+            </div>
+
+            <!-- Evaluation Notes -->
+            <div class="notes-section">
+                <label for="evaluationNotes" style="font-weight: 600; margin-bottom: 8px; display: block;">
+                    Evaluation Notes & Comments:
+                </label>
+                <textarea id="evaluationNotes" class="notes-textarea"
+                    placeholder="Enter any additional notes or comments about the preferential goals assessment..."></textarea>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function updateScoreBar(category, score, maxScore) {
+        const percentage = (score / maxScore) * 100;
+        const fillElement = document.getElementById(category + 'Fill');
+        if (fillElement) {
+            fillElement.style.width = percentage + '%';
+        }
+
+        // Update total score
+        updateTotalScore();
+
+        // Update model status if needed
+        updatePreferentialGoalsStatus();
+    }
+
+    function updateTotalScore() {
+        const bbeeScore = parseInt(document.getElementById('bbeeScore').value) || 0;
+        const localContentScore = parseInt(document.getElementById('localContentScore').value) || 0;
+        const skillsScore = parseInt(document.getElementById('skillsScore').value) || 0;
+        const enterpriseScore = parseInt(document.getElementById('enterpriseScore').value) || 0;
+
+        const total = bbeeScore + localContentScore + skillsScore + enterpriseScore;
+        document.getElementById('totalPoints').textContent = total;
+
+        // Update background color based on score
+        const totalScoreElement = document.getElementById('totalScore');
+        if (total >= 40) {
+            totalScoreElement.style.background = '#28a745';
+        } else if (total >= 25) {
+            totalScoreElement.style.background = '#ffc107';
+            totalScoreElement.style.color = '#333';
+        } else {
+            totalScoreElement.style.background = '#dc3545';
+        }
+
+        return total;
+    }
+
+    function updatePreferentialGoalsStatus() {
+        const total = updateTotalScore();
+        const statusElement = document.querySelector('.evaluation-status');
+        const statusIcon = statusElement.querySelector('i');
+        const statusText = statusElement.querySelector('span');
+
+        if (total > 0) {
+            statusElement.className = 'evaluation-status completed';
+            statusIcon.className = 'fas fa-check-circle';
+            statusText.textContent = 'Status: Assessment Complete';
+        } else {
+            statusElement.className = 'evaluation-status pending';
+            statusIcon.className = 'fas fa-clock';
+            statusText.textContent = 'Status: Pending Review';
+        }
+
+        // Update hidden form fields for form submission
+        updateHiddenFields(total > 0, total);
+    }
+
+    function updateHiddenFields(isEvaluated, score) {
+        // Update model values through hidden fields or AJAX call
+        // This would typically be handled by form submission or AJAX
+        console.log('Preferential Goals Evaluation:', {
+            evaluated: isEvaluated,
+            score: score,
+            notes: document.getElementById('evaluationNotes').value
+        });
+    }
+</script>

@@ -1,0 +1,535 @@
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@model BidEvaluationWizardModel
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Bid Evaluation";
+}
+
+<style>
+    /* Bid Evaluation Wizard Styles - Based on SubmitBidWizard */
+    .bid-evaluation-wizard-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+
+    /* Breadcrumb */
+    .breadcrumb {
+        display: flex;
+        align-items: center;
+        list-style: none;
+        padding: 12px 20px;
+        margin: 0 0 24px 0;
+        background: #f8f9fa;
+        border-radius: 6px;
+        border: 1px solid #e9ecef;
+    }
+
+    .breadcrumb li:not(:last-child)::after {
+        content: ">";
+        margin: 0 8px;
+        color: #6c757d;
+    }
+
+    .breadcrumb a {
+        color: #00539f;
+        text-decoration: none;
+        font-weight: 500;
+    }
+
+    .breadcrumb a:hover {
+        color: #004085;
+        text-decoration: underline;
+    }
+
+    .breadcrumb .active {
+        color: #6c757d;
+    }
+
+    /* Page Header */
+    .page-header {
+        margin-bottom: 32px;
+    }
+
+    .page-header h1 {
+        color: #00539f;
+        margin-bottom: 8px;
+        font-size: 28px;
+        font-weight: 600;
+    }
+
+    .evaluation-info {
+        background: #f8f9fa;
+        padding: 16px 20px;
+        border-radius: 8px;
+        border-left: 4px solid #00539f;
+        margin-bottom: 20px;
+    }
+
+    .evaluation-info .info-row {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 8px;
+    }
+
+    .evaluation-info .info-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .evaluation-info .info-label {
+        font-weight: 600;
+        color: #333;
+    }
+
+    .evaluation-info .info-value {
+        color: #00539f;
+        font-weight: 500;
+    }
+
+    /* Wizard Steps */
+    .wizard-steps {
+        margin-bottom: 32px;
+        padding: 24px;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+    }
+
+    .steps-container {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: relative;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        position: relative;
+        z-index: 2;
+    }
+
+    .step-circle {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 16px;
+        margin-bottom: 8px;
+        transition: all 0.3s ease;
+        border: 3px solid #dee2e6;
+        background: #f8f9fa;
+        color: #6c757d;
+    }
+
+    .step.active .step-circle,
+    .step.completed .step-circle {
+        background: #00539f;
+        border-color: #00539f;
+        color: white;
+    }
+
+    .step-label {
+        font-size: 13px;
+        font-weight: 500;
+        text-align: center;
+        color: #6c757d;
+        max-width: 120px;
+        line-height: 1.2;
+    }
+
+    .step.active .step-label,
+    .step.completed .step-label {
+        color: #00539f;
+        font-weight: 600;
+    }
+
+    /* Step Connectors */
+    .step-connector {
+        flex: 1;
+        height: 3px;
+        background: #dee2e6;
+        margin: 0 16px;
+        position: relative;
+        top: -20px;
+    }
+
+    .step-connector.completed {
+        background: #00539f;
+    }
+
+    /* Content Card */
+    .wizard-content {
+        background: white;
+        border-radius: 8px;
+        padding: 32px;
+        border: 1px solid #e0e0e0;
+        margin-bottom: 24px;
+        min-height: 400px;
+    }
+
+    .step-content h3 {
+        color: #00539f;
+        margin-bottom: 24px;
+        font-size: 20px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    /* Under Development Styling */
+    .under-development {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .under-development i {
+        font-size: 64px;
+        color: #dee2e6;
+        margin-bottom: 24px;
+        display: block;
+    }
+
+    .under-development h4 {
+        color: #6c757d;
+        margin-bottom: 16px;
+        font-weight: 600;
+    }
+
+    .under-development p {
+        color: #999;
+        margin-bottom: 0;
+        font-size: 14px;
+    }
+
+    /* Buttons */
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        border: none;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #00539f;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #004085;
+        transform: translateY(-1px);
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+        padding: 12px 24px;
+        font-size: 16px;
+    }
+
+    .btn-success:hover {
+        background: #218838;
+        transform: translateY(-1px);
+    }
+
+    .btn-outline-secondary {
+        background: transparent;
+        color: #6c757d;
+        border: 1px solid #6c757d;
+    }
+
+    .btn-outline-secondary:hover {
+        background: #6c757d;
+        color: white;
+    }
+
+    /* Navigation */
+    .wizard-navigation {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px;
+        background: white;
+        border-radius: 8px;
+        border: 1px solid #e0e0e0;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .bid-evaluation-wizard-page {
+            padding: 16px;
+        }
+
+        .wizard-content {
+            padding: 24px;
+        }
+
+        .steps-container {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .step-connector {
+            display: none;
+        }
+
+        .wizard-navigation {
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .evaluation-info .info-row {
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .pre-eval-item {
+            flex-direction: column;
+            text-align: center;
+        }
+
+        .pre-eval-icon {
+            margin: 0 auto 16px auto;
+        }
+
+        .pre-eval-result {
+            margin-left: 0;
+            margin-top: 12px;
+            justify-content: center;
+        }
+    }
+
+    /* Removed Pre-Evaluation Section - now handled at RFQ level */
+        color: #6c757d;
+        font-size: 12px;
+    }
+
+    .pre-eval-result {
+        display: flex;
+        align-items: center;
+        margin-left: 16px;
+    }
+
+    .badge {
+        padding: 4px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .badge-processing {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .badge-passed {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .badge-failed {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .pre-eval-summary {
+        margin-top: 20px;
+    }
+
+    .alert {
+        padding: 12px 16px;
+        border-radius: 6px;
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .alert-info {
+        background: #d1ecf1;
+        border-color: #bee5eb;
+        color: #0c5460;
+    }
+
+    .alert-success {
+        background: #d4edda;
+        border-color: #c3e6cb;
+        color: #155724;
+    }
+
+    .alert-warning {
+        background: #fff3cd;
+        border-color: #ffeaa7;
+        color: #856404;
+    }
+
+    .alert-danger {
+        background: #f8d7da;
+        border-color: #f5c6cb;
+        color: #721c24;
+    }
+</style>
+
+<div class="page bid-evaluation-wizard-page">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li>
+                <a href="@Url.Action("Index", "EvaluationPortal")">
+                    <i class="fas fa-home"></i> Evaluation Portal
+                </a>
+            </li>
+            <li>
+                <a href="@Url.Action("EvaluateBids", "EvaluationPortal", new { rfqId = Model.RFQId })">
+                    Evaluate Bids
+                </a>
+            </li>
+            <li class="active" aria-current="page">
+                Bid Evaluation
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <h1>Bid Evaluation</h1>
+        <p class="text-muted">@Model.RFQTitle</p>
+        
+        <!-- Evaluation Information -->
+        <div class="evaluation-info">
+            <div class="info-row">
+                <span class="info-label">Supplier:</span>
+                <span class="info-value">@Model.SupplierName</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Bid Reference:</span>
+                <span class="info-value">@Model.BidReference</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Bid Amount:</span>
+                <span class="info-value">R @Model.BidAmount.ToString("N2")</span>
+            </div>
+            <div class="info-row">
+                <span class="info-label">Status:</span>
+                <span class="info-value">@Model.EvaluationStatus</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wizard Progress Steps -->
+    <div class="wizard-steps">
+        <div class="steps-container">
+            <!-- Step 1: SBD Documents -->
+            <div class="step @(Model.CurrentStep >= 1 ? (Model.CurrentStep > 1 ? "completed" : "active") : "")">
+                <div class="step-circle">
+                    @if (Model.CurrentStep > 1)
+                    {
+                        <i class="fas fa-check"></i>
+                    }
+                    else
+                    {
+                        <text>1</text>
+                    }
+                </div>
+                <div class="step-label">SBD Documents</div>
+            </div>
+
+            <!-- Connector Line -->
+            <div class="step-connector @(Model.CurrentStep >= 2 ? "completed" : "")"></div>
+
+            <!-- Step 2: Preferential Goals -->
+            <div class="step @(Model.CurrentStep >= 2 ? "active" : "")">
+                <div class="step-circle">
+                    @if (Model.CurrentStep > 2)
+                    {
+                        <i class="fas fa-check"></i>
+                    }
+                    else
+                    {
+                        <text>2</text>
+                    }
+                </div>
+                <div class="step-label">Preferential Goals</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Wizard Content -->
+    @using (Html.BeginForm("BidEvaluationWizard", "EvaluationPortal", FormMethod.Post, new
+    {
+        @class = "wizard-form"
+    }))
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(m => m.RFQId)
+        @Html.HiddenFor(m => m.BidId)
+        @Html.HiddenFor(m => m.CurrentStep)
+        @Html.HiddenFor(m => m.EvaluatorId)
+
+        <div class="wizard-content">
+            @switch (Model.CurrentStep)
+            {
+                case 1:
+                    @await Html.PartialAsync("~/Plugins/SITA.EvaluationPortal/Views/EvaluationPortal/_SBDDocumentsStep.cshtml", Model)
+                    break;
+
+                case 2:
+                    @await Html.PartialAsync("~/Plugins/SITA.EvaluationPortal/Views/EvaluationPortal/_PreferentialGoalsStep.cshtml", Model)
+                    break;
+            }
+        </div>
+
+        <!-- Navigation Buttons -->
+        <div class="wizard-navigation">
+            <div>
+                @if (Model.CurrentStep > 1)
+                {
+                    <button type="submit" name="submitButton" value="previous" class="btn btn-outline-secondary">
+                        <i class="fas fa-chevron-left"></i>Previous
+                    </button>
+                }
+            </div>
+            <div>
+                @if (Model.CurrentStep < 2)
+                {
+                    <button type="submit" name="submitButton" value="next" class="btn btn-primary">
+                        Next<i class="fas fa-chevron-right"></i>
+                    </button>
+                }
+                else
+                {
+                    <button type="submit" name="submitButton" value="submit" class="btn btn-success" id="final-submit-btn">
+                        <i class="fas fa-check-circle"></i>Complete Evaluation
+                    </button>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Make final submit button accessible globally for step partials
+        if ($('#final-submit-btn').length === 0 && $('.wizard-navigation button[value="submit"]').length > 0) {
+            $('.wizard-navigation button[value="submit"]').attr('id', 'final-submit-btn');
+        }
+
+        // Pre-evaluation is now handled at RFQ level - no simulation needed
+        console.log('Bid evaluation wizard initialized');
+    });
+</script>

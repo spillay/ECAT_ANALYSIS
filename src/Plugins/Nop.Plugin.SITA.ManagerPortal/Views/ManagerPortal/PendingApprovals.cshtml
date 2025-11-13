@@ -1,0 +1,1142 @@
+@model PendingApprovalListModel
+@{
+	Layout = "_ColumnsOne";
+	NopHtml.AddTitleParts("RFQs Pending Approval");
+}
+
+<style>
+	.pending-approvals-page {
+		padding: 20px 0;
+	}
+
+	.page-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		margin-bottom: 30px;
+		padding-bottom: 15px;
+		border-bottom: 2px solid #00539f;
+	}
+
+	/* Search Bar Styles */
+	.search-section {
+		background: white;
+		padding: 20px;
+		border-radius: 8px;
+		margin-bottom: 30px;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+	}
+
+	.search-container {
+		display: flex;
+		gap: 10px;
+		align-items: center;
+	}
+
+	.search-box {
+		flex: 1;
+		position: relative;
+	}
+
+	.search-input {
+		width: 100%;
+		padding: 12px 45px 12px 15px;
+		border: 2px solid #dee2e6;
+		border-radius: 6px;
+		font-size: 15px;
+		transition: all 0.3s ease;
+	}
+
+	.search-input:focus {
+		outline: none;
+		border-color: #00539f;
+		box-shadow: 0 0 0 3px rgba(0, 83, 159, 0.1);
+	}
+
+	.search-icon {
+		position: absolute;
+		right: 15px;
+		top: 50%;
+		transform: translateY(-50%);
+		color: #666;
+		pointer-events: none;
+	}
+
+	.clear-search {
+		position: absolute;
+		right: 45px;
+		top: 50%;
+		transform: translateY(-50%);
+		background: none;
+		border: none;
+		color: #999;
+		cursor: pointer;
+		padding: 5px;
+		display: none;
+	}
+
+	.clear-search:hover {
+		color: #dc3545;
+	}
+
+	.filter-dropdown {
+		padding: 12px 15px;
+		border: 2px solid #dee2e6;
+		border-radius: 6px;
+		font-size: 15px;
+		background: white;
+		cursor: pointer;
+		min-width: 180px;
+		transition: all 0.3s ease;
+	}
+
+	.filter-dropdown:focus {
+		outline: none;
+		border-color: #00539f;
+	}
+
+	.search-results-info {
+		margin-top: 15px;
+		padding: 10px 15px;
+		background: #f8f9fa;
+		border-radius: 4px;
+		font-size: 14px;
+		color: #666;
+		display: none;
+	}
+
+	.search-results-info.show {
+		display: block;
+	}
+
+	.rfq-card {
+		background: white;
+		border: 1px solid #dee2e6;
+		border-radius: 8px;
+		padding: 20px;
+		margin-bottom: 20px;
+		box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+		transition: all 0.3s ease;
+	}
+
+	.rfq-card.hidden {
+		display: none;
+	}
+
+	.rfq-card.urgent {
+		border-left: 4px solid #dc3545;
+	}
+
+	.rfq-card.high {
+		border-left: 4px solid #ffc107;
+	}
+
+	.rfq-card.medium {
+		border-left: 4px solid #17a2b8;
+	}
+
+	.rfq-header {
+		display: flex;
+		justify-content: space-between;
+		align-items: flex-start;
+		margin-bottom: 15px;
+	}
+
+	.rfq-title h3 {
+		margin: 0 0 5px 0;
+		color: #00539f;
+		font-size: 20px;
+	}
+
+	.rfq-number {
+		font-size: 14px;
+		color: #666;
+		font-weight: normal;
+	}
+
+	.urgency-badge {
+		padding: 5px 15px;
+		border-radius: 20px;
+		font-size: 12px;
+		font-weight: bold;
+		white-space: nowrap;
+	}
+
+	.urgency-badge.urgent {
+		background: #dc3545;
+		color: white;
+	}
+
+	.urgency-badge.high {
+		background: #ffc107;
+		color: #333;
+	}
+
+	.urgency-badge.medium {
+		background: #17a2b8;
+		color: white;
+	}
+
+	.urgency-badge.normal {
+		background: #28a745;
+		color: white;
+	}
+
+	.rfq-details {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 10px;
+		margin-bottom: 15px;
+	}
+
+	.detail-item {
+		display: flex;
+		align-items: center;
+		font-size: 14px;
+	}
+
+	.detail-item i {
+		margin-right: 8px;
+		color: #00539f;
+		width: 16px;
+	}
+
+	.detail-item strong {
+		margin-right: 5px;
+	}
+
+	.rfq-description {
+		padding: 15px;
+		background: #f8f9fa;
+		border-radius: 4px;
+		margin-bottom: 15px;
+		font-size: 14px;
+		color: #666;
+	}
+
+	.rfq-actions {
+		display: flex;
+		gap: 10px;
+		justify-content: flex-end;
+	}
+
+	.btn {
+		padding: 10px 20px;
+		border-radius: 4px;
+		border: none;
+		cursor: pointer;
+		font-size: 14px;
+		transition: all 0.3s ease;
+	}
+
+	.btn-primary {
+		background: #00539f;
+		color: white;
+	}
+
+	.btn-primary:hover {
+		background: #003d73;
+	}
+
+	.btn-success {
+		background: #28a745;
+		color: white;
+	}
+
+	.btn-success:hover {
+		background: #218838;
+	}
+
+	.btn-danger {
+		background: #dc3545;
+		color: white;
+	}
+
+	.btn-danger:hover {
+		background: #c82333;
+	}
+
+	.btn-secondary {
+		background: #6c757d;
+		color: white;
+	}
+
+	.btn-secondary:hover {
+		background: #5a6268;
+	}
+
+	.no-data {
+		text-align: center;
+		padding: 60px 20px;
+		color: #666;
+	}
+
+	.no-data i {
+		font-size: 64px;
+		margin-bottom: 20px;
+		color: #ccc;
+	}
+
+	.no-data h3 {
+		margin-bottom: 10px;
+		color: #333;
+	}
+
+	/* Professional Modal Styles */
+	.modal-overlay {
+		display: none;
+		position: fixed;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		background: rgba(0, 0, 0, 0.6);
+		backdrop-filter: blur(3px);
+		z-index: 9999;
+		animation: fadeIn 0.3s ease;
+	}
+
+	.modal-overlay.active {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+	}
+
+	.modal-container {
+		background: white;
+		border-radius: 12px;
+		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+		width: 90%;
+		max-width: 500px;
+		max-height: 90vh;
+		overflow: hidden;
+		animation: slideUp 0.3s ease;
+	}
+
+	.modal-header {
+		padding: 24px 24px 20px;
+		border-bottom: 1px solid #e9ecef;
+		display: flex;
+		align-items: center;
+		gap: 12px;
+	}
+
+	.modal-header.approve {
+		background: linear-gradient(135deg, #f0f9f4 0%, #ffffff 100%);
+		border-bottom-color: #c3e6cb;
+	}
+
+	.modal-header.reject {
+		background: linear-gradient(135deg, #fef5f5 0%, #ffffff 100%);
+		border-bottom-color: #f5c6cb;
+	}
+
+	.modal-icon {
+		width: 48px;
+		height: 48px;
+		border-radius: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font-size: 24px;
+		flex-shrink: 0;
+	}
+
+	.modal-icon.approve {
+		background: #28a745;
+		color: white;
+	}
+
+	.modal-icon.reject {
+		background: #dc3545;
+		color: white;
+	}
+
+	.modal-title-section {
+		flex: 1;
+	}
+
+	.modal-title {
+		margin: 0;
+		font-size: 20px;
+		font-weight: 600;
+		color: #333;
+	}
+
+	.modal-subtitle {
+		margin: 4px 0 0;
+		font-size: 13px;
+		color: #666;
+	}
+
+	.modal-close {
+		background: none;
+		border: none;
+		font-size: 24px;
+		color: #999;
+		cursor: pointer;
+		padding: 4px;
+		width: 32px;
+		height: 32px;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		border-radius: 4px;
+		transition: all 0.2s;
+		flex-shrink: 0;
+	}
+
+	.modal-close:hover {
+		background: #f8f9fa;
+		color: #333;
+	}
+
+	.modal-body {
+		padding: 24px;
+	}
+
+	.rfq-info-box {
+		background: #f8f9fa;
+		border-left: 4px solid #00539f;
+		padding: 16px;
+		border-radius: 6px;
+		margin-bottom: 20px;
+	}
+
+	.rfq-info-box h4 {
+		margin: 0 0 8px 0;
+		font-size: 16px;
+		color: #333;
+	}
+
+	.rfq-info-box p {
+		margin: 4px 0;
+		font-size: 14px;
+		color: #666;
+	}
+
+	.form-group {
+		margin-bottom: 20px;
+	}
+
+	.form-label {
+		display: block;
+		margin-bottom: 8px;
+		font-weight: 500;
+		color: #333;
+		font-size: 14px;
+	}
+
+	.form-label .required {
+		color: #dc3545;
+		margin-left: 2px;
+	}
+
+	.form-textarea {
+		width: 100%;
+		padding: 12px;
+		border: 2px solid #dee2e6;
+		border-radius: 6px;
+		font-size: 14px;
+		font-family: inherit;
+		resize: vertical;
+		min-height: 120px;
+		transition: all 0.3s ease;
+	}
+
+	.form-textarea:focus {
+		outline: none;
+		border-color: #00539f;
+		box-shadow: 0 0 0 3px rgba(0, 83, 159, 0.1);
+	}
+
+	.form-textarea.error {
+		border-color: #dc3545;
+	}
+
+	.error-message {
+		color: #dc3545;
+		font-size: 13px;
+		margin-top: 6px;
+		display: none;
+	}
+
+	.error-message.show {
+		display: block;
+	}
+
+	.modal-footer {
+		padding: 16px 24px;
+		background: #f8f9fa;
+		border-top: 1px solid #e9ecef;
+		display: flex;
+		gap: 10px;
+		justify-content: flex-end;
+	}
+
+	.modal-btn {
+		padding: 10px 24px;
+		border-radius: 6px;
+		border: none;
+		cursor: pointer;
+		font-size: 14px;
+		font-weight: 500;
+		transition: all 0.3s ease;
+		display: inline-flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.modal-btn:disabled {
+		opacity: 0.6;
+		cursor: not-allowed;
+	}
+
+	.modal-btn-cancel {
+		background: white;
+		color: #6c757d;
+		border: 1px solid #dee2e6;
+	}
+
+	.modal-btn-cancel:hover:not(:disabled) {
+		background: #f8f9fa;
+	}
+
+	.modal-btn-approve {
+		background: #28a745;
+		color: white;
+	}
+
+	.modal-btn-approve:hover:not(:disabled) {
+		background: #218838;
+		box-shadow: 0 4px 12px rgba(40, 167, 69, 0.3);
+	}
+
+	.modal-btn-reject {
+		background: #dc3545;
+		color: white;
+	}
+
+	.modal-btn-reject:hover:not(:disabled) {
+		background: #c82333;
+		box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+	}
+
+	.spinner {
+		width: 14px;
+		height: 14px;
+		border: 2px solid rgba(255, 255, 255, 0.3);
+		border-top-color: white;
+		border-radius: 50%;
+		animation: spin 0.8s linear infinite;
+	}
+
+	@@keyframes fadeIn {
+		from { opacity: 0; }
+		to { opacity: 1; }
+	}
+
+	@@keyframes slideUp {
+		from {
+			opacity: 0;
+			transform: translateY(30px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+
+	@@keyframes spin {
+		to { transform: rotate(360deg); }
+	}
+
+	@@media (max-width: 768px) {
+		.search-container {
+			flex-direction: column;
+		}
+
+		.filter-dropdown {
+			width: 100%;
+		}
+
+		.rfq-details {
+			grid-template-columns: 1fr;
+		}
+
+		.rfq-actions {
+			flex-direction: column;
+		}
+
+		.modal-container {
+			width: 95%;
+			margin: 10px;
+		}
+
+		.modal-header {
+			padding: 20px 16px 16px;
+		}
+
+		.modal-body {
+			padding: 20px 16px;
+		}
+
+		.modal-footer {
+			flex-direction: column;
+		}
+
+		.modal-btn {
+			width: 100%;
+			justify-content: center;
+		}
+	}
+</style>
+
+<div class="page pending-approvals-page">
+	<div class="page-header">
+		<div>
+			<h1>RFQs Pending Approval</h1>
+			<p>Review and approve RFQs submitted for your approval</p>
+		</div>
+		<a href="@Url.Action("Index", "ManagerPortal")" class="btn btn-secondary">
+			<i class="fas fa-arrow-left"></i> Back to Dashboard
+		</a>
+	</div>
+
+	<div class="page-body">
+		@if (Model.RFQs.Any())
+		{
+			<!-- Search and Filter Section -->
+			<div class="search-section">
+				<div class="search-container">
+					<div class="search-box">
+						<input type="text" 
+							   id="searchInput" 
+							   class="search-input" 
+							   placeholder="Search by RFQ number, title, buyer name, department, or email..." 
+							   autocomplete="off">
+						<button type="button" id="clearSearch" class="clear-search">
+							<i class="fas fa-times"></i>
+						</button>
+						<i class="fas fa-search search-icon"></i>
+					</div>
+					<select id="urgencyFilter" class="filter-dropdown">
+						<option value="all">All Urgency Levels</option>
+						<option value="urgent">Urgent (>7 days)</option>
+						<option value="high">High (>5 days)</option>
+						<option value="medium">Medium (>3 days)</option>
+						<option value="normal">Normal</option>
+					</select>
+				</div>
+				<div id="searchResults" class="search-results-info">
+					<i class="fas fa-info-circle"></i> 
+					<span id="resultsText"></span>
+				</div>
+			</div>
+
+			<!-- RFQ List -->
+			<div class="rfq-list" id="rfqList">
+				@foreach (var rfq in Model.RFQs)
+				{
+					var urgencyClass = rfq.DaysPending > 7 ? "urgent" :
+					rfq.DaysPending > 5 ? "high" :
+					rfq.DaysPending > 3 ? "medium" : "normal";
+
+					<div class="rfq-card @urgencyClass" 
+						 data-rfq-number="@rfq.RfqNumber.ToLower()" 
+						 data-title="@rfq.Title.ToLower()" 
+						 data-buyer="@rfq.BuyerName.ToLower()" 
+						 data-department="@rfq.Department.ToLower()" 
+						 data-email="@rfq.BuyerEmail.ToLower()" 
+						 data-urgency="@urgencyClass">
+						<div class="rfq-header">
+							<div class="rfq-title">
+								<h3>@rfq.Title</h3>
+								<span class="rfq-number">@rfq.RfqNumber</span>
+							</div>
+							<div class="rfq-urgency">
+								<span class="urgency-badge @urgencyClass">
+									@rfq.UrgencyLevel
+								</span>
+							</div>
+						</div>
+
+						<div class="rfq-details">
+							<div class="detail-item">
+								<i class="fas fa-user"></i>
+								<strong>Buyer:</strong> @rfq.BuyerName
+							</div>
+							<div class="detail-item">
+								<i class="fas fa-envelope"></i>
+								<strong>Email:</strong> @rfq.BuyerEmail
+							</div>
+							<div class="detail-item">
+								<i class="fas fa-building"></i>
+								<strong>Department:</strong> @rfq.Department
+							</div>
+							<div class="detail-item">
+								<i class="fas fa-calendar"></i>
+								<strong>Submitted:</strong> @rfq.SubmittedForApprovalOnUtc.ToString("dd MMM yyyy HH:mm")
+							</div>
+							<div class="detail-item">
+								<i class="fas fa-hourglass-half"></i>
+								<strong>Pending:</strong> @rfq.DaysPending day(s)
+							</div>
+							@if (rfq.ClosingDateUtc.HasValue)
+							{
+								<div class="detail-item">
+									<i class="fas fa-clock"></i>
+									<strong>Closing:</strong> @rfq.ClosingDateUtc.Value.ToString("dd MMM yyyy")
+								</div>
+							}
+						</div>
+
+						@if (!string.IsNullOrEmpty(rfq.Description))
+						{
+							<div class="rfq-description">
+								<p>@rfq.Description</p>
+							</div>
+						}
+
+						<div class="rfq-actions">
+							<button type="button" class="btn btn-success approve-btn" 
+									data-rfq-id="@rfq.Id" 
+									data-rfq-number="@rfq.RfqNumber"
+									data-rfq-title="@rfq.Title"
+									data-buyer-name="@rfq.BuyerName"
+									data-department="@rfq.Department">
+								<i class="fas fa-check"></i> Approve
+							</button>
+							<button type="button" class="btn btn-danger reject-btn" 
+									data-rfq-id="@rfq.Id" 
+									data-rfq-number="@rfq.RfqNumber"
+									data-rfq-title="@rfq.Title"
+									data-buyer-name="@rfq.BuyerName"
+									data-department="@rfq.Department">
+								<i class="fas fa-times"></i> Reject
+							</button>
+						</div>
+					</div>
+				}
+			</div>
+
+			<!-- No Results Message -->
+			<div id="noResults" class="no-data" style="display: none;">
+				<i class="fas fa-search"></i>
+				<h3>No Matching RFQs Found</h3>
+				<p>Try adjusting your search or filter criteria.</p>
+			</div>
+		}
+		else
+		{
+			<div class="no-data">
+				<i class="fas fa-inbox"></i>
+				<h3>No RFQs Pending Approval</h3>
+				<p>There are no RFQs waiting for your approval at this time.</p>
+			</div>
+		}
+	</div>
+</div>
+
+<!-- Approve Modal -->
+<div id="approveModal" class="modal-overlay">
+	<div class="modal-container">
+		<div class="modal-header approve">
+			<div class="modal-icon approve">
+				<i class="fas fa-check"></i>
+			</div>
+			<div class="modal-title-section">
+				<h3 class="modal-title">Approve RFQ</h3>
+				<p class="modal-subtitle">You are about to approve this request for quotation</p>
+			</div>
+			<button type="button" class="modal-close" id="approveModalClose">
+				<i class="fas fa-times"></i>
+			</button>
+		</div>
+		<div class="modal-body">
+			<div class="rfq-info-box">
+				<h4 id="approveRfqTitle"></h4>
+				<p><strong>RFQ Number:</strong> <span id="approveRfqNumber"></span></p>
+				<p><strong>Buyer:</strong> <span id="approveBuyerName"></span></p>
+				<p><strong>Department:</strong> <span id="approveDepartment"></span></p>
+			</div>
+			<p style="color: #666; margin: 0; line-height: 1.6;">
+				<i class="fas fa-info-circle" style="color: #28a745; margin-right: 6px;"></i>
+				By approving this RFQ, you confirm that it meets all requirements and can proceed to the next stage. 
+				The buyer will be notified of your approval.
+			</p>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="modal-btn modal-btn-cancel" id="approveCancelBtn">
+				<i class="fas fa-times"></i>
+				Cancel
+			</button>
+			<button type="button" class="modal-btn modal-btn-approve" id="approveConfirmBtn">
+				<i class="fas fa-check"></i>
+				<span>Approve RFQ</span>
+			</button>
+		</div>
+	</div>
+</div>
+
+<!-- Reject Modal -->
+<div id="rejectModal" class="modal-overlay">
+	<div class="modal-container">
+		<div class="modal-header reject">
+			<div class="modal-icon reject">
+				<i class="fas fa-times"></i>
+			</div>
+			<div class="modal-title-section">
+				<h3 class="modal-title">Reject RFQ</h3>
+				<p class="modal-subtitle">Please provide a reason for rejection</p>
+			</div>
+			<button type="button" class="modal-close" id="rejectModalClose">
+				<i class="fas fa-times"></i>
+			</button>
+		</div>
+		<div class="modal-body">
+			<div class="rfq-info-box">
+				<h4 id="rejectRfqTitle"></h4>
+				<p><strong>RFQ Number:</strong> <span id="rejectRfqNumber"></span></p>
+				<p><strong>Buyer:</strong> <span id="rejectBuyerName"></span></p>
+				<p><strong>Department:</strong> <span id="rejectDepartment"></span></p>
+			</div>
+			<div class="form-group">
+				<label for="rejectionReason" class="form-label">
+					Rejection Reason<span class="required">*</span>
+				</label>
+				<textarea id="rejectionReason" 
+						  class="form-textarea" 
+						  placeholder="Please provide a clear and detailed reason for rejecting this RFQ. This will help the buyer understand what needs to be corrected."
+						  rows="5"></textarea>
+				<div id="rejectionError" class="error-message">
+					<i class="fas fa-exclamation-circle"></i> Please provide a reason for rejection
+				</div>
+			</div>
+		</div>
+		<div class="modal-footer">
+			<button type="button" class="modal-btn modal-btn-cancel" id="rejectCancelBtn">
+				<i class="fas fa-times"></i>
+				Cancel
+			</button>
+			<button type="button" class="modal-btn modal-btn-reject" id="rejectConfirmBtn">
+				<i class="fas fa-ban"></i>
+				<span>Reject RFQ</span>
+			</button>
+		</div>
+	</div>
+</div>
+
+<script>
+	$(document).ready(function() {
+		// Search and Filter Functionality
+		const searchInput = $('#searchInput');
+		const clearSearchBtn = $('#clearSearch');
+		const urgencyFilter = $('#urgencyFilter');
+		const rfqCards = $('.rfq-card');
+		const searchResults = $('#searchResults');
+		const resultsText = $('#resultsText');
+		const noResults = $('#noResults');
+		const totalRfqs = rfqCards.length;
+
+		// Modal variables
+		let currentRfqId = null;
+		let currentRfqNumber = null;
+
+		function filterRfqs() {
+			const searchTerm = searchInput.val().toLowerCase().trim();
+			const selectedUrgency = urgencyFilter.val();
+			let visibleCount = 0;
+
+			rfqCards.each(function() {
+				const card = $(this);
+				const rfqNumber = card.data('rfq-number') || '';
+				const title = card.data('title') || '';
+				const buyer = card.data('buyer') || '';
+				const department = card.data('department') || '';
+				const email = card.data('email') || '';
+				const urgency = card.data('urgency') || '';
+
+				// Check if matches search term
+				const matchesSearch = searchTerm === '' || 
+					rfqNumber.includes(searchTerm) ||
+					title.includes(searchTerm) ||
+					buyer.includes(searchTerm) ||
+					department.includes(searchTerm) ||
+					email.includes(searchTerm);
+
+				// Check if matches urgency filter
+				const matchesUrgency = selectedUrgency === 'all' || urgency === selectedUrgency;
+
+				// Show or hide card
+				if (matchesSearch && matchesUrgency) {
+					card.removeClass('hidden').fadeIn(300);
+					visibleCount++;
+				} else {
+					card.addClass('hidden').fadeOut(300);
+				}
+			});
+
+			// Update results info
+			if (searchTerm !== '' || selectedUrgency !== 'all') {
+				let filterInfo = '';
+				if (searchTerm !== '') {
+					filterInfo = `Search: "${searchTerm}"`;
+				}
+				if (selectedUrgency !== 'all') {
+					if (filterInfo !== '') filterInfo += ', ';
+					filterInfo += `Filter: ${selectedUrgency}`;
+				}
+				resultsText.text(`Showing ${visibleCount} of ${totalRfqs} RFQs (${filterInfo})`);
+				searchResults.addClass('show');
+			} else {
+				searchResults.removeClass('show');
+			}
+
+			// Show/hide no results message
+			if (visibleCount === 0 && totalRfqs > 0) {
+				noResults.fadeIn(300);
+			} else {
+				noResults.fadeOut(300);
+			}
+
+			// Show/hide clear button
+			if (searchTerm !== '') {
+				clearSearchBtn.show();
+			} else {
+				clearSearchBtn.hide();
+			}
+		}
+
+		// Search input event
+		searchInput.on('input', filterRfqs);
+
+		// Urgency filter event
+		urgencyFilter.on('change', filterRfqs);
+
+		// Clear search
+		clearSearchBtn.on('click', function() {
+			searchInput.val('').focus();
+			filterRfqs();
+		});
+
+		// Keyboard shortcut: Ctrl+F or Cmd+F to focus search
+		$(document).on('keydown', function(e) {
+			if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
+				e.preventDefault();
+				searchInput.focus();
+			}
+		});
+
+		// Modal functions
+		function showModal(modalId) {
+			$('#' + modalId).addClass('active');
+			$('body').css('overflow', 'hidden');
+		}
+
+		function hideModal(modalId) {
+			$('#' + modalId).removeClass('active');
+			$('body').css('overflow', '');
+		}
+
+		function resetRejectModal() {
+			$('#rejectionReason').val('').removeClass('error');
+			$('#rejectionError').removeClass('show');
+		}
+
+		// Approve button handler
+		$('.approve-btn').on('click', function() {
+			currentRfqId = $(this).data('rfq-id');
+			currentRfqNumber = $(this).data('rfq-number');
+			const rfqTitle = $(this).data('rfq-title');
+			const buyerName = $(this).data('buyer-name');
+			const department = $(this).data('department');
+
+			$('#approveRfqTitle').text(rfqTitle);
+			$('#approveRfqNumber').text(currentRfqNumber);
+			$('#approveBuyerName').text(buyerName);
+			$('#approveDepartment').text(department);
+
+			showModal('approveModal');
+		});
+
+		// Reject button handler
+		$('.reject-btn').on('click', function() {
+			currentRfqId = $(this).data('rfq-id');
+			currentRfqNumber = $(this).data('rfq-number');
+			const rfqTitle = $(this).data('rfq-title');
+			const buyerName = $(this).data('buyer-name');
+			const department = $(this).data('department');
+
+			$('#rejectRfqTitle').text(rfqTitle);
+			$('#rejectRfqNumber').text(currentRfqNumber);
+			$('#rejectBuyerName').text(buyerName);
+			$('#rejectDepartment').text(department);
+
+			resetRejectModal();
+			showModal('rejectModal');
+		});
+
+		// Close modal handlers
+		$('#approveModalClose, #approveCancelBtn').on('click', function() {
+			hideModal('approveModal');
+		});
+
+		$('#rejectModalClose, #rejectCancelBtn').on('click', function() {
+			hideModal('rejectModal');
+		});
+
+		// Click outside modal to close
+		$('.modal-overlay').on('click', function(e) {
+			if ($(e.target).hasClass('modal-overlay')) {
+				hideModal($(this).attr('id'));
+			}
+		});
+
+		// ESC key to close modal
+		$(document).on('keydown', function(e) {
+			if (e.key === 'Escape') {
+				$('.modal-overlay.active').each(function() {
+					hideModal($(this).attr('id'));
+				});
+			}
+		});
+
+		// Approve confirmation handler
+		$('#approveConfirmBtn').on('click', function() {
+			const btn = $(this);
+			const originalHtml = btn.html();
+
+			// Disable button and show loading
+			btn.prop('disabled', true).html('<div class="spinner"></div><span>Approving...</span>');
+
+			$.ajax({
+				url: '@Url.Action("Approve", "ManagerPortal")',
+				type: 'POST',
+				data: { id: currentRfqId },
+				success: function(response) {
+					if (response.success) {
+						// Show success message
+						hideModal('approveModal');
+						showSuccessToast('RFQ ' + currentRfqNumber + ' approved successfully!');
+						
+						// Reload page after short delay
+						setTimeout(function() {
+							location.reload();
+						}, 1500);
+					} else {
+						btn.prop('disabled', false).html(originalHtml);
+						showErrorToast(response.message || 'Failed to approve RFQ');
+					}
+				},
+				error: function() {
+					btn.prop('disabled', false).html(originalHtml);
+					showErrorToast('An error occurred while approving the RFQ');
+				}
+			});
+		});
+
+		// Reject confirmation handler
+		$('#rejectConfirmBtn').on('click', function() {
+			const reason = $('#rejectionReason').val().trim();
+			
+			// Validate reason
+			if (!reason) {
+				$('#rejectionReason').addClass('error');
+				$('#rejectionError').addClass('show');
+				return;
+			}
+
+			const btn = $(this);
+			const originalHtml = btn.html();
+
+			// Disable button and show loading
+			btn.prop('disabled', true).html('<div class="spinner"></div><span>Rejecting...</span>');
+
+			$.ajax({
+				url: '@Url.Action("Reject", "ManagerPortal")',
+				type: 'POST',
+				data: {
+					rfqId: currentRfqId,
+					rejectionReason: reason
+				},
+				success: function(response) {
+					if (response.success) {
+						// Show success message
+						hideModal('rejectModal');
+						showSuccessToast('RFQ ' + currentRfqNumber + ' rejected successfully');
+						
+						// Reload page after short delay
+						setTimeout(function() {
+							location.reload();
+						}, 1500);
+					} else {
+						btn.prop('disabled', false).html(originalHtml);
+						showErrorToast(response.message || 'Failed to reject RFQ');
+					}
+				},
+				error: function() {
+					btn.prop('disabled', false).html(originalHtml);
+					showErrorToast('An error occurred while rejecting the RFQ');
+				}
+			});
+		});
+
+		// Remove error state on input
+		$('#rejectionReason').on('input', function() {
+			$(this).removeClass('error');
+			$('#rejectionError').removeClass('show');
+		});
+
+		// Toast notification functions
+		function showSuccessToast(message) {
+			showToast(message, 'success');
+		}
+
+		function showErrorToast(message) {
+			showToast(message, 'error');
+		}
+
+		function showToast(message, type) {
+			const icon = type === 'success' ? 'check-circle' : 'exclamation-circle';
+			const bgColor = type === 'success' ? '#28a745' : '#dc3545';
+			
+			const toast = $('<div class="toast-notification">')
+				.css({
+					'position': 'fixed',
+					'top': '20px',
+					'right': '20px',
+					'z-index': 10000,
+					'background': bgColor,
+					'color': 'white',
+					'padding': '16px 24px',
+					'border-radius': '8px',
+					'box-shadow': '0 8px 24px rgba(0,0,0,0.3)',
+					'display': 'flex',
+					'align-items': 'center',
+					'gap': '12px',
+					'font-size': '15px',
+					'font-weight': '500',
+					'min-width': '300px',
+					'max-width': '500px',
+					'animation': 'slideInRight 0.3s ease-out'
+				})
+				.html('<i class="fas fa-' + icon + '" style="font-size: 20px;"></i><span>' + message + '</span>');
+			
+			$('body').append(toast);
+
+			// Auto-remove after 5 seconds
+			setTimeout(function() {
+				toast.fadeOut(400, function() {
+					$(this).remove();
+				});
+			}, 5000);
+		}
+
+		// Add slideInRight animation
+		if (!$('style#toastAnimation').length) {
+			$('<style id="toastAnimation">@@keyframes slideInRight { from { transform: translateX(400px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }</style>')
+				.appendTo('head');
+		}
+	});
+</script>

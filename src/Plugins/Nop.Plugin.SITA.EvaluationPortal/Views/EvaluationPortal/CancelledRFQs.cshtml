@@ -1,0 +1,348 @@
+@model CancelledRFQsModel
+@using Nop.Plugin.SITA.EvaluationPortal.Models
+@using Nop.Plugin.SITA.SupplierPortal.Models.Shared
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Cancelled RFQs";
+
+    // Add shared SITA styles
+    NopHtml.AppendCssFileParts("~/Themes/eCatalogue/Content/css/sita-shared.css");
+
+    // Create breadcrumb navigation
+    var breadcrumb = new SitaBreadcrumbModel();
+    breadcrumb.AddItem("Evaluation Portal", Url.Action("Index", "EvaluationPortal"), isActive: false);
+    breadcrumb.AddItem("Cancelled RFQs", isActive: true);
+
+    // Create page header with dynamic count
+    var summaryText = Model?.SummaryStatistics != null
+    ? $"{Model.SummaryStatistics.TotalRFQs} RFQ{(Model.SummaryStatistics.TotalRFQs != 1 ? "s" : "")} cancelled"
+    : "RFQs that have been cancelled - review cancellation details and history";
+
+    var pageHeader = SitaPageHeaderModel.CreateWithBreadcrumb(
+    "Cancelled RFQs",
+    summaryText,
+    breadcrumb,
+    "fas fa-ban"
+    );
+
+    // Create filter model - Department and Search
+    var filterModel = new SitaFilterModel();
+    filterModel.AddDropdown("Department", "department", new Dictionary<string, string>(), "All Departments");
+
+    // Configure search box for RFQ Number or Title
+    filterModel.ShowSearchBox = true;
+    filterModel.SearchPlaceholder = "Search RFQ number or title...";
+    filterModel.ShowClearButton = true;
+}
+
+@await Html.SitaPageHeaderAsync(pageHeader)
+
+@await Html.SitaFilterAsync(filterModel)
+
+<style>
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        color: #dc3545;
+        /* Red theme for cancelled */
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #00539f;
+        margin-bottom: 10px;
+    }
+
+    .page-description {
+        color: #6c757d;
+        font-size: 16px;
+    }
+
+    .status-summary {
+        background: #f8d7da;
+        border: 1px solid #f5c6cb;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .status-summary i {
+        font-size: 24px;
+        color: #721c24;
+    }
+
+    .status-summary .summary-text {
+        color: #721c24;
+        font-weight: 600;
+    }
+
+    .cancelled-rfq-card {
+        opacity: 0.85;
+    }
+
+    .cancelled-rfq-card .rfq-status {
+        background: #dc3545 !important;
+        color: white !important;
+    }
+
+    .cancelled-reason {
+        background: #f8f9fa;
+        border: 1px solid #dee2e6;
+        border-radius: 4px;
+        padding: 8px 12px;
+        margin-top: 8px;
+        font-size: 12px;
+        color: #6c757d;
+    }
+
+    .cancelled-by {
+        font-size: 11px;
+        color: #6c757d;
+        margin-top: 4px;
+    }
+</style>
+
+<!-- Status Summary -->
+<div class="status-summary">
+    <i class="fas fa-ban"></i>
+    <div class="summary-text">
+        @if (Model?.SummaryStatistics != null)
+        {
+            var stats = Model.SummaryStatistics;
+            @($"{stats.TotalRFQs} RFQ{(stats.TotalRFQs != 1 ? "s" : "")} cancelled")
+            @if (stats.DepartmentCount > 0)
+            {
+                @($" across {stats.DepartmentCount} departments")
+            }
+            @if (stats.RecentlyCancelled > 0)
+            {
+                @($" • {stats.RecentlyCancelled} cancelled in the last 30 days")
+            }
+        }
+        else
+        {
+            @("Loading cancelled RFQs...")
+        }
+    </div>
+</div>
+
+<!-- RFQ Listings -->
+<div class="rfq-listing" id="rfq-listings">
+    @await Html.PartialAsync("~/Plugins/SITA.EvaluationPortal/Views/EvaluationPortal/_CancelledRFQsList.cshtml", Model)
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Load dynamic department options
+        loadDepartmentOptions();
+
+        // Set up SITA filter system callbacks
+        window.onSitaFiltersApplied = function (filters) {
+            applyFilters(filters);
+        };
+
+        window.onSitaFiltersCleared = function () {
+            applyFilters({});
+        };
+
+        // Load initial filter values if any
+        @if (Model?.FilterCriteria != null)
+            {
+                <text>
+                    if (true) {
+                        populateFiltersFromModel(@Html.Raw(Json.Serialize(Model.FilterCriteria)));
+            }
+                </text>
+        }
+});
+
+    function loadDepartmentOptions() {
+        $.get('@Url.Action("GetDepartmentOptions", "EvaluationPortal")')
+            .done(function (data) {
+                if (data.success) {
+                    var departmentSelect = $('select[name="department"]');
+                    departmentSelect.empty();
+
+                    $.each(data.options, function (index, option) {
+                        departmentSelect.append($('<option></option>').val(option.value).text(option.text));
+                    });
+                }
+            })
+            .fail(function () {
+                console.error('Failed to load department options');
+            });
+    }
+
+    function applyFilters(filters) {
+        // Convert SITA filter format to our backend format
+        var filterData = {
+            Department: filters.department || '',
+            SearchTerm: filters.search || '',
+            CancelledDateFrom: filters.cancelledDateFrom || '',
+            CancelledDateTo: filters.cancelledDateTo || ''
+        };
+
+        // Show loading indicator
+        $('#rfq-listings').addClass('loading').append('<div class="loading-overlay"><i class="fas fa-spinner fa-spin"></i> Filtering...</div>');
+
+        $.post('@Url.Action("CancelledRFQsFilter", "EvaluationPortal")', filterData)
+            .done(function (data) {
+                if (data.success) {
+                    $('#rfq-listings').html(data.html);
+
+                    // Update summary statistics
+                    updateSummaryStats(data.totalCount, data.recentCount);
+                } else {
+                    showNotification('error', data.message || 'Filter operation failed');
+                }
+            })
+            .fail(function () {
+                showNotification('error', 'Failed to apply filters');
+            })
+            .always(function () {
+                $('#rfq-listings').removeClass('loading').find('.loading-overlay').remove();
+            });
+    }
+
+    function updateSummaryStats(totalCount, recentCount) {
+        var summaryText = totalCount + ' RFQ' + (totalCount !== 1 ? 's' : '') + ' cancelled';
+        if (recentCount > 0) {
+            summaryText += ' • ' + recentCount + ' cancelled in the last 30 days';
+        }
+        $('.status-summary .summary-text').text(summaryText);
+    }
+
+    function populateFiltersFromModel(filterCriteria) {
+        if (filterCriteria.Department) $('select[name="department"]').val(filterCriteria.Department);
+        if (filterCriteria.SearchTerm) $('input[name="search"]').val(filterCriteria.SearchTerm);
+        if (filterCriteria.CancelledDateFrom) $('input[name="cancelledDateFrom"]').val(filterCriteria.CancelledDateFrom);
+        if (filterCriteria.CancelledDateTo) $('input[name="cancelledDateTo"]').val(filterCriteria.CancelledDateTo);
+    }
+
+    function showNotification(type, message) {
+        var alertClass = type === 'error' ? 'alert-danger' : 'alert-success';
+        var notification = '<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+            message +
+            '<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>' +
+            '</div>';
+
+        $('.status-summary').after(notification);
+
+        setTimeout(function () {
+            $('.alert').fadeOut();
+        }, 5000);
+    }
+
+    // View RFQ Details function
+    function viewRFQDetails(rfqId) {
+        // Since it's cancelled, just show a modal with details rather than redirect to evaluation wizard
+        showRFQDetailsModal(rfqId);
+    }
+
+    function showRFQDetailsModal(rfqId) {
+        // Load RFQ details and show in a modal
+        $.get('@Url.Action("GetRFQDetails", "EvaluationPortal")', { rfqId: rfqId })
+            .done(function (data) {
+                if (data.success) {
+                    showRFQModal(data.rfq);
+                } else {
+                    alert('Failed to load RFQ details: ' + data.message);
+                }
+            })
+            .fail(function () {
+                alert('Failed to load RFQ details. Please try again.');
+            });
+    }
+
+    function showRFQModal(rfq) {
+        var modalHtml = `
+        <div class="modal fade" id="rfqDetailsModal" tabindex="-1" aria-labelledby="rfqDetailsModalLabel" aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="rfqDetailsModalLabel">
+                            <i class="fas fa-ban text-danger"></i> ${rfq.rfqNumber} - ${rfq.title}
+                        </h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p><strong>Department:</strong> ${rfq.department}</p>
+                                <p><strong>Created:</strong> ${new Date(rfq.createdOn).toLocaleDateString()}</p>
+                                <p><strong>Closing Date:</strong> ${new Date(rfq.closingDate).toLocaleDateString()}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Status:</strong> <span class="badge bg-danger">CANCELLED</span></p>
+                                <p><strong>Cancelled On:</strong> ${new Date(rfq.cancelledOn).toLocaleDateString()}</p>
+                                <p><strong>Total Submissions:</strong> ${rfq.totalSubmissions}</p>
+                            </div>
+                        </div>
+                        <div class="mt-3">
+                            <p><strong>Description:</strong></p>
+                            <p class="text-muted">${rfq.description || 'No description available'}</p>
+                        </div>
+                        ${rfq.cancellationReason ? `
+                        <div class="mt-3">
+                            <p><strong>Cancellation Reason:</strong></p>
+                            <div class="alert alert-info">
+                                ${rfq.cancellationReason}
+                            </div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>`;
+
+        $('body').append(modalHtml);
+        $('#rfqDetailsModal').modal('show');
+
+        // Remove modal from DOM after hiding
+        $('#rfqDetailsModal').on('hidden.bs.modal', function () {
+            $(this).remove();
+        });
+    }
+</script>
+
+<style>
+    .loading-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(255, 255, 255, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+        color: #666;
+        z-index: 10;
+    }
+
+    .loading {
+        position: relative;
+    }
+
+    .loading>.rfq-card {
+        opacity: 0.5;
+    }
+</style>

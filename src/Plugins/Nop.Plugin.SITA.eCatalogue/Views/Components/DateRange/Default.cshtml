@@ -1,0 +1,36 @@
+﻿@using Nop.Web.Framework.UI
+@using Nop.Core.Domain.Catalog
+@using Nop.Core.Domain.Common
+@using Nop.Core.Domain.Seo
+@using Nop.Services.Security
+@using Nop.Core
+@using System;
+
+@model Nop.Plugin.SITA.ECatalogue.Models.DateRangeModel
+
+<form method="post">
+    <div>
+        <label for="start">Start Date and Time:</label>
+        <input type="datetime-local" id="start" name="start" min="2025-01-01T00:00" max="2025-12-31T23:59" required />
+    </div>
+    <div>
+        <label for="end">End Date and Time:</label>
+        <input type="datetime-local" id="end" name="end" min="2025-01-01T00:00" max="2025-12-31T23:59" required />
+    </div>
+    <button type="submit">Submit</button>
+</form>
+
+<script>
+    $(function () {
+        $("#start").datepicker({
+            dateFormat: "yy-mm-dd",
+            minDate: new Date(2025, 0, 1),
+            maxDate: new Date(2025, 11, 31)
+        });
+        $("#end").datepicker({
+            dateFormat: "yy-mm-dd",
+            minDate: new Date(2025, 0, 1),
+            maxDate: new Date(2025, 11, 31)
+        });
+    });
+</script>

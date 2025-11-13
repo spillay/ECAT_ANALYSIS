@@ -1,0 +1,88 @@
+@model SitaFilterModel
+@using Nop.Plugin.SITA.SupplierPortal.Models.Shared
+
+<div class="sita-filter-controls">
+    <label>Filter by:</label>
+
+    @foreach (var dropdown in Model.Dropdowns)
+    {
+        <select name="@dropdown.Name" aria-label="@dropdown.Label">
+            <option value="">@dropdown.DefaultText</option>
+            @foreach (var option in dropdown.Options)
+            {
+                <option value="@option.Key">@option.Value</option>
+            }
+        </select>
+    }
+
+    @if (Model.ShowSearchBox)
+    {
+        <input type="text" name="search" placeholder="@Model.SearchPlaceholder" aria-label="Search">
+    }
+
+    <button type="button" class="sita-btn sita-btn-primary" onclick="applyFilters()">
+        <i class="fas fa-search"></i> @Model.FilterButtonText
+    </button>
+
+    @if (Model.ShowClearButton)
+    {
+        <button type="button" class="sita-btn sita-btn-secondary" onclick="clearFilters()">
+            <i class="fas fa-undo"></i> @Model.ClearButtonText
+        </button>
+    }
+</div>
+
+<script>
+    function applyFilters() {
+        // Get all filter controls
+        const filterContainer = event.target.closest('.sita-filter-controls');
+        const selects = filterContainer.querySelectorAll('select');
+        const searchInput = filterContainer.querySelector('input[name="search"]');
+
+        // Build filter parameters
+        const filters = {};
+        selects.forEach(select => {
+            if (select.value) {
+                filters[select.name] = select.value;
+            }
+        });
+
+        if (searchInput && searchInput.value) {
+            filters.search = searchInput.value;
+        }
+
+        // Apply filters (this can be customized per page)
+        console.log('Applying filters:', filters);
+
+        // For now, just show a notification that filtering would happen
+        // In a real implementation, this would trigger an AJAX call or page reload
+        if (Object.keys(filters).length > 0) {
+            // You can customize this per page by overriding this function
+            if (typeof window.onSitaFiltersApplied === 'function') {
+                window.onSitaFiltersApplied(filters);
+            }
+        }
+    }
+
+    function clearFilters() {
+        const filterContainer = event.target.closest('.sita-filter-controls');
+        const selects = filterContainer.querySelectorAll('select');
+        const searchInput = filterContainer.querySelector('input[name="search"]');
+
+        // Reset all filter controls
+        selects.forEach(select => {
+            select.selectedIndex = 0;
+        });
+
+        if (searchInput) {
+            searchInput.value = '';
+        }
+
+        // Apply cleared filters
+        if (typeof window.onSitaFiltersCleared === 'function') {
+            window.onSitaFiltersCleared();
+        }
+
+        console.log('Filters cleared');
+    }
+</script>

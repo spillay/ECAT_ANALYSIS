@@ -1,0 +1,364 @@
+@model ManagerReportsModel
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts("Manager Portal - Reports");
+}
+
+<style>
+    .reports-page {
+        padding: 20px 0;
+    }
+
+    .reports-header {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+        border-left: 4px solid #00539f;
+    }
+
+    .reports-header h2 {
+        margin: 0 0 10px 0;
+        color: #333;
+        font-size: 24px;
+    }
+
+    .reports-filters {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 30px;
+    }
+
+    .filter-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        align-items: end;
+    }
+
+    .filter-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .filter-group label {
+        margin-bottom: 5px;
+        font-weight: 500;
+        color: #333;
+    }
+
+    .filter-group select,
+    .filter-group input[type="date"] {
+        padding: 10px;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        font-size: 14px;
+    }
+
+    .filter-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 4px;
+        font-size: 14px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.3s;
+    }
+
+    .btn-primary {
+        background: #00539f;
+        color: white;
+    }
+
+    .btn-primary:hover {
+        background: #004285;
+        text-decoration: none;
+        color: white;
+    }
+
+    .btn-secondary {
+        background: #6c757d;
+        color: white;
+    }
+
+    .btn-secondary:hover {
+        background: #5a6268;
+        text-decoration: none;
+        color: white;
+    }
+
+    .btn-success {
+        background: #28a745;
+        color: white;
+    }
+
+    .btn-success:hover {
+        background: #218838;
+    }
+
+    .report-section {
+        background: #fff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .section-header {
+        background: #00539f;
+        color: white;
+        padding: 15px 20px;
+        margin: 0;
+    }
+
+    .section-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 500;
+    }
+
+    .section-content {
+        padding: 20px;
+    }
+
+    .export-actions {
+        margin-bottom: 20px;
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .no-data {
+        text-align: center;
+        padding: 40px;
+        color: #6c757d;
+    }
+
+    .no-data i {
+        font-size: 48px;
+        margin-bottom: 15px;
+        display: block;
+    }
+
+    .error-message {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 4px;
+        border: 1px solid #f5c6cb;
+        margin-bottom: 20px;
+    }
+
+    .validation-errors {
+        background: #f8d7da;
+        color: #721c24;
+        padding: 15px;
+        border-radius: 4px;
+        border: 1px solid #f5c6cb;
+        margin-bottom: 20px;
+    }
+
+    @@media (max-width: 768px) {
+        .filter-row {
+            grid-template-columns: 1fr;
+        }
+
+        .filter-actions {
+            flex-direction: column;
+        }
+
+        .export-actions {
+            flex-direction: column;
+        }
+    }
+</style>
+
+<div class="page reports-page">
+    <div class="page-title">
+        <h1>Manager Portal - Reports</h1>
+    </div>
+    <div class="page-body">
+        <div class="reports-header">
+            <h2>Reports Dashboard</h2>
+            <p>Generate comprehensive reports for RFQ management, evaluation, and supplier performance analysis.</p>
+        </div>
+
+        <div class="reports-filters">
+            <form method="get" asp-action="Reports" asp-controller="ManagerPortal">
+                <div class="filter-row">
+                    <div class="filter-group">
+                        <label for="reportType">Report Type</label>
+                        <select id="reportType" name="reportType" asp-for="ReportType">
+                            <option value="">Select Report Type</option>
+                            @foreach (var reportType in Model.AvailableReportTypes)
+                            {
+                                <option value="@reportType.Key" selected="@(Model.ReportType == reportType.Key)">@reportType.Value</option>
+                            }
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label for="dateFrom">Date From</label>
+                        <input type="date" id="dateFrom" name="dateFrom" asp-for="DateFrom" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="filter-group">
+                        <label for="dateTo">Date To</label>
+                        <input type="date" id="dateTo" name="dateTo" asp-for="DateTo" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                    </div>
+                    <div class="filter-actions">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-search"></i> Generate Report
+                        </button>
+                        <a href="@Url.Action("Reports", "ManagerPortal")" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Clear
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+        {
+            <div class="error-message">
+                <i class="fas fa-exclamation-triangle"></i>
+                @Model.ErrorMessage
+            </div>
+        }
+
+        @if (Model.HasData)
+        {
+            <div class="report-section">
+                <div class="section-header">
+                    <h3>@Model.AvailableReportTypes[Model.ReportType] - @Model.DateFrom?.ToString("dd MMM yyyy") to @Model.DateTo?.ToString("dd MMM yyyy")</h3>
+                </div>
+                <div class="section-content">
+                    <div class="export-actions">
+                        <button type="button" class="btn btn-success export-btn" data-format="pdf">
+                            <i class="fas fa-file-pdf"></i> Export PDF
+                        </button>
+                        <button type="button" class="btn btn-success export-btn" data-format="excel">
+                            <i class="fas fa-file-excel"></i> Export Excel
+                        </button>
+                        <button type="button" class="btn btn-success export-btn" data-format="csv">
+                            <i class="fas fa-file-csv"></i> Export CSV
+                        </button>
+                    </div>
+
+                    @if (Model.ReportType == "status" && Model.StatusReportData != null)
+                    {
+                        <div class="report-content">
+                            <h4>RFQ Status Report</h4>
+                            <p>Comprehensive overview of RFQ statuses and distribution across your department.</p>
+                            <!-- Add specific status report content here -->
+                        </div>
+                    }
+                    else if (Model.ReportType == "evaluation" && Model.EvaluationReportData != null)
+                    {
+                        <div class="report-content">
+                            <h4>Final Evaluation Report</h4>
+                            <p>Summary of RFQs under evaluation and completion status.</p>
+                            <!-- Add specific evaluation report content here -->
+                        </div>
+                    }
+                    else if (Model.ReportType == "spend" && Model.SpendReportData != null)
+                    {
+                        <div class="report-content">
+                            <h4>Spend Report</h4>
+                            <p>Budget allocation and spending analysis across departments and time periods.</p>
+                            <!-- Add specific spend report content here -->
+                        </div>
+                    }
+                    else if (Model.ReportType == "supplier" && Model.SupplierReportData != null)
+                    {
+                        <div class="report-content">
+                            <h4>Supplier Performance Report</h4>
+                            <p>Analysis of supplier performance, completion rates, and processing times.</p>
+                            <!-- Add specific supplier report content here -->
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else if (!string.IsNullOrEmpty(Model.ReportType) && Model.DateFrom.HasValue && Model.DateTo.HasValue)
+        {
+            <div class="report-section">
+                <div class="section-content">
+                    <div class="no-data">
+                        <i class="fas fa-chart-line"></i>
+                        <h3>No Data Available</h3>
+                        <p>No report data found for the selected criteria and date range.</p>
+                    </div>
+                </div>
+            </div>
+        }
+
+        <div style="margin-top: 30px;">
+            <a href="@Url.Action("Index", "ManagerPortal")" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+
+<script asp-location="Footer">
+$(document).ready(function() {
+    // Date validation
+    $('#dateFrom, #dateTo').on('change', function() {
+        var dateFrom = $('#dateFrom').val();
+        var dateTo = $('#dateTo').val();
+        
+        if (dateFrom && dateTo) {
+            if (new Date(dateFrom) > new Date(dateTo)) {
+                alert('Date from must be before date to');
+                $(this).val('');
+            }
+        }
+    });
+    
+    // Export functionality
+    $('.export-btn').on('click', function() {
+        var format = $(this).data('format');
+        var reportType = '@Model.ReportType';
+        var dateFrom = '@Model.DateFrom?.ToString("yyyy-MM-dd")';
+        var dateTo = '@Model.DateTo?.ToString("yyyy-MM-dd")';
+        
+        if (!reportType || !dateFrom || !dateTo) {
+            alert('Please generate a report first');
+            return;
+        }
+        
+        var $btn = $(this);
+        var originalText = $btn.html();
+        $btn.prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Exporting...');
+        
+        // Create form for export
+        var form = $('<form>', {
+            'method': 'POST',
+            'action': '@Url.Action("ExportReport", "ManagerPortal")'
+        });
+        
+        form.append($('<input>', { 'type': 'hidden', 'name': 'reportType', 'value': reportType }));
+        form.append($('<input>', { 'type': 'hidden', 'name': 'dateFrom', 'value': dateFrom }));
+        form.append($('<input>', { 'type': 'hidden', 'name': 'dateTo', 'value': dateTo }));
+        form.append($('<input>', { 'type': 'hidden', 'name': 'format', 'value': format }));
+        
+        $('body').append(form);
+        form.submit();
+        form.remove();
+        
+        // Re-enable button after a delay
+        setTimeout(function() {
+            $btn.prop('disabled', false).html(originalText);
+        }, 3000);
+    });
+});
+</script>

@@ -1,0 +1,173 @@
+@model PreferentialGoalsModel
+
+@using Microsoft.Extensions.DependencyInjection
+@using NUglify.Helpers
+@using Nop.Plugin.SITA.ECatalogue.Components
+@using Nop.Plugin.SITA.ECatalogue.Controllers
+@using Nop.Plugin.SITA.ECatalogue.Models
+@using Nop.Plugin.SITA.ECatalogue.Services
+@using System.Text.RegularExpressions
+
+@inject INopHtmlHelper NopHtml
+@{
+    NopHtml.AddScriptParts(ResourceLocation.Footer, "~/Themes/eCatalogue/Content/js/preferentialGoals.js");
+    //NopHtml.AddScriptParts(ResourceLocation.Footer, "~/Themes/eCatalogue/Content/js/preferential-goals-storage.js");
+    NopHtml.AddCssFileParts("~/Themes/eCatalogue/Content/css/components.css");
+
+    Console.WriteLine("Rendering Preferential Goals component with Amount: " + Model.Event.Data);
+    var controlId = Model.Event.AttributeDBName;
+
+    Console.WriteLine("Rendering Preferential Goals component with Amount: " + Model.Event.Data);
+    // var controlId = Model.Event.AttributeDBName;
+    var points = 20;
+    var placeholder = "1-20";
+    var moneyValue = Model.Event.Data;
+    var numberValue = moneyValue.Replace("R", "").Trim();
+    if (numberValue != "" && decimal.Parse(numberValue) > 50000000)
+    {
+        points = 10;
+        placeholder = "1-10";
+    }
+    var calculatedMaxPoints = 0;
+}
+
+@* Include Custom Goal Modal *@
+@await Html.PartialAsync("_CustomGoalModal")
+
+@* Include Custom Document Modal *@
+@await Html.PartialAsync("_CustomDocumentModal")
+
+<div class="preferential-goals-section">
+    <div class="preferential-goals-header">
+        <h3>Preferential Goals</h3>
+        <div class="preferential-goals-controls">
+            <div class="total-points-display">
+                <span class="total-points-label">Total Points:</span>
+                <span id="current-total-points" class="current-total">@(calculatedMaxPoints)</span>
+                <span class="max-points">/ <span id="max-total-points">@(points)</span></span>
+                <span id="points-validation-message" class="points-validation-message"></span>
+            </div>
+            <button type="button" class="button-1 add-preferential-goal-button" onclick="addGoal.call(this)">
+                <i class="fa fa-plus"></i> Add Goal
+            </button>
+            <button type="button" class="button-1 clean-preferential-goal-button" onclick="clearGoals.call(this)">
+                <i class="fa fa-minus"></i> Clear Goals
+            </button>
+        </div>
+    </div>
+
+    @* Loading spinner overlay *@  
+    <div id="preferential-goals-loading" class="preferential-goals-loading" style="display: none;">
+        <div class="spinner-container">
+            <i class="fa fa-spinner fa-spin fa-3x"></i>
+            <p>Loading preferential goals...</p>
+        </div>
+    </div>
+
+    <div class="preferential-goals-table-wrapper1">
+        <table class="preferential-goals-table">
+            <thead>
+                <tr>
+                    <th>Goal</th>
+                    <th>Percentage</th>
+                    <th>Point</th>
+                    <th>Required Documents</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody id="preferential-goals-tbody">
+                @* Dynamic rows will be added here *@  
+                @{
+                    int cnt = 0;
+                    foreach (var r in Model.Rows)
+                    {
+                        var inputModel = new PGRowInputModel
+                        {
+                            Row = r,
+                            Goals = Model.Goals,
+                            DocumentNames = Model.DocumentNames,
+                            Points = points,
+                            Placeholder = placeholder,
+                            RowIndex = cnt++
+                        };
+                        await Html.RenderPartialAsync("_pgRow", inputModel);
+                    }
+                }
+                @* <tr class="no-goals-row">
+                    <td colspan="5" class="text-center">
+                        No preferential goals added yet. Click "Add Goal" to get started.
+                    </td>
+                </tr> *@
+            </tbody>
+        </table>
+    </div>
+    <input type="hidden" id="@(controlId)" name="@(controlId)" value="" />
+</div>
+
+@* Hidden template row for new goals *@  
+<template id="preferential-goal-row-template">
+
+    <tr class="preferential-goal-row">
+        <td>
+            <select class="goal-dropdown form-control" name="PreferentialGoals[{index}].Goal" onchange="updateGoal.call(this)">
+                <option value="">Select Goal</option>
+                @{
+                    var goals = Model.Goals;
+                    foreach (var goal in goals)
+                    {
+                        <option value="@goal.Key">@goal.Value</option>
+                    }
+                }
+            </select>
+        </td>
+        <td>
+            <input type="number" class="percentage-input form-control" name="PreferentialGoals[{index}].Percentage"
+                   min="0" max="100" step="0.01" placeholder="0-100%" onchange="updatePercentage.call(this)" />
+        </td>
+        <td>
+            <input type="number" class="point-input form-control" name="PreferentialGoals[{index}].Point" min="1"
+                   max="@(points)" step="0.1" placeholder="@(placeholder)" onchange="updatePoint.call(this)" />
+        </td>
+        <td>
+            <div class="required-documents-container" name="PreferentialGoals[{index}].Documents">
+                <button type="button" class="required-docs-button" title="Select Required Documents" onclick="dropdownActivate.call(this)">
+                    <i class="fa fa-file-text"></i> <span class="selected-docs-display">No documents selected</span>
+                </button>
+
+                <div class="required-docs-dropdown" style="display: none;">
+                    <input type="hidden" class="required-documents-input" name="PreferentialGoals[{index}].RequiredDocuments" onchange="updateDocs.call(this)" />
+                    <input type="hidden" class="selected-count" name="PreferentialGoals[{index}].RequiredDocumentsCount" />
+                    <div class="dropdown-header">
+                        <span>Select Required Documents</span>
+                        <button type="button" class="close-dropdown">�</button>
+                    </div>
+                    <div class="dropdown-content">
+                        @{
+
+                            foreach (var doc in Model.DocumentNames)
+                            {
+                                string result = "doc-" + Regex.Replace(doc, @"\s+", "-").ToLower();
+                                <div class="checkbox-item">
+                                    <input type="checkbox" value="@doc" id="@(result)-{index}" class="document-checkbox" />
+                                    <label for="@(result)-{index}">@doc</label>
+                                </div>
+
+                            }
+                        }
+                    </div>
+                    <div class="dropdown-footer">
+                        <button type="button" class="button-2 clear-all-btn" onclick="clearDocuments.call(this)">Clear All</button>
+                        <button type="button" class="button-1 add-documents-btn" onclick="addDocuments.call(this)">Add</button>
+                    </div>
+                </div>
+            </div>
+        </td>
+        <td>
+            <button type="button" class="button-2 remove-goal-button" title="Remove Goal" onclick="deleteRow.call(this)">
+                <i class="fa fa-trash"></i>
+            </button>
+        </td>
+    </tr>
+</template>
+
+

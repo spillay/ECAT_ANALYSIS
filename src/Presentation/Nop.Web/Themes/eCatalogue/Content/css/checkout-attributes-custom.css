@@ -1,0 +1,516 @@
+/* Custom Checkout Attributes CSS - Phase 2 Basic Implementation */
+/* Enhanced styling will be added in Phase 8 */
+
+/* Custom Checkout Attributes Container */
+.custom-checkout-attributes {
+    margin: 20px 0;
+    padding: 20px;
+    border: 1px solid #e9ecef;
+    border-radius: 8px;
+    background-color: #f8f9fa;
+}
+
+.custom-checkout-attributes h3 {
+    margin-bottom: 15px;
+    color: #495057;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Enhanced Badge for Custom Attributes */
+.enhanced-badge {
+    background-color: #007bff;
+    color: white;
+    font-size: 10px;
+    padding: 2px 6px;
+    border-radius: 12px;
+    margin-left: 8px;
+    font-weight: normal;
+    text-transform: uppercase;
+}
+
+/* Custom Attribute Labels */
+.text-prompt.custom-attribute {
+    font-weight: 600;
+    color: #495057;
+}
+
+/* Date Picker Styling - Basic Implementation */
+.date-picker-container {
+    position: relative;
+    margin-bottom: 10px;
+}
+
+.date-picker-input {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    background-color: white;
+}
+
+.date-picker-input:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.date-picker-input.input-validation-error {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+}
+
+/* Decimal/Money Input Styling - Basic Implementation */
+.decimal-input-container {
+    margin-bottom: 10px;
+}
+
+.decimal-input-container .input-group {
+    position: relative;
+    display: flex;
+    width: 100%;
+}
+
+.decimal-input-container .input-group-prepend {
+    display: flex;
+}
+
+.decimal-input-container .currency-symbol {
+    background-color: #e9ecef;
+    border: 1px solid #ced4da;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+    padding: 10px 12px;
+    font-weight: 600;
+    color: #495057;
+    display: flex;
+    align-items: center;
+}
+
+.decimal-input {
+    flex: 1;
+    padding: 10px 12px;
+    border: 1px solid #ced4da;
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+    font-size: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    text-align: right;
+    background-color: white;
+}
+
+.decimal-input:focus {
+    border-color: #007bff;
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+.decimal-input.input-validation-error {
+    border-color: #dc3545;
+}
+
+.decimal-input.input-validation-error:focus {
+    box-shadow: 0 0 0 2px rgba(220, 53, 69, 0.25);
+}
+
+/* Validation Messages */
+.field-validation-error {
+    color: #dc3545;
+    font-size: 12px;
+    margin-top: 4px;
+    display: block;
+}
+
+.field-validation-valid {
+    display: none;
+}
+
+/* Help Text */
+.form-text {
+    font-size: 11px;
+    color: #6c757d;
+    margin-top: 4px;
+}
+
+/* Custom Attribute Containers */
+.custom-date-picker,
+.custom-decimal-input {
+    background-color: #ffffff;
+    padding: 15px;
+    border-radius: 6px;
+    border: 1px solid #dee2e6;
+    margin-bottom: 15px;
+}
+
+/* Standard Form Controls - Enhanced */
+.custom-checkout-attributes .form-control {
+    border-radius: 4px;
+    border: 1px solid #ced4da;
+    padding: 10px 12px;
+    font-size: 14px;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.custom-checkout-attributes .form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Form Check Styling */
+.custom-checkout-attributes .form-check {
+    margin-bottom: 8px;
+}
+
+.custom-checkout-attributes .form-check-input {
+    margin-top: 3px;
+}
+
+.custom-checkout-attributes .form-check-label {
+    color: #495057;
+    cursor: pointer;
+}
+
+/* Required Field Indicator */
+.required {
+    color: #dc3545;
+    font-weight: bold;
+    margin-left: 3px;
+}
+
+/* Responsive Design - Basic */
+@media (max-width: 576px) {
+    .custom-checkout-attributes {
+        margin: 15px 0;
+        padding: 15px;
+    }
+
+    .decimal-input-container .input-group {
+        flex-direction: column;
+    }
+    
+    .decimal-input-container .currency-symbol {
+        border-radius: 4px 4px 0 0;
+        border-right: 1px solid #ced4da;
+        border-bottom: none;
+    }
+    
+    .decimal-input {
+        border-radius: 0 0 4px 4px;
+        border-left: 1px solid #ced4da;
+        border-top: none;
+        text-align: left;
+    }
+
+    .enhanced-badge {
+        display: block;
+        margin: 4px 0 0 0;
+        width: fit-content;
+    }
+}
+
+/* Loading States - Basic */
+.custom-checkout-attributes.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+.custom-checkout-attributes.loading::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(255, 255, 255, 0.8);
+    z-index: 1000;
+}
+
+/* Hidden elements */
+.no-custom-attributes {
+    display: none !important;
+}
+
+/* Integration with existing NopCommerce styles */
+.custom-checkout-attributes dl {
+    margin-bottom: 0;
+}
+
+.custom-checkout-attributes dt {
+    font-weight: 600;
+    margin-bottom: 5px;
+    color: #495057;
+}
+
+.custom-checkout-attributes dd {
+    margin-bottom: 15px;
+    margin-left: 0;
+}
+
+/* Focus management for accessibility */
+.custom-checkout-attributes input:focus,
+.custom-checkout-attributes select:focus,
+.custom-checkout-attributes textarea:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.25);
+}
+
+/* Error states */
+.custom-checkout-attributes .input-validation-error {
+    border-color: #dc3545 !important;
+}
+
+/* Success states - for future use */
+.custom-checkout-attributes .input-validation-success {
+    border-color: #28a745;
+}
+
+.custom-checkout-attributes .input-validation-success:focus {
+    box-shadow: 0 0 0 2px rgba(40, 167, 69, 0.25);
+}
+
+/* =============================================================================
+   PHASE 3: ENHANCED DATE PICKER STYLING
+   ============================================================================= */
+
+/* Enhancement badges */
+.enhancement-badge {
+    display: inline-block;
+    background: #007bff;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 0.75em;
+    font-weight: 500;
+    margin-left: 8px;
+    vertical-align: middle;
+}
+
+.render-type-date-picker .enhancement-badge {
+    background: #28a745;
+}
+
+.render-type-decimal-input .enhancement-badge {
+    background: #ffc107;
+    color: #212529;
+}
+
+/* Enhanced date picker styling */
+.enhanced-date-picker {
+    transition: all 0.3s ease;
+    border: 2px solid #e9ecef;
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 14px;
+    background: white;
+}
+
+.enhanced-date-picker:focus {
+    border-color: #28a745;
+    box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    outline: none;
+}
+
+.enhanced-date-picker:valid {
+    border-color: #28a745;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8' viewBox='0 0 8 8'%3e%3cpath fill='%2328a745' d='m2.3 6.73.59-.59L1.5 4.76 1 5.25 2.3 6.73zm3.4-3.48L6.5 2.5l-.59-.59L4.5 3.32l-.59-.59L3.32 3.32 5.7 3.25z'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right calc(0.375em + 0.1875rem) center;
+    background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
+}
+
+.enhanced-date-picker.input-validation-error {
+    border-color: #dc3545;
+    background-image: none;
+}
+
+.enhanced-date-picker.input-validation-error:focus {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+/* Date picker container styling */
+.date-picker-container {
+    position: relative;
+}
+
+.date-picker-container .field-validation-container {
+    margin-top: 5px;
+    min-height: 1.2em;
+}
+
+.date-picker-container .field-validation-valid {
+    color: #28a745;
+    font-size: 0.875em;
+    display: block;
+}
+
+.date-picker-container .field-validation-error {
+    color: #dc3545;
+    font-size: 0.875em;
+    display: block;
+    font-weight: 500;
+}
+
+/* Enhanced decimal input styling */
+.enhanced-decimal-input {
+    transition: all 0.3s ease;
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    font-weight: 500;
+}
+
+.enhanced-decimal-input:focus {
+    border-color: #ffc107;
+    box-shadow: 0 0 0 0.2rem rgba(255, 193, 7, 0.25);
+}
+
+.enhanced-decimal-input:valid {
+    border-color: #28a745;
+}
+
+.enhanced-decimal-input.input-validation-error {
+    border-color: #dc3545;
+}
+
+.decimal-input-container .input-group-text {
+    background-color: #ffc107;
+    border-color: #ffc107;
+    color: #212529;
+    font-weight: 600;
+}
+
+.decimal-input-container .field-validation-container {
+    margin-top: 5px;
+    min-height: 1.2em;
+}
+
+.decimal-input-container .field-validation-valid {
+    color: #28a745;
+    font-size: 0.875em;
+    display: block;
+}
+
+.decimal-input-container .field-validation-error {
+    color: #dc3545;
+    font-size: 0.875em;
+    display: block;
+    font-weight: 500;
+}
+
+/* Attribute item enhanced styling */
+.render-type-date-picker {
+    border-left: 4px solid #28a745;
+    background: linear-gradient(to right, #f8fff9, #fafafa);
+}
+
+.render-type-decimal-input {
+    border-left: 4px solid #ffc107;
+    background: linear-gradient(to right, #fffdf8, #fafafa);
+}
+
+.render-type-standard {
+    border-left: 4px solid #6c757d;
+}
+
+/* Mobile responsive enhancements for Phase 3 */
+@media (max-width: 768px) {
+    .enhancement-badge {
+        display: block;
+        margin: 5px 0;
+        width: fit-content;
+    }
+    
+    .enhanced-date-picker,
+    .enhanced-decimal-input {
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+    
+    .decimal-input-container .input-group {
+        flex-wrap: nowrap;
+    }
+}
+
+/* Phase 4: Enhanced Decimal/Money Input Styling */
+.enhanced-decimal-input {
+    text-align: right;
+    font-family: 'Courier New', monospace;
+    font-weight: 600;
+    font-size: 16px;
+    transition: all 0.3s ease;
+    border: 2px solid #ced4da;
+    border-radius: 8px;
+    padding: 12px 15px;
+}
+
+.enhanced-decimal-input:focus {
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    border-color: #80bdff;
+    text-align: left; /* Switch to left align when editing */
+    font-family: inherit; /* Use normal font when editing */
+}
+
+.decimal-input-container .field-validation-container {
+    margin-top: 8px;
+}
+
+.decimal-input-container .field-validation-valid {
+    font-size: 14px;
+    font-weight: 500;
+    min-height: 20px;
+    display: block;
+}
+
+.decimal-input-container .form-text {
+    color: #6c757d;
+    font-size: 13px;
+    margin-top: 5px;
+}
+
+/* Enhanced decimal input states */
+.enhanced-decimal-input.input-validation-error {
+    border-color: #dc3545;
+    box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
+}
+
+.enhanced-decimal-input:valid {
+    border-color: #28a745;
+}
+
+/* Decimal input hover effects */
+.decimal-input-container:hover .enhanced-decimal-input {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.1rem rgba(0, 123, 255, 0.15);
+}
+
+/* Animation for successful validation */
+.field-validation-valid.success-flash {
+    animation: successFlash 0.5s ease-in-out;
+}
+
+@keyframes successFlash {
+    0% { background-color: transparent; }
+    50% { background-color: rgba(40, 167, 69, 0.1); }
+    100% { background-color: transparent; }
+}
+
+/* Accessibility improvements */
+.enhanced-date-picker:focus-visible,
+.enhanced-decimal-input:focus-visible {
+    outline: 2px solid #007bff;
+    outline-offset: 2px;
+}
+
+/* Print styles */
+@media print {
+    .enhancement-badge {
+        display: none;
+    }
+    
+    .enhanced-date-picker,
+    .enhanced-decimal-input {
+        border: 1px solid #000 !important;
+        background: white !important;
+    }
+}

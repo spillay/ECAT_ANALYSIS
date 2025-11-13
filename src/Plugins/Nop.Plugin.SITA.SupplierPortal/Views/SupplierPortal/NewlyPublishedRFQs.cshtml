@@ -1,0 +1,208 @@
+@using Nop.Core
+@using Nop.Plugin.SITA.SupplierPortal.Models
+@model IPagedList<RFQModel>
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Newly Published RFQs";
+}
+
+<style>
+    .sita-primary {
+        color: #00539f;
+    }
+
+    .sita-bg-primary {
+        background-color: #00539f;
+    }
+
+    .breadcrumb {
+        display: flex;
+        list-style: none;
+        padding: 10px 0;
+        margin: 0 0 20px 0;
+        background: #f8f9fa;
+        border-radius: 4px;
+        padding: 10px 15px;
+    }
+
+    .breadcrumb li {
+        display: flex;
+        align-items: center;
+    }
+
+    .breadcrumb li:not(:last-child)::after {
+        content: '>';
+        margin: 0 10px;
+        color: #6c757d;
+    }
+
+    .breadcrumb a {
+        color: #00539f;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .rfq-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        padding: 20px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .rfq-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .rfq-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #00539f;
+    }
+
+    .rfq-status {
+        padding: 4px 12px;
+        border-radius: 20px;
+        background-color: #28a745;
+        color: white;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .rfq-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .rfq-detail {
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 4px;
+    }
+
+    .rfq-detail strong {
+        color: #00539f;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .rfq-actions {
+        text-align: right;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+    }
+
+    .btn-primary {
+        background-color: #00539f;
+        border-color: #00539f;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .btn-primary:hover {
+        background-color: #003d7a;
+        color: white;
+        text-decoration: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        color: #00539f;
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #00539f;
+        margin-bottom: 10px;
+    }
+
+    .page-description {
+        color: #6c757d;
+        font-size: 16px;
+    }
+</style>
+
+<div class="page-header">
+    <ul class="breadcrumb">
+        <li><a href="@Url.Action("Index", "SupplierPortal")">Supplier Portal</a></li>
+        <li>Newly Published RFQs</li>
+    </ul>
+
+    <h1 class="page-title">Newly Published RFQs</h1>
+    <p class="page-description">Review and respond to newly published requests for quotations</p>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="rfq-listing">
+        @foreach (var rfq in Model)
+        {
+            <div class="rfq-card">
+                <div class="rfq-header">
+                    <div class="rfq-title">@rfq.Title</div>
+                    <div class="rfq-status">@rfq.Status</div>
+                </div>
+
+                <div class="rfq-details">
+                    <div class="rfq-detail">
+                        <strong>Publication Date</strong>
+                        @rfq.PublicationDate.ToString("MMM dd, yyyy")
+                    </div>
+                    <div class="rfq-detail">
+                        <strong>Department</strong>
+                        @rfq.Department
+                    </div>
+                    <div class="rfq-detail">
+                        <strong>RFQ Status</strong>
+                        @rfq.Status
+                    </div>
+                    <div class="rfq-detail">
+                        <strong>Closing Date</strong>
+                        @rfq.ClosingDate.ToString("MMM dd, yyyy")
+                    </div>
+                </div>
+
+                <div class="rfq-actions">
+                    <a href="@Url.Action("RFQDetails", "SupplierPortal", new { id = rfq.Id })" class="btn-primary">
+                        View Details & Submit Quote
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <i class="fa fa-file-text-o"></i>
+        <h3>No New RFQs Available</h3>
+        <p>There are currently no newly published requests for quotations.<br />
+            Check back later for new opportunities.</p>
+    </div>
+}

@@ -1,0 +1,33 @@
+@using Nop.Plugin.SITA.SupplierPortal.Domain
+@model RFQQuestion
+@{
+    var currentResponse = ViewData["CurrentResponse"]?.ToString() ?? string.Empty;
+    var readOnly = ViewData["ReadOnly"] as bool? ?? false;
+    var questionId = $"question_{Model.Id}";
+}
+
+<div class="yesno-question">
+    <div class="form-check-group">
+        <div class="form-check form-check-inline">
+            <input type="radio" class="form-check-input question-input" id="@(questionId)_yes" name="@questionId"
+                value="Yes" data-question-id="@Model.Id" data-question-type="yesno"
+                data-required="@Model.IsRequired.ToString().ToLower()" @(currentResponse.Equals("Yes",
+                                                                                       StringComparison.OrdinalIgnoreCase) ? "checked" : "") @(readOnly ? "disabled" : "") @(Model.IsRequired ?
+                                                                                                                    "required" : "") />
+            <label class="form-check-label" for="@(questionId)_yes">
+                @T("Plugins.SITA.SupplierPortal.RFQQuestion.Yes")
+            </label>
+        </div>
+
+        <div class="form-check form-check-inline">
+            <input type="radio" class="form-check-input question-input" id="@(questionId)_no" name="@questionId"
+                value="No" data-question-id="@Model.Id" data-question-type="yesno"
+                data-required="@Model.IsRequired.ToString().ToLower()" @(currentResponse.Equals("No",
+                                                                                       StringComparison.OrdinalIgnoreCase) ? "checked" : "") @(readOnly ? "disabled" : "") @(Model.IsRequired ?
+                                                                                                                    "required" : "") />
+            <label class="form-check-label" for="@(questionId)_no">
+                @T("Plugins.SITA.SupplierPortal.RFQQuestion.No")
+            </label>
+        </div>
+    </div>
+</div>

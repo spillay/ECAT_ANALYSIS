@@ -1,0 +1,53 @@
+﻿<div class="header">
+    <div class="custom-image" style="width: 100%;">
+        <img src="@Url.Content("~/Themes/eCatalogue/Content/images/colour-strap.png")" />
+    </div>
+    <a class="skip" href="#main">@T("Header.SkipNavigation.Text")</a>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderBefore })
+    <div class="header-upper">
+        <div class="header-selectors-wrapper" style="display: none;">
+            @await Component.InvokeAsync(typeof(TaxTypeSelectorViewComponent))
+            @await Component.InvokeAsync(typeof(CurrencySelectorViewComponent))
+            @await Component.InvokeAsync(typeof(LanguageSelectorViewComponent))
+            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
+            PublicWidgetZones.HeaderSelectors })
+        </div>
+        <div class="header-text-wrapper">
+            Contact Us: contact.centre@sita.co.za&nbsp;&nbsp;&nbsp;|&nbsp;&nbsp;&nbsp;0800 SITA Cares / 0800 748 222
+            @* @T("sita.contact.details.homepage.header") *@
+        </div>
+        <div class="header-links-wrapper">
+            @await Component.InvokeAsync(typeof(HeaderLinksViewComponent))
+            @*@await Component.InvokeAsync("Nop.Plugin.SITA.SupplierPortal.Components.SupplierPortalLink")*@
+            @await Component.InvokeAsync(typeof(FlyoutShoppingCartViewComponent))
+        </div>
+    </div>
+    <!-- <div class="header-text-wrapper">
+        <p><strong>Contact Us: </strong>contact.centre@sita.co.za&nbsp;&nbsp;&nbsp;&nbsp;0800 SITA Cares/ 0800 748 222</p>
+    </div> -->
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderMiddle })
+    <div class="header-lower"
+        style="display: flex; align-items: center; justify-content: space-between; width: 100%; height: 150px; padding: 0 240px;">
+        <div class="header-logo" style="flex: 1; text-align: left;">
+            <a href="@Url.Content("https://www.gov.za/")">
+                <img src="@Url.Content("~/Themes/eCatalogue/Content/images/Coat-of-Arms.png")" alt="Company Logo" />
+            </a>
+        </div>
+        <div class="custom-image" style="flex: 1; text-align: center;">
+            <a href="@Url.Content("~/")">
+                <img src="@Url.Content("~/Themes/eCatalogue/Content/images/e-Catalogue.png")" alt="e-Catalogue Logo"
+                    class="ecatalogue-logo" />
+            </a>
+        </div>
+        <div class="custom-image" style="flex: 1; text-align: right;">
+            <a href="@Url.Content("https://www.sita.co.za/")">
+                <img src="@Url.Content("~/Themes/eCatalogue/Content/images/Sita-Logo.png")" alt="SITA Logo"
+                    class="header-sita-logo" />
+            </a>
+        </div>
+        <!--<div class="search-box store-search-box">
+            @await Component.InvokeAsync(typeof(SearchBoxViewComponent))
+        </div>-->
+    </div>
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.HeaderAfter })
+</div>

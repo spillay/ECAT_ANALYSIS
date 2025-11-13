@@ -1,0 +1,8 @@
+﻿{
+  "SystemName": "eCatalogue",
+  "FriendlyName": "eCatalogue Custom Theme",
+  "SupportRTL": true,
+  "PreviewImageUrl": "~/Themes/eCatalogue/Content/images/theme-preview.png",
+  "PreviewText": "The 'eCatalogue' site theme",
+  "SupportedVersions": ["4.80"]
+}

@@ -1,0 +1,665 @@
+@*
+    _CustomDocumentModal partial view - Modal for adding custom document types
+*@
+
+<div id="custom-document-modal" class="custom-document-modal" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <div class="modal-header">
+    <h3>Add Custom Document Type</h3>
+       <button type="button" class="modal-close" id="close-document-modal-btn">&times;</button>
+        </div>
+        <div class="modal-body">
+    <p class="modal-instructions">
+          Enter a custom document type name. The document must be unique and follow these rules:
+   </p>
+       <ul class="validation-rules">
+     <li id="doc-rule-not-empty">
+                <span class="rule-icon">?</span> Cannot be empty
+          </li>
+        <li id="doc-rule-no-special-chars">
+         <span class="rule-icon">?</span> Only letters, numbers, spaces, hyphens, slashes, and parentheses allowed
+     </li>
+    <li id="doc-rule-not-exists">
+<span class="rule-icon">?</span> Must not already exist
+    </li>
+        </ul>
+        <div class="form-group">
+    <label for="custom-document-input">Document Name:</label>
+           <input type="text" 
+                 id="custom-document-input" 
+     class="form-control" 
+      placeholder="Enter your custom document name..."
+       maxlength="200"
+        autocomplete="off" />
+        <div id="document-validation-message" class="validation-message"></div>
+     </div>
+ <div class="character-count">
+                <span id="doc-char-count">0</span> / 200 characters
+            </div>
+  </div>
+        <div class="modal-footer">
+        <button type="button" class="button-2 cancel-btn" id="cancel-document-modal-btn">Cancel</button>
+            <button type="button" class="button-1 save-btn" id="save-custom-document-btn" disabled>
+                <i class="fa fa-check"></i> Add Document
+     </button>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Custom Document Modal Styles */
+    .custom-document-modal {
+        position: fixed;
+        top: 0;
+    left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 100001;
+        display: flex;
+   align-items: center;
+        justify-content: center;
+    }
+
+    .custom-document-modal .modal-overlay {
+      position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+     backdrop-filter: blur(2px);
+    }
+
+    .custom-document-modal .modal-content {
+        position: relative;
+     background: white;
+ border-radius: 6px;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        width: 90%;
+        max-width: 450px;
+        max-height: 85vh;
+    overflow-y: auto;
+        animation: modalSlideIn 0.3s ease-out;
+ }
+
+    @@keyframes modalSlideIn {
+        from {
+     transform: translateY(-50px);
+    opacity: 0;
+        }
+        to {
+            transform: translateY(0);
+      opacity: 1;
+   }
+    }
+
+    .custom-document-modal .modal-header {
+        padding: 14px 18px;
+        border-bottom: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: space-between;
+ align-items: center;
+   background: linear-gradient(135deg, #00539f 0%, #007bff 100%);
+        color: white;
+        border-radius: 6px 6px 0 0;
+    }
+
+    .custom-document-modal .modal-header h3 {
+        margin: 0;
+        font-size: 17px;
+        font-weight: 600;
+    }
+
+ .custom-document-modal .modal-close {
+        background: none;
+        border: none;
+  font-size: 24px;
+   color: white;
+        cursor: pointer;
+        padding: 0;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 4px;
+        transition: background-color 0.2s;
+  }
+
+    .custom-document-modal .modal-close:hover {
+  background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .custom-document-modal .modal-body {
+      padding: 18px;
+    }
+
+    .custom-document-modal .modal-instructions {
+margin: 0 0 12px 0;
+    color: #555;
+        font-size: 13px;
+        line-height: 1.4;
+    }
+
+    .custom-document-modal .validation-rules {
+        list-style: none;
+   padding: 0;
+        margin: 0 0 16px 0;
+        background: #f8f9fa;
+     border-radius: 5px;
+      padding: 10px 14px;
+    }
+
+    .custom-document-modal .validation-rules li {
+    padding: 4px 0;
+        font-size: 12px;
+        color: #666;
+      display: flex;
+      align-items: center;
+      transition: all 0.3s;
+    }
+
+    .custom-document-modal .rule-icon {
+        display: inline-block;
+  width: 18px;
+   height: 18px;
+        margin-right: 8px;
+        font-size: 14px;
+   font-weight: bold;
+        text-align: center;
+        line-height: 18px;
+    }
+
+    .custom-document-modal .validation-rules li.valid {
+        color: #28a745;
+    }
+
+    .custom-document-modal .validation-rules li.valid .rule-icon {
+   color: #28a745;
+    }
+
+    .custom-document-modal .validation-rules li.valid .rule-icon::before {
+    content: "?";
+    }
+
+    .custom-document-modal .validation-rules li.invalid {
+        color: #dc3545;
+    }
+
+    .custom-document-modal .validation-rules li.invalid .rule-icon {
+   color: #dc3545;
+    }
+
+    .custom-document-modal .validation-rules li.invalid .rule-icon::before {
+        content: "?";
+    }
+
+    .custom-document-modal .form-group {
+        margin-bottom: 10px;
+    }
+
+    .custom-document-modal .form-group label {
+   display: block;
+        margin-bottom: 6px;
+        font-weight: 500;
+   color: #333;
+        font-size: 13px;
+    }
+
+    .custom-document-modal #custom-document-input {
+        width: 100%;
+        padding: 8px 10px;
+  font-size: 13px;
+        border: 2px solid #ddd;
+ border-radius: 4px;
+        transition: all 0.3s;
+    }
+
+  .custom-document-modal #custom-document-input:focus {
+    outline: none;
+        border-color: #00539f;
+        box-shadow: 0 0 0 3px rgba(0, 83, 159, 0.1);
+    }
+
+    .custom-document-modal #custom-document-input.valid {
+        border-color: #28a745;
+        background-color: #f0fff4;
+  }
+
+    .custom-document-modal #custom-document-input.invalid {
+        border-color: #dc3545;
+    background-color: #fff5f5;
+    }
+
+    .custom-document-modal .validation-message {
+        margin-top: 6px;
+        font-size: 12px;
+        min-height: 18px;
+        font-weight: 500;
+    }
+
+    .custom-document-modal .validation-message.success {
+ color: #28a745;
+}
+
+    .custom-document-modal .validation-message.error {
+        color: #dc3545;
+    }
+
+    .custom-document-modal .character-count {
+        text-align: right;
+        font-size: 12px;
+        color: #999;
+        margin-top: 4px;
+    }
+
+    .custom-document-modal .modal-footer {
+        padding: 12px 18px;
+  border-top: 1px solid #e0e0e0;
+        display: flex;
+        justify-content: flex-end;
+      gap: 10px;
+        background: #f8f9fa;
+        border-radius: 0 0 6px 6px;
+    }
+
+    .custom-document-modal .modal-footer button {
+   padding: 8px 16px;
+        font-size: 13px;
+      border-radius: 4px;
+     cursor: pointer;
+   transition: all 0.2s;
+        border: none;
+        font-weight: 500;
+    }
+
+    .custom-document-modal .cancel-btn {
+        background-color: #6c757d;
+     color: white;
+    }
+
+ .custom-document-modal .cancel-btn:hover {
+      background-color: #5a6268;
+    }
+
+    .custom-document-modal .save-btn {
+background: linear-gradient(135deg, #00539f 0%, #007bff 100%);
+        color: white;
+    }
+
+    .custom-document-modal .save-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+box-shadow: 0 4px 12px rgba(0, 83, 159, 0.4);
+ }
+
+    .custom-document-modal .save-btn:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+        opacity: 0.6;
+    }
+
+  .custom-document-modal .save-btn:disabled:hover {
+        transform: none;
+     box-shadow: none;
+    }
+</style>
+
+<script>
+    // Custom Document Modal JavaScript - Initialization
+    (function() {
+        const modal = document.getElementById('custom-document-modal');
+      const input = document.getElementById('custom-document-input');
+        const saveBtn = document.getElementById('save-custom-document-btn');
+        const cancelBtn = document.getElementById('cancel-document-modal-btn');
+        const closeBtn = document.getElementById('close-document-modal-btn');
+   const charCount = document.getElementById('doc-char-count');
+        const validationMsg = document.getElementById('document-validation-message');
+     const rules = {
+    notEmpty: document.getElementById('doc-rule-not-empty'),
+     noSpecialChars: document.getElementById('doc-rule-no-special-chars'),
+    notExists: document.getElementById('doc-rule-not-exists')
+        };
+
+     let validationTimeout = null;
+      let currentContainer = null;
+        let currentGoalIndex = null;
+
+        // Open modal function (called from handleDocumentCheckboxChange)
+   window.openCustomDocumentModal = function(container, goalIndex) {
+        console.log('=== openCustomDocumentModal CALLED ===');
+     console.log('Modal element:', modal);
+    console.log('Container:', container);
+          console.log('Goal Index:', goalIndex);
+            
+currentContainer = container;
+      currentGoalIndex = goalIndex;
+            
+            console.log('Setting modal display to flex...');
+            modal.style.display = 'flex';
+     
+            console.log('Modal display after setting:', modal.style.display);
+            console.log('Modal computed display:', window.getComputedStyle(modal).display);
+       
+            input.value = '';
+  input.focus();
+            resetValidation();
+
+            console.log('Document modal should now be visible!');
+        };
+
+        // Close modal function
+        function closeModal() {
+            modal.style.display = 'none';
+   
+         // Uncheck the "Other" document checkbox (flexible matching)
+            if (currentContainer) {
+          const checkboxes = currentContainer.querySelectorAll('.document-checkbox');
+                checkboxes.forEach(checkbox => {
+           const isOtherDocument = checkbox.value.toLowerCase().includes('other');
+              if (isOtherDocument) {
+  checkbox.checked = false;
+        }
+                });
+       }
+ 
+            currentContainer = null;
+   currentGoalIndex = null;
+ resetValidation();
+      }
+
+        // Reset validation UI
+        function resetValidation() {
+            input.classList.remove('valid', 'invalid');
+            validationMsg.textContent = '';
+            validationMsg.className = 'validation-message';
+            saveBtn.disabled = true;
+            charCount.textContent = '0';
+    Object.values(rules).forEach(rule => {
+     rule.classList.remove('valid', 'invalid');
+            });
+        }
+
+        // Validate input in real-time
+  input.addEventListener('input', function() {
+const value = this.value.trim();
+       charCount.textContent = this.value.length;
+
+   // Clear previous timeout
+            if (validationTimeout) {
+             clearTimeout(validationTimeout);
+       }
+
+            // Rule 1: Not empty
+            if (value.length > 0) {
+         rules.notEmpty.classList.remove('invalid');
+    rules.notEmpty.classList.add('valid');
+      } else {
+    rules.notEmpty.classList.remove('valid');
+      rules.notEmpty.classList.add('invalid');
+            }
+
+  // Rule 2: No special characters (allow alphanumeric, spaces, hyphens, slashes, and parentheses)
+        const specialCharsRegex = /^[a-zA-Z0-9\s\-\/\(\)]+$/;
+  if (value.length > 0 && specialCharsRegex.test(value)) {
+    rules.noSpecialChars.classList.remove('invalid');
+        rules.noSpecialChars.classList.add('valid');
+   } else if (value.length > 0) {
+     rules.noSpecialChars.classList.remove('valid');
+             rules.noSpecialChars.classList.add('invalid');
+            } else {
+       rules.noSpecialChars.classList.remove('valid', 'invalid');
+        }
+
+     // Debounce validation check
+     if (value.length > 0 && specialCharsRegex.test(value)) {
+   validationTimeout = setTimeout(async function() {
+        await checkIfDocumentExists(value);
+}, 500); // Wait 500ms after user stops typing
+            } else {
+   rules.notExists.classList.remove('valid', 'invalid');
+         updateValidationMessage();
+            }
+
+            updateValidationMessage();
+        });
+
+     // Check if document already exists
+        async function checkIfDocumentExists(documentName) {
+            try {
+    // Check against the requiredDocuments array (case-insensitive)
+         if (window.requiredDocuments && window.requiredDocuments.some(doc => 
+        doc.toLowerCase() === documentName.toLowerCase()
+   )) {
+        rules.notExists.classList.remove('valid');
+             rules.notExists.classList.add('invalid');
+   validationMsg.textContent = 'This document already exists';
+         validationMsg.className = 'validation-message error';
+             } else {
+   rules.notExists.classList.remove('invalid');
+   rules.notExists.classList.add('valid');
+    }
+ } catch (error) {
+     console.error('Validation error:', error);
+    rules.notExists.classList.remove('valid', 'invalid');
+      }
+
+            updateValidationMessage();
+        }
+
+ // Update validation message and button state
+        function updateValidationMessage() {
+  const allValid = Array.from(Object.values(rules)).every(rule => 
+   rule.classList.contains('valid')
+);
+
+    if (allValid) {
+    input.classList.remove('invalid');
+      input.classList.add('valid');
+             validationMsg.textContent = '? Document name is valid and ready to add';
+          validationMsg.className = 'validation-message success';
+      saveBtn.disabled = false;
+            } else {
+      const anyInvalid = Array.from(Object.values(rules)).some(rule => 
+            rule.classList.contains('invalid')
+    );
+        
+              if (anyInvalid) {
+       input.classList.remove('valid');
+     input.classList.add('invalid');
+
+                if (!validationMsg.textContent || !validationMsg.classList.contains('error')) {
+            validationMsg.textContent = 'Please fix the validation errors above';
+                    validationMsg.className = 'validation-message error';
+        }
+  } else {
+      input.classList.remove('valid', 'invalid');
+       validationMsg.textContent = '';
+     validationMsg.className = 'validation-message';
+           }
+      
+      saveBtn.disabled = true;
+    }
+        }
+
+        // Save custom document
+  saveBtn.addEventListener('click', async function() {
+            const documentName = input.value.trim();
+         
+   if (!documentName) return;
+
+         saveBtn.disabled = true;
+    saveBtn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Adding...';
+
+      try {
+          console.log('Adding custom document:', documentName);
+
+            // STEP 1: Call the API to save the document to the database
+        console.log('Calling API to save document to database...');
+        const response = await fetch('/plugins/sita.core/required-documents/add-custom', {
+     method: 'POST',
+           credentials: 'same-origin',
+         headers: { 'Content-Type': 'application/json' },
+       body: JSON.stringify({ 
+      DocumentName: documentName,
+   Description: null,
+              Category: 'Custom',
+     IsCommonlyRequired: false
+  })
+                });
+
+    if (!response.ok) {
+         const errorText = await response.text();
+   console.error('Server error response:', errorText);
+         throw new Error('Failed to save document to database');
+        }
+
+   const result = await response.json();
+    console.log('API response:', result);
+
+     if (!result.success) {
+    throw new Error(result.message || 'Failed to add custom document');
+                }
+
+ console.log('Document saved to database successfully:', result.documentName);
+
+                // STEP 2: Add the document to the requiredDocuments array
+      if (!window.requiredDocuments) {
+   window.requiredDocuments = [];
+         }
+          
+     // Insert before "Other" document (flexible matching)
+    let insertIndex = -1;
+      
+          for (let i = 0; i < window.requiredDocuments.length; i++) {
+             const isOtherDocument = window.requiredDocuments[i].toLowerCase().includes('other');
+        if (isOtherDocument) {
+    insertIndex = i;
+      break;
+         }
+     }
+       
+       if (insertIndex > -1) {
+     window.requiredDocuments.splice(insertIndex, 0, documentName);
+        } else {
+       window.requiredDocuments.push(documentName);
+    }
+
+console.log('Updated requiredDocuments array:', window.requiredDocuments);
+
+      // STEP 3: Add the new checkbox to ALL dropdowns (like custom goal does it)
+       document.querySelectorAll('.required-documents-container').forEach((container, index) => {
+         console.log('Adding new checkbox to dropdown', index);
+           
+         const dropdownContent = container.querySelector('.dropdown-content');
+          if (!dropdownContent) return;
+
+   // Check if this document already exists in this dropdown
+         const existingCheckbox = Array.from(dropdownContent.querySelectorAll('.document-checkbox'))
+    .find(cb => cb.value === documentName);
+     
+          if (existingCheckbox) {
+        console.log('Document already exists in dropdown', index);
+  // If this is the current container, check it
+            if (container === currentContainer) {
+      existingCheckbox.checked = true;
+     }
+    return;
+          }
+
+          // Find the "Other" checkbox to insert before it
+      const checkboxItems = dropdownContent.querySelectorAll('.checkbox-item');
+       let otherCheckboxItem = null;
+   
+             checkboxItems.forEach(item => {
+         const checkbox = item.querySelector('.document-checkbox');
+             if (checkbox && checkbox.value.toLowerCase().includes('other')) {
+     otherCheckboxItem = item;
+       }
+    });
+
+         // Create the new checkbox item
+    const checkboxId = `doc-${documentName.toLowerCase().replace(/\s+/g, '-')}-${index}`;
+         const checkboxItem = document.createElement('div');
+          checkboxItem.className = 'checkbox-item';
+      
+       const checkbox = document.createElement('input');
+   checkbox.type = 'checkbox';
+             checkbox.value = documentName;
+          checkbox.id = checkboxId;
+          checkbox.className = 'document-checkbox';
+
+        // Check this checkbox in the current container
+   if (container === currentContainer) {
+         checkbox.checked = true;
+         }
+
+        const label = document.createElement('label');
+     label.htmlFor = checkboxId;
+   label.textContent = documentName;
+         
+           checkboxItem.appendChild(checkbox);
+           checkboxItem.appendChild(label);
+
+          // Insert before "Other" if it exists, otherwise at the end
+    if (otherCheckboxItem) {
+     dropdownContent.insertBefore(checkboxItem, otherCheckboxItem);
+         } else {
+         dropdownContent.appendChild(checkboxItem);
+       }
+
+      // Re-attach the event listener to the new checkbox
+     checkbox.addEventListener('change', function(e) {
+ const isOtherDocument = this.value.toLowerCase().includes('other');
+     if (isOtherDocument && this.checked) {
+         const container = this.closest('.required-documents-container');
+            const goalIndex = Array.from(document.querySelectorAll('.required-documents-container')).indexOf(container);
+  
+         if (typeof window.openCustomDocumentModal === 'function') {
+                  window.openCustomDocumentModal(container, goalIndex);
+        }
+          }
+      });
+
+          console.log('Added new checkbox to dropdown', index);
+                });
+
+                // STEP 4: Update the display for the current container
+     if (currentContainer && typeof window.updateSelectedDocumentsDisplay === 'function') {
+  window.updateSelectedDocumentsDisplay(currentContainer);
+    }
+
+                console.log('Custom document added successfully:', documentName);
+
+    // Close the modal
+      closeModal();
+
+ } catch (error) {
+    console.error('Error adding custom document:', error);
+             validationMsg.textContent = error.message || 'An error occurred. Please try again.';
+          validationMsg.className = 'validation-message error';
+    saveBtn.disabled = false;
+    saveBtn.innerHTML = '<i class="fa fa-check"></i> Add Document';
+            }
+        });
+
+// Close modal on cancel, close button, or overlay click
+        cancelBtn.addEventListener('click', closeModal);
+   closeBtn.addEventListener('click', closeModal);
+        document.querySelector('.custom-document-modal .modal-overlay').addEventListener('click', closeModal);
+
+        // Close on Escape key
+    document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && modal.style.display === 'flex') {
+      closeModal();
+            }
+        });
+
+        // Submit on Enter key
+        input.addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !saveBtn.disabled) {
+          saveBtn.click();
+        }
+        });
+})();
+</script>

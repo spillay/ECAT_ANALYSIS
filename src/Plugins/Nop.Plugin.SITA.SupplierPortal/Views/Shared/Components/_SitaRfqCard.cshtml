@@ -1,0 +1,73 @@
+@model SitaRfqCardModel
+@{
+    // Don't render if no title provided
+    if (string.IsNullOrEmpty(Model?.Title))
+    {
+        return;
+    }
+}
+
+<div class="@Model.CardClass">
+    <div class="rfq-header">
+        <h3 class="rfq-title">@Model.Title</h3>
+        @if (!string.IsNullOrEmpty(Model.Status))
+        {
+            <span class="rfq-status @(Model.StatusClass ?? "")">@Model.Status</span>
+        }
+    </div>
+
+    @if (Model.Details?.Any() == true)
+    {
+        <div class="rfq-details">
+            @foreach (var detail in Model.Details)
+            {
+                <div class="rfq-detail @(detail.CssClass ?? "")">
+                    <strong>
+                        @if (!string.IsNullOrEmpty(detail.Icon))
+                        {
+                            <i class="@detail.Icon" aria-hidden="true"></i>
+                        }
+                        @detail.Label
+                    </strong>
+                    @if (detail.IsHtml)
+                    {
+                        @Html.Raw(detail.Value)
+                    }
+                    else
+                    {
+                        <span>@detail.Value</span>
+                    }
+                </div>
+            }
+        </div>
+    }
+
+    @if (Model.Actions?.Any() == true)
+    {
+        <div class="rfq-actions">
+            @foreach (var action in Model.Actions)
+            {
+                @if (action.IsDisabled)
+                {
+                    <button class="@action.CssClass" disabled title="@(action.Title ?? "")">
+                        @if (!string.IsNullOrEmpty(action.Icon))
+                        {
+                            <i class="@action.Icon" aria-hidden="true"></i>
+                        }
+                        @action.Text
+                    </button>
+                }
+                else
+                {
+                    <a href="@action.Url" class="@action.CssClass" title="@(action.Title ?? "")">
+                        @if (!string.IsNullOrEmpty(action.Icon))
+                        {
+                            <i class="@action.Icon" aria-hidden="true"></i>
+                        }
+                        @action.Text
+                    </a>
+                }
+            }
+        </div>
+    }
+</div>

@@ -1,0 +1,173 @@
+@model CompletedEvaluationModel
+
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Completed Evaluations";
+
+    // Add shared SITA styles
+    NopHtml.AppendCssFileParts("~/Themes/eCatalogue/Content/css/sita-shared.css");
+
+    // Create breadcrumb navigation
+    var breadcrumb = new SitaBreadcrumbModel();
+    breadcrumb.AddItem("Evaluation Portal", Url.Action("Index", "EvaluationPortal"), isActive: false);
+    breadcrumb.AddItem("Completed Evaluations", isActive: true);
+
+    // Create page header
+    var pageHeader = SitaPageHeaderModel.CreateWithBreadcrumb(
+        "Completed Evaluations", 
+        "RFQs with completed evaluations - view results and generate reports",
+        breadcrumb,
+        "fas fa-check-circle"
+    );
+
+    // Create filter model with real data
+    var filterModel = new SitaFilterModel();
+    filterModel.AddDropdown("Department", "department", new Dictionary<string, string>
+    {
+        {"facilities", "Facilities Management"},
+        {"procurement", "Procurement Services"},
+        {"it", "Information Technology"},
+        {"security", "Security & Safety"}
+    }, Model.FilterCriteria?.Department ?? "All Departments");
+    
+    filterModel.AddDropdown("TimePeriod", "timePeriod", new Dictionary<string, string>
+    {
+        {"this-month", "This Month"},
+        {"last-month", "Last Month"},
+        {"this-quarter", "This Quarter"}
+    }, Model.FilterCriteria?.TimePeriod ?? "All Time Periods");
+}
+
+<style>
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        color: #28a745;
+        /* Green theme for completed */
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #00539f;
+        margin-bottom: 10px;
+    }
+
+    .page-description {
+        color: #6c757d;
+        font-size: 16px;
+    }
+
+    .status-summary {
+        background: #d4edda;
+        border: 1px solid #c3e6cb;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 24px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .status-summary i {
+        font-size: 24px;
+        color: #155724;
+    }
+
+    .status-summary .summary-text {
+        color: #155724;
+        font-weight: 600;
+    }
+</style>
+
+@await Html.SitaPageHeaderAsync(pageHeader)
+
+@await Html.SitaFilterAsync(filterModel)
+
+@if (Model.SummaryStatistics.TotalCompletedRFQs > 0)
+{
+    <!-- Summary Statistics -->
+    <div class="status-summary">
+        <i class="fas fa-check-circle"></i>
+        <div class="summary-text">
+            <strong>@Model.SummaryStatistics.TotalCompletedRFQs</strong> completed evaluations totaling
+            <strong>R @Model.SummaryStatistics.TotalValue.ToString("N2")</strong> in value.
+            <span class="text-muted">| Average @Model.SummaryStatistics.AverageSubmissionsPerRFQ submissions per RFQ</span>
+        </div>
+    </div>
+
+    <!-- RFQ Listings -->
+    <div class="rfq-listing">
+        @foreach (var completedRfq in Model.CompletedRFQs)
+        {
+            var rfqCard = new SitaRfqCardModel
+            {
+                Title = completedRfq.Title,
+                Status = "EVALUATION COMPLETED",
+                StatusClass = "evaluation-completed"
+            };
+            
+            rfqCard.AddDetail("Publication Date", completedRfq.PublicationDate.ToString("MMM dd, yyyy"), "fas fa-calendar-alt");
+            rfqCard.AddDetail("Department", completedRfq.Department, "fas fa-building");
+            rfqCard.AddDetail("Completion Date", completedRfq.CompletionDate.ToString("MMM dd, yyyy"), "fas fa-check");
+            rfqCard.AddHtmlDetail("Bid Submissions", $"<span class=\"submission-count\"><i class=\"fas fa-users\"></i> {completedRfq.TotalSubmissions} Submissions</span>");
+            rfqCard.AddDetail("Total Budget", $"R {completedRfq.TotalBudget:N2}", "fas fa-money-bill-wave");
+            rfqCard.AddHtmlDetail("Evaluation Status", $"<span class=\"evaluation-progress\"><i class=\"fas fa-check-circle\"></i> {completedRfq.QualifiedSubmissions}/{completedRfq.TotalSubmissions} Qualified</span>");
+            
+            if (!string.IsNullOrEmpty(completedRfq.WinningSupplier))
+            {
+                rfqCard.AddDetail("Winning Supplier", completedRfq.WinningSupplier, "fas fa-trophy");
+                if (completedRfq.WinningBidAmount.HasValue)
+                {
+                    rfqCard.AddDetail("Winning Bid", $"R {completedRfq.WinningBidAmount.Value:N2}", "fas fa-award");
+                }
+            }
+            
+            rfqCard.AddAction("View Details", "#", icon: "fas fa-eye", cssClass: "btn-primary");
+            rfqCard.AddAction("View Results", Url.Action("EvaluateBids", "EvaluationPortal", new { rfqId = completedRfq.RFQId }), icon: "fas fa-chart-line", cssClass: "btn-success");
+            
+            if (completedRfq.HasReports)
+            {
+                rfqCard.AddAction("Generate Report", Url.Action("GenerateConsolidatedReport", "EvaluationPortal", new { rfqId = completedRfq.RFQId }), icon: "fas fa-file-pdf", cssClass: "btn-info");
+            }
+
+            @await Html.SitaRfqCardAsync(rfqCard)
+        }
+    </div>
+
+    @if (Model.TotalCount > Model.CompletedRFQs.Count)
+    {
+        <!-- Pagination would go here if needed -->
+        <div class="pagination-info text-center mt-4">
+            <p class="text-muted">Showing @Model.CompletedRFQs.Count of @Model.TotalCount completed evaluations</p>
+        </div>
+    }
+}
+else
+{
+    <!-- Empty state -->
+    <div class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h3>No Completed Evaluations</h3>
+        <p>There are currently no completed evaluations to display.<br />
+            Completed RFQs will appear here after evaluation processes are finished.</p>
+        <div class="mt-3">
+            <a href="@Url.Action("PendingEvaluation", "EvaluationPortal")" class="btn btn-warning me-2">
+                <i class="fas fa-play"></i> Start Evaluating
+            </a>
+            <a href="@Url.Action("Index", "EvaluationPortal")" class="btn btn-primary">
+                <i class="fas fa-arrow-left"></i> Back to Portal Home
+            </a>
+        </div>
+    </div>
+}

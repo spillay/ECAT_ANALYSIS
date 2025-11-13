@@ -1,0 +1,357 @@
+@model EvaluationMessagesModel
+@{
+    Layout = "_Root";
+    Html.AppendCssFileParts("~/Plugins/SITA.EvaluationPortal/Content/evaluation-messages.css");
+    Html.AppendScriptParts("~/Plugins/SITA.EvaluationPortal/Scripts/evaluation-messages.js");
+}
+
+<div class="page evaluation-messages">
+    <div class="page-title">
+        <h1>
+            <i class="fas fa-comments"></i>
+            Evaluation Messages
+        </h1>
+        <div class="page-subtitle">
+            <span class="bid-reference">Bid: @Model.BidSubmissionReference</span>
+            @if (!string.IsNullOrEmpty(Model.RfqTitle))
+            {
+                <span class="rfq-title">@Model.RfqTitle</span>
+            }
+        </div>
+    </div>
+
+    <div class="page-body">
+        <div class="message-conversation">
+            <div class="conversation-header">
+                <div class="participant-info">
+                    @if (Model.IsEvaluator)
+                    {
+                        <span class="participant-role">Evaluator</span>
+                        <span class="participant-name">You</span>
+                        <i class="fas fa-arrow-right"></i>
+                        <span class="participant-name">@Model.SupplierName</span>
+                    }
+                    else
+                    {
+                        <span class="participant-role">Supplier</span>
+                        <span class="participant-name">You</span>
+                        <i class="fas fa-arrow-left"></i>
+                        <span class="participant-name">@Model.EvaluatorName</span>
+                    }
+                </div>
+                <div class="message-stats">
+                    <span class="total-messages">@Model.TotalMessages messages</span>
+                    @if (Model.UnreadMessages > 0)
+                    {
+                        <span class="unread-count">@Model.UnreadMessages unread</span>
+                    }
+                </div>
+            </div>
+
+            <div class="message-list" id="messageList">
+                @if (Model.Messages.Any())
+                {
+                    foreach (var message in Model.Messages)
+                    {
+                        <div class="message-item @(message.FromCustomerId == Model.CurrentCustomerId ? "sent" : "received") @(!message.IsRead && message.ToCustomerId == Model.CurrentCustomerId ? "unread" : "")"
+                            data-message-id="@message.Id">
+
+                            <div class="message-header">
+                                <div class="sender-info">
+                                    <span class="sender-name">@message.FromCustomerName</span>
+                                    @if (message.IsFromEvaluator)
+                                    {
+                                        <span class="sender-role evaluator">Evaluator</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="sender-role supplier">Supplier</span>
+                                    }
+                                </div>
+                                <div class="message-meta">
+                                    <span class="message-time" title="@message.CreatedOn.ToString("yyyy-MM-dd HH:mm:ss UTC")">
+                                        @message.CreatedOn.ToString("MMM dd, HH:mm")
+                                    </span>
+                                    @if (message.IsUrgent)
+                                    {
+                                        <span class="urgent-badge">Urgent</span>
+                                    }
+                                    @if (!message.IsRead && message.ToCustomerId == Model.CurrentCustomerId)
+                                    {
+                                        <span class="unread-indicator">New</span>
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="message-content">
+                                <div class="message-subject">
+                                    <strong>@message.Subject</strong>
+                                    <span class="message-type">(@message.MessageTypeDisplayName)</span>
+                                </div>
+                                <div class="message-body">
+                                    @Html.Raw(Html.Encode(message.MessageBody).Replace("\n", "<br />"))
+                                </div>
+
+                                @if (message.ResponseDeadline.HasValue)
+                                {
+                                    <div class="response-deadline @(message.HasApproachingDeadline ? "approaching" : "")">
+                                        <i class="fas fa-clock"></i>
+                                        Response requested by: @message.ResponseDeadline.Value.ToString("yyyy-MM-dd HH:mm UTC")
+                                        @if (message.HasApproachingDeadline)
+                                        {
+                                            <span class="deadline-warning">Deadline approaching!</span>
+                                        }
+                                    </div>
+                                }
+
+                                @if (message.ReferenceNumber != null)
+                                {
+                                    <div class="message-reference">
+                                        Ref: @message.ReferenceNumber
+                                    </div>
+                                }
+                            </div>
+
+                            @if (message.ToCustomerId == Model.CurrentCustomerId && !message.IsFromEvaluator)
+                            {
+                                <div class="message-actions">
+                                    <button type="button" class="btn btn-sm btn-outline-primary reply-btn"
+                                        data-message-id="@message.Id" data-subject="@message.Subject">
+                                        <i class="fas fa-reply"></i> Reply
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                }
+                else
+                {
+                    <div class="no-messages">
+                        <i class="fas fa-comment-slash"></i>
+                        <p>No messages found for this bid submission.</p>
+                        @if (Model.IsEvaluator && Model.CanSendMessages)
+                        {
+                            <p>You can start a conversation by sending a message to the supplier.</p>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (Model.CanSendMessages)
+            {
+                <div class="message-compose">
+                    @if (Model.IsEvaluator)
+                    {
+                        <button type="button" class="btn btn-primary" id="newMessageBtn">
+                            <i class="fas fa-plus"></i> Send New Message
+                        </button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<!-- Message Compose Modal -->
+<div class="modal fade" id="messageComposeModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title">
+                    <span id="modalTitle">Send Message</span>
+                </h4>
+                <button type="button" class="close" data-dismiss="modal">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <form id="messageForm">
+                <div class="modal-body">
+                    <input type="hidden" id="bidSubmissionId" value="@Model.BidSubmissionId" />
+                    <input type="hidden" id="parentMessageId" value="" />
+
+                    <div class="form-group">
+                        <label for="messageType">Message Type</label>
+                        <select id="messageType" class="form-control" required>
+                            <option value="">Select message type...</option>
+                            <option value="Clarification">Clarification Request</option>
+                            <option value="TechnicalQuery">Technical Query</option>
+                            <option value="ComplianceQuery">Compliance Query</option>
+                            <option value="DocumentClarification">Document Clarification</option>
+                            <option value="PricingClarification">Pricing Clarification</option>
+                            <option value="GeneralInquiry">General Inquiry</option>
+                            <option value="AdminNotice">Administrative Notice</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="subject">Subject</label>
+                        <input type="text" id="subject" class="form-control" maxlength="200" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label for="messageBody">Message</label>
+                        <textarea id="messageBody" class="form-control" rows="6" maxlength="4000" required></textarea>
+                        <small class="form-text text-muted">
+                            <span id="charCount">0</span> / 4000 characters
+                        </small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <div class="form-check">
+                                <input type="checkbox" id="isUrgent" class="form-check-input" />
+                                <label for="isUrgent" class="form-check-label">Mark as urgent</label>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="responseDeadline">Response Deadline (optional)</label>
+                            <input type="datetime-local" id="responseDeadline" class="form-control" />
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="sendMessageBtn">
+                        <i class="fas fa-paper-plane"></i> Send Message
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $(document).ready(function () {
+        // Auto-scroll to bottom of messages
+        const messageList = document.getElementById('messageList');
+        if (messageList) {
+            messageList.scrollTop = messageList.scrollHeight;
+        }
+
+        // Mark messages as read when viewing
+        $('.message-item.unread').each(function () {
+            const messageId = $(this).data('message-id');
+            if (messageId) {
+                markAsRead(messageId);
+            }
+        });
+
+        // New message button
+        $('#newMessageBtn').click(function () {
+            resetMessageForm();
+            $('#modalTitle').text('Send New Message');
+            $('#messageComposeModal').modal('show');
+        });
+
+        // Reply button
+        $('.reply-btn').click(function () {
+            const messageId = $(this).data('message-id');
+            const subject = $(this).data('subject');
+
+            resetMessageForm();
+            $('#modalTitle').text('Reply to Message');
+            $('#parentMessageId').val(messageId);
+
+            // Set subject for reply
+            let replySubject = subject;
+            if (!replySubject.startsWith('Re: ')) {
+                replySubject = 'Re: ' + replySubject;
+            }
+            $('#subject').val(replySubject);
+
+            $('#messageComposeModal').modal('show');
+        });
+
+        // Character count for message body
+        $('#messageBody').on('input', function () {
+            const count = $(this).val().length;
+            $('#charCount').text(count);
+
+            if (count > 4000) {
+                $('#charCount').addClass('text-danger');
+            } else {
+                $('#charCount').removeClass('text-danger');
+            }
+        });
+
+        // Submit message form
+        $('#messageForm').on('submit', function (e) {
+            e.preventDefault();
+
+            const formData = {
+                BidSubmissionId: $('#bidSubmissionId').val(),
+                ParentMessageId: $('#parentMessageId').val() || null,
+                Subject: $('#subject').val(),
+                MessageBody: $('#messageBody').val(),
+                MessageType: $('#messageType').val(),
+                IsUrgent: $('#isUrgent').is(':checked'),
+                ResponseDeadline: $('#responseDeadline').val() || null,
+                ToCustomerId: @Model.SupplierName // This should be dynamic based on recipient
+        };
+
+            $('#sendMessageBtn').prop('disabled', true).html('<i class="fas fa-spinner fa-spin"></i> Sending...');
+
+            $.ajax({
+                url: '@Url.Action("SendMessage", "EvaluationMessage")',
+                type: 'POST',
+                data: formData,
+                success: function (response) {
+                    if (response.success) {
+                        $('#messageComposeModal').modal('hide');
+                        showNotification('Message sent successfully', 'success');
+
+                        // Reload the page to show new message
+                        setTimeout(function () {
+                            location.reload();
+                        }, 1000);
+                    } else {
+                        showNotification(response.message || 'Failed to send message', 'error');
+                    }
+                },
+                error: function () {
+                    showNotification('An error occurred while sending the message', 'error');
+                },
+                complete: function () {
+                    $('#sendMessageBtn').prop('disabled', false).html('<i class="fas fa-paper-plane"></i> Send Message');
+                }
+            });
+        });
+
+        function resetMessageForm() {
+            $('#messageForm')[0].reset();
+            $('#parentMessageId').val('');
+            $('#charCount').text('0');
+        }
+
+        function markAsRead(messageId) {
+            $.ajax({
+                url: '@Url.Action("MarkAsRead", "EvaluationMessage")',
+                type: 'POST',
+                data: { messageId: messageId },
+                success: function (response) {
+                    if (response.success) {
+                        $('.message-item[data-message-id="' + messageId + '"]')
+                            .removeClass('unread')
+                            .find('.unread-indicator')
+                            .fadeOut();
+                    }
+                }
+            });
+        }
+
+        function showNotification(message, type) {
+            // Simple notification - you can integrate with your notification system
+            const alertClass = type === 'success' ? 'alert-success' : 'alert-danger';
+            const notification = $('<div class="alert ' + alertClass + ' alert-dismissible fade show" role="alert">' +
+                message +
+                '<button type="button" class="close" data-dismiss="alert"><span>&times;</span></button>' +
+                '</div>');
+
+            $('.page-body').prepend(notification);
+
+            setTimeout(function () {
+                notification.fadeOut();
+            }, 5000);
+        }
+    });
+</script>

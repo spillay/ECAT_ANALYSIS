@@ -1,0 +1,797 @@
+@model ManagerRfqDetailModel
+@using Nop.Plugin.SITA.Core.Domain
+@inject Nop.Web.Framework.UI.INopHtmlHelper NopHtml
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts("RFQ Details - " + Model.RfqNumber);
+    NopHtml.SetActiveMenuItemSystemName("ManagerPortal");
+}
+
+<div class="page manager-rfq-detail-page">
+    <div class="page-title">
+   <h1>@T("SITA.ManagerPortal.Detail.Title") - @Model.RfqNumber</h1>
+      <a href="@Url.RouteUrl("ManagerPortal")" class="btn btn-secondary">
+      <i class="fas fa-arrow-left"></i> @T("SITA.ManagerPortal.Button.BackToDashboard")
+        </a>
+    </div>
+
+    <div class="page-body">
+  <!-- Status Alert -->
+        <div class="alert @(Model.Status == RfqStatus.PendingApproval ? "alert-warning" : Model.Status == RfqStatus.Prepared ? "alert-success" : Model.Status == RfqStatus.Rejected ? "alert-danger" : "alert-info")">
+            <strong>@T("SITA.ManagerPortal.Detail.Status"):</strong> @Model.StatusText
+          @if (Model.DaysPending > 0 && Model.Status == RfqStatus.PendingApproval)
+            {
+     <span class="float-right">
+        <i class="fas fa-clock"></i> @Model.DaysPending @T("SITA.ManagerPortal.Table.Days") @T("SITA.ManagerPortal.Detail.Pending")
+            </span>
+            }
+     </div>
+
+        <!-- RFQ Information -->
+        <div class="card mb-3">
+            <div class="card-header bg-primary text-white">
+           <h5 class="mb-0">@T("SITA.ManagerPortal.Detail.RfqInformation")</h5>
+  </div>
+            <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+ <dl class="row">
+       <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.RfqNumber")</dt>
+             <dd class="col-sm-8"><strong>@Model.RfqNumber</strong></dd>
+
+    <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.Title")</dt>
+   <dd class="col-sm-8">@Model.Title</dd>
+
+     <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.Department")</dt>
+  <dd class="col-sm-8">@Model.Department</dd>
+
+   @if (!string.IsNullOrEmpty(Model.ProvinceName))
+         {
+            <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.Province")</dt>
+       <dd class="col-sm-8">@Model.ProvinceName</dd>
+     }
+    </dl>
+         </div>
+            <div class="col-md-6">
+            <dl class="row">
+                @if (Model.BudgetAmount.HasValue)
+          {
+             <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.Budget")</dt>
+    <dd class="col-sm-8"><strong class="text-success">@Model.BudgetAmount.Value.ToString("C")</strong></dd>
+   }
+
+     @if (Model.PublicationDateUtc.HasValue)
+  {
+          <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.PublicationDate")</dt>
+            <dd class="col-sm-8">@Model.PublicationDateUtc.Value.ToString("MMMM dd, yyyy")</dd>
+          }
+
+                @if (Model.ClosingDateUtc.HasValue)
+        {
+            <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.ClosingDate")</dt>
+       <dd class="col-sm-8">@Model.ClosingDateUtc.Value.ToString("MMMM dd, yyyy")</dd>
+          }
+
+      <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.CreatedOn")</dt>
+<dd class="col-sm-8">@Model.CreatedOnUtc.ToString("MMMM dd, yyyy HH:mm")</dd>
+
+         <dt class="col-sm-4">@T("SITA.ManagerPortal.Detail.SubmittedOn")</dt>
+       <dd class="col-sm-8">@Model.SubmittedForApprovalOnUtc.ToString("MMMM dd, yyyy HH:mm")</dd>
+              </dl>
+         </div>
+      </div>
+
+  <div class="row mt-3">
+      <div class="col-12">
+ <h6>@T("SITA.ManagerPortal.Detail.Description")</h6>
+            <div class="rfq-description p-3 bg-light border rounded">
+       @Html.Raw(Model.Description)
+          </div>
+       </div>
+      </div>
+    </div>
+        </div>
+
+        <!-- Buyer Information -->
+        <div class="card mb-3">
+       <div class="card-header bg-info text-white">
+              <h5 class="mb-0">@T("SITA.ManagerPortal.Detail.BuyerInformation")</h5>
+      </div>
+    <div class="card-body">
+           <dl class="row">
+     <dt class="col-sm-3">@T("SITA.ManagerPortal.Detail.BuyerName")</dt>
+        <dd class="col-sm-9">@Model.BuyerName</dd>
+
+            <dt class="col-sm-3">@T("SITA.ManagerPortal.Detail.BuyerEmail")</dt>
+     <dd class="col-sm-9">
+              <a href="mailto:@Model.BuyerEmail">@Model.BuyerEmail</a>
+            </dd>
+
+@if (!string.IsNullOrEmpty(Model.BuyerCompany))
+  {
+          <dt class="col-sm-3">@T("SITA.ManagerPortal.Detail.BuyerCompany")</dt>
+        <dd class="col-sm-9">@Model.BuyerCompany</dd>
+          }
+    </dl>
+      </div>
+        </div>
+
+        <!-- Action Buttons -->
+        @if (Model.CanApprove || Model.CanReject)
+        {
+    <div class="card mb-3 border-warning">
+                <div class="card-header bg-warning">
+       <h5 class="mb-0">@T("SITA.ManagerPortal.Detail.ApprovalActions")</h5>
+       </div>
+     <div class="card-body">
+ <div class="row">
+           <div class="col-md-6 mb-2">
+         @if (Model.CanApprove)
+      {
+           <button type="button" class="btn btn-success btn-lg btn-block" id="approveBtn">
+      <i class="fas fa-check-circle"></i> @T("SITA.ManagerPortal.Button.ApproveRfq")
+           </button>
+   <small class="text-muted">@T("SITA.ManagerPortal.Detail.ApproveHint")</small>
+     }
+   </div>
+     <div class="col-md-6 mb-2">
+  @if (Model.CanReject)
+   {
+  <button type="button" class="btn btn-danger btn-lg btn-block" id="rejectBtn">
+            <i class="fas fa-times-circle"></i> @T("SITA.ManagerPortal.Button.RejectRfq")
+                    </button>
+       <small class="text-muted">@T("SITA.ManagerPortal.Detail.RejectHint")</small>
+      }
+              </div>
+   </div>
+          </div>
+      </div>
+        }
+
+        <!-- Timeline -->
+        <div class="card">
+    <div class="card-header bg-secondary text-white">
+           <h5 class="mb-0">@T("SITA.ManagerPortal.Detail.Timeline")</h5>
+            </div>
+     <div class="card-body">
+      <ul class="timeline">
+     <li>
+       <i class="fas fa-file-alt bg-primary"></i>
+      <div class="timeline-item">
+   <span class="time"><i class="fas fa-clock"></i> @Model.CreatedOnUtc.ToString("MMM dd, yyyy HH:mm")</span>
+              <h3 class="timeline-header">@T("SITA.ManagerPortal.Timeline.Created")</h3>
+           <div class="timeline-body">
+  @T("SITA.ManagerPortal.Timeline.CreatedBy") @Model.BuyerName
+   </div>
+       </div>
+           </li>
+   <li>
+   <i class="fas fa-paper-plane bg-warning"></i>
+        <div class="timeline-item">
+  <span class="time"><i class="fas fa-clock"></i> @Model.SubmittedForApprovalOnUtc.ToString("MMM dd, yyyy HH:mm")</span>
+    <h3 class="timeline-header">@T("SITA.ManagerPortal.Timeline.Submitted")</h3>
+ <div class="timeline-body">
+   @T("SITA.ManagerPortal.Timeline.SubmittedForApproval")
+     </div>
+      </div>
+ </li>
+          </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Approve Modal - Custom Goal Style -->
+<div id="approve-rfq-modal" class="custom-modal-container" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content">
+        <div class="modal-header modal-header-success">
+         <h3><i class="fas fa-check-circle"></i> Approve RFQ</h3>
+            <button type="button" class="modal-close" id="close-approve-modal">&times;</button>
+        </div>
+        <div class="modal-body">
+ <p class="modal-instructions">
+                <strong>Are you sure you want to approve RFQ @Model.RfqNumber?</strong>
+            </p>
+            <div class="approval-info-box">
+         <div class="info-item">
+      <i class="fas fa-info-circle"></i>
+    <span>Once approved, this RFQ will change status to <strong>Prepared</strong></span>
+  </div>
+          <div class="info-item">
+    <i class="fas fa-globe"></i>
+   <span>The buyer will be able to publish this RFQ to suppliers</span>
+    </div>
+            <div class="info-item">
+    <i class="fas fa-user-check"></i>
+    <span>Your approval will be recorded with timestamp</span>
+      </div>
+            </div>
+            <div class="confirmation-section">
+            <p class="confirmation-text">
+      <i class="fas fa-exclamation-triangle text-warning"></i>
+         This action cannot be undone. Please confirm your decision.
+       </p>
+        </div>
+ </div>
+        <div class="modal-footer">
+   <button type="button" class="button-2 cancel-btn" id="cancel-approve-btn">
+                <i class="fas fa-times"></i> Cancel
+            </button>
+         <button type="button" class="button-1 confirm-btn confirm-approve-btn" id="confirm-approve-btn">
+        <i class="fas fa-check"></i> Confirm Approval
+     </button>
+</div>
+    </div>
+</div>
+
+<!-- Reject Modal - Custom Goal Style -->
+<div id="reject-rfq-modal" class="custom-modal-container" style="display: none;">
+    <div class="modal-overlay"></div>
+    <div class="modal-content modal-content-large">
+     <div class="modal-header modal-header-danger">
+    <h3><i class="fas fa-times-circle"></i> Reject RFQ</h3>
+          <button type="button" class="modal-close" id="close-reject-modal">&times;</button>
+    </div>
+        <div class="modal-body">
+            <p class="modal-instructions">
+              <strong>You are about to reject RFQ @Model.RfqNumber</strong>
+    </p>
+  <p class="text-muted mb-3">
+          Please provide a detailed reason for rejecting this RFQ. This information will be shared with the buyer.
+   </p>
+            
+          <div class="form-group">
+           <label for="rejection-reason-input">
+                <strong>Rejection Reason</strong> <span class="text-danger">*</span>
+    </label>
+         <textarea id="rejection-reason-input" 
+         class="form-control" 
+        rows="6"
+           placeholder="Enter the reason for rejecting this RFQ..."
+               maxlength="1000"
+               autocomplete="off"></textarea>
+        <div id="rejection-validation-message" class="validation-message"></div>
+      <div class="character-count">
+            <span id="rejection-char-count">0</span> / 1000 characters
+          </div>
+            </div>
+
+            <div class="rejection-info-box">
+              <div class="info-item">
+         <i class="fas fa-info-circle"></i>
+   <span>The RFQ status will change to <strong>Rejected</strong></span>
+     </div>
+    <div class="info-item">
+       <i class="fas fa-envelope"></i>
+             <span>The buyer will be notified with your reason</span>
+  </div>
+                <div class="info-item">
+   <i class="fas fa-history"></i>
+      <span>This action will be recorded in the RFQ history</span>
+         </div>
+         </div>
+   </div>
+        <div class="modal-footer">
+            <button type="button" class="button-2 cancel-btn" id="cancel-reject-btn">
+                <i class="fas fa-times"></i> Cancel
+     </button>
+         <button type="button" class="button-1 confirm-btn confirm-reject-btn" id="confirm-reject-btn" disabled>
+          <i class="fas fa-check"></i> Confirm Rejection
+            </button>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Simple vanilla JavaScript - No jQuery required
+        window.addEventListener('load', function() {
+   console.log('? Page loaded - Initializing modals');
+      
+        // Get all elements
+            var approveModal = document.getElementById('approve-rfq-modal');
+      var rejectModal = document.getElementById('reject-rfq-modal');
+  var approveBtn = document.getElementById('approveBtn');
+     var rejectBtn = document.getElementById('rejectBtn');
+        
+    console.log('Elements found:', {
+  approveModal: !!approveModal,
+    rejectModal: !!rejectModal,
+                approveBtn: !!approveBtn,
+   rejectBtn: !!rejectBtn
+            });
+            
+            if (!approveModal || !rejectModal || !approveBtn || !rejectBtn) {
+        console.error('MISSING ELEMENTS!');
+       return;
+            }
+    
+            // APPROVE BUTTON - Show modal
+            approveBtn.onclick = function() {
+ console.log('? Approve button clicked - showing modal');
+    approveModal.style.display = 'flex';
+        };
+            
+   // REJECT BUTTON - Show modal
+            rejectBtn.onclick = function() {
+      console.log('? Reject button clicked - showing modal');
+        var rejectionInput = document.getElementById('rejection-reason-input');
+  var rejectionCharCount = document.getElementById('rejection-char-count');
+  var confirmRejectBtn = document.getElementById('confirm-reject-btn');
+          
+ rejectionInput.value = '';
+                rejectionCharCount.textContent = '0';
+        rejectionInput.classList.remove('valid', 'invalid');
+         document.getElementById('rejection-validation-message').textContent = '';
+confirmRejectBtn.disabled = true;
+        rejectModal.style.display = 'flex';
+            };
+        
+      // CLOSE approve modal
+            document.getElementById('close-approve-modal').onclick = function() {
+    approveModal.style.display = 'none';
+            };
+          document.getElementById('cancel-approve-btn').onclick = function() {
+           approveModal.style.display = 'none';
+        };
+            document.querySelector('#approve-rfq-modal .modal-overlay').onclick = function() {
+    approveModal.style.display = 'none';
+        };
+            
+    // CLOSE reject modal
+      document.getElementById('close-reject-modal').onclick = function() {
+     rejectModal.style.display = 'none';
+   };
+            document.getElementById('cancel-reject-btn').onclick = function() {
+      rejectModal.style.display = 'none';
+     };
+        document.querySelector('#reject-rfq-modal .modal-overlay').onclick = function() {
+            rejectModal.style.display = 'none';
+            };
+        
+      // CONFIRM APPROVE
+            document.getElementById('confirm-approve-btn').onclick = function() {
+                var btn = this;
+              btn.disabled = true;
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+     
+fetch('/manager-portal/approve/@Model.Id', {
+      method: 'POST',
+             headers: {'Content-Type': 'application/json'}
+                })
+.then(function(response) { return response.json(); })
+   .then(function(data) {
+        if (data.success) {
+                   approveModal.style.display = 'none';
+             window.location.href = '@Url.RouteUrl("ManagerPortal")';
+} else {
+    alert(data.message || 'Approval failed');
+              btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-check"></i> Confirm Approval';
+  }
+           })
+    .catch(function(error) {
+          alert('An error occurred');
+            btn.disabled = false;
+         btn.innerHTML = '<i class="fas fa-check"></i> Confirm Approval';
+    });
+            };
+            
+            // REJECTION REASON VALIDATION
+            var rejectionInput = document.getElementById('rejection-reason-input');
+            var rejectionCharCount = document.getElementById('rejection-char-count');
+        var rejectionValidationMsg = document.getElementById('rejection-validation-message');
+var confirmRejectBtn = document.getElementById('confirm-reject-btn');
+            
+          rejectionInput.oninput = function() {
+    var value = this.value.trim();
+         var length = this.value.length;
+                rejectionCharCount.textContent = length;
+              
+      if (value.length === 0) {
+        this.classList.remove('valid');
+                    this.classList.add('invalid');
+                    rejectionValidationMsg.textContent = 'Rejection reason is required';
+    rejectionValidationMsg.className = 'validation-message error';
+   confirmRejectBtn.disabled = true;
+           } else if (value.length < 10) {
+      this.classList.remove('valid');
+     this.classList.add('invalid');
+          rejectionValidationMsg.textContent = 'Please provide at least 10 characters';
+       rejectionValidationMsg.className = 'validation-message error';
+ confirmRejectBtn.disabled = true;
+                } else {
+      this.classList.remove('invalid');
+       this.classList.add('valid');
+          rejectionValidationMsg.textContent = '? Reason is valid';
+        rejectionValidationMsg.className = 'validation-message success';
+               confirmRejectBtn.disabled = false;
+       }
+   };
+            
+       // CONFIRM REJECT
+            confirmRejectBtn.onclick = function() {
+           var rejectionReason = rejectionInput.value.trim();
+                
+if (!rejectionReason || rejectionReason.length < 10) {
+               alert('Please provide a valid rejection reason (at least 10 characters)');
+           return;
+              }
+      
+    var btn = this;
+    btn.disabled = true;
+       btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+      
+       var formData = new FormData();
+   formData.append('rfqId', '@Model.Id');
+              formData.append('rejectionReason', rejectionReason);
+        
+         fetch('/manager-portal/reject', {
+        method: 'POST',
+       body: formData
+     })
+     .then(function(response) { return response.json(); })
+             .then(function(data) {
+  if (data.success) {
+       rejectModal.style.display = 'none';
+    window.location.href = '@Url.RouteUrl("ManagerPortal")';
+       } else {
+    alert(data.message || 'Rejection failed');
+  btn.disabled = false;
+   btn.innerHTML = '<i class="fas fa-check"></i> Confirm Rejection';
+     }
+    })
+       .catch(function(error) {
+ alert('An error occurred');
+             btn.disabled = false;
+      btn.innerHTML = '<i class="fas fa-check"></i> Confirm Rejection';
+      });
+       };
+            
+        // ESC key to close
+    document.onkeydown = function(e) {
+        if (e.key === 'Escape') {
+    if (approveModal.style.display === 'flex') {
+      approveModal.style.display = 'none';
+        }
+   if (rejectModal.style.display === 'flex') {
+       rejectModal.style.display = 'none';
+       }
+          }
+    };
+            
+            console.log('? ALL EVENT HANDLERS ATTACHED');
+        });
+    </script>
+}
+
+<style>
+    .manager-rfq-detail-page .rfq-description {
+     white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+
+    .manager-rfq-detail-page .card {
+   box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+    .manager-rfq-detail-page .timeline {
+    list-style: none;
+      padding: 20px 0;
+ position: relative;
+    }
+
+    .manager-rfq-detail-page .timeline:before {
+   content: '';
+        position: absolute;
+        top: 0;
+        bottom: 0;
+  width: 2px;
+     background: #dee2e6;
+      left: 20px;
+    }
+
+    .manager-rfq-detail-page .timeline > li {
+     margin-bottom: 20px;
+        position: relative;
+    }
+
+    .manager-rfq-detail-page .timeline > li > .fas {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        text-align: center;
+        line-height: 40px;
+        color: white;
+        position: absolute;
+    left: 0;
+ }
+
+    .manager-rfq-detail-page .timeline > li > .timeline-item {
+        margin-left: 60px;
+background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    }
+
+    .manager-rfq-detail-page .timeline-item .time {
+    color: #999;
+        font-size: 0.9em;
+        float: right;
+    }
+
+    .manager-rfq-detail-page .timeline-item .timeline-header {
+        font-size: 1.1em;
+        margin-bottom: 10px;
+    }
+
+    .manager-rfq-detail-page .timeline-item .timeline-body {
+        margin-top: 10px;
+    }
+
+    /* Custom Modal Styles - Inspired by Custom Goal Modal */
+  .custom-modal-container {
+  position: fixed;
+        top: 0;
+      left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 10000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .modal-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.6);
+        backdrop-filter: blur(2px);
+    }
+
+    .custom-modal-container .modal-content {
+        position: relative;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        width: 90%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: modalSlideIn 0.3s ease-out;
+    }
+
+    .custom-modal-container .modal-content-large {
+max-width: 650px;
+    }
+
+ @@keyframes modalSlideIn {
+        from {
+          transform: translateY(-50px);
+       opacity: 0;
+        }
+     to {
+  transform: translateY(0);
+            opacity: 1;
+        }
+    }
+
+    .custom-modal-container .modal-header {
+      padding: 16px 20px;
+        border-bottom: none;
+        display: flex;
+   justify-content: space-between;
+        align-items: center;
+        color: white;
+        border-radius: 8px 8px 0 0;
+    }
+
+    .modal-header-success {
+      background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .modal-header-danger {
+  background: linear-gradient(135deg, #dc3545 0%, #e55d6c 100%);
+    }
+
+    .custom-modal-container .modal-header h3 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+    }
+
+    .modal-close {
+        background: none;
+ border: none;
+        font-size: 28px;
+        color: white;
+        cursor: pointer;
+        padding: 0;
+   width: 32px;
+    height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+ border-radius: 4px;
+        transition: background-color 0.2s;
+    }
+
+    .modal-close:hover {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .custom-modal-container .modal-body {
+        padding: 20px;
+    }
+
+    .modal-instructions {
+        margin: 0 0 15px 0;
+  color: #333;
+    font-size: 15px;
+        line-height: 1.5;
+    }
+
+    .approval-info-box,
+    .rejection-info-box {
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 15px;
+        margin: 15px 0;
+    }
+
+    .info-item {
+        display: flex;
+    align-items: flex-start;
+        padding: 8px 0;
+        font-size: 14px;
+        color: #555;
+    }
+
+    .info-item i {
+        margin-right: 10px;
+        color: #00539f;
+        margin-top: 2px;
+    }
+
+    .confirmation-section {
+  margin-top: 15px;
+   padding: 12px;
+ background: #fff3cd;
+    border-left: 4px solid #ffc107;
+     border-radius: 4px;
+    }
+
+    .confirmation-text {
+        margin: 0;
+        font-size: 13px;
+        color: #856404;
+    }
+
+    .custom-modal-container .form-group {
+        margin-bottom: 15px;
+    }
+
+    .custom-modal-container .form-group label {
+        display: block;
+     margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+        font-size: 14px;
+    }
+
+    #rejection-reason-input {
+        width: 100%;
+        padding: 10px 12px;
+        font-size: 14px;
+        border: 2px solid #ddd;
+  border-radius: 5px;
+     transition: all 0.3s;
+        font-family: inherit;
+    }
+
+    #rejection-reason-input:focus {
+ outline: none;
+        border-color: #00539f;
+        box-shadow: 0 0 0 3px rgba(0, 83, 159, 0.1);
+    }
+
+    #rejection-reason-input.valid {
+        border-color: #28a745;
+        background-color: #f0fff4;
+    }
+
+    #rejection-reason-input.invalid {
+     border-color: #dc3545;
+   background-color: #fff5f5;
+    }
+
+    .validation-message {
+        margin-top: 6px;
+        font-size: 13px;
+     min-height: 20px;
+      font-weight: 500;
+ }
+
+    .validation-message.success {
+      color: #28a745;
+ }
+
+    .validation-message.error {
+        color: #dc3545;
+  }
+
+    .character-count {
+text-align: right;
+    font-size: 12px;
+        color: #999;
+        margin-top: 6px;
+    }
+
+    .custom-modal-container .modal-footer {
+        padding: 14px 20px;
+        border-top: 1px solid #e0e0e0;
+        display: flex;
+justify-content: flex-end;
+        gap: 10px;
+     background: #f8f9fa;
+        border-radius: 0 0 8px 8px;
+    }
+
+    .custom-modal-container .modal-footer button {
+      padding: 10px 20px;
+        font-size: 14px;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: all 0.2s;
+        border: none;
+   font-weight: 500;
+}
+
+    .cancel-btn {
+        background-color: #6c757d;
+        color: white;
+    }
+
+    .cancel-btn:hover {
+        background-color: #5a6268;
+        transform: translateY(-1px);
+    }
+
+    .confirm-btn {
+        color: white;
+    }
+
+    .confirm-approve-btn {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+    }
+
+    .confirm-approve-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+    }
+
+    .confirm-reject-btn {
+        background: linear-gradient(135deg, #dc3545 0%, #e55d6c 100%);
+    }
+
+    .confirm-reject-btn:hover:not(:disabled) {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(220, 53, 69, 0.4);
+    }
+
+    .confirm-btn:disabled {
+      background: #ccc;
+        cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+  .confirm-btn:disabled:hover {
+        transform: none;
+        box-shadow: none;
+    }
+</style>

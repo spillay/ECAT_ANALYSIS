@@ -1,0 +1,182 @@
+﻿@model List<Nop.Plugin.Custom.VendorAwardLetter.Models.VendorAwardLetterRecord>
+
+@{
+	Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h2>Update Vendor Award Letters</h2>
+
+
+	<table class="table">
+		<thead>
+			<tr>
+			@*<th>ID</th>*@
+			<th>Company</th>
+			<th>MAAA</th>
+				<th>File Name</th>
+				
+				
+				<th>Actions</th>
+			</tr>
+		</thead>
+		<tbody>
+			@foreach (var awardLetter in Model)
+			{
+				<tr>
+				@*<td>@awardLetter.Id</td>*@
+					<td>@awardLetter.Company</td>
+				<td>@awardLetter.MaaaNumber</td>
+				<td>@awardLetter.FileName</td>
+					<td>
+						@*<a href="/Admin/UpdateVendorAwardLetter/Download/@awardLetter.Id" class="btn btn-primary">Download</a>*@
+					@*<a href="/Admin/UpdateVendorAwardLetter/Download/@awardLetter.Id"
+					   class="btn btn-primary"
+					   onclick="openInNewTab(event, '/Admin/UpdateVendorAwardLetter/Download/@awardLetter.Id')">
+						View
+					</a>*@
+					<button class="btn btn-primary" onclick="openPdfModal('/Admin/UpdateVendorAwardLetter/Download/@awardLetter.Id')">
+						View
+					</button>
+						<button class="btn btn-success" onclick="approveAwardLetter(@awardLetter.Id)">Approve</button>
+						<button class="btn btn-danger" onclick="showRejectForm(@awardLetter.Id)">Reject</button>
+
+						<!-- Reject form hidden by default -->
+						<div id="rejectForm_@awardLetter.Id" class="reject-form" style="display: none;">
+							<textarea id="rejectionReason_@awardLetter.Id" placeholder="Enter rejection reason" required></textarea>
+							<button class="btn btn-warning" onclick="rejectAwardLetter(@awardLetter.Id)">Submit Rejection</button>
+						</div>
+					</td>
+				</tr>
+			}
+		</tbody>
+	</table>
+
+	@* THIS IS FOR THE NEW MODAL: Added by Elton*@
+<!-- PDF Modal -->
+<div class="modal fade" id="pdfModal" tabindex="-1" role="dialog" aria-labelledby="pdfModalLabel" aria-hidden="true">
+	<div class="modal-dialog modal-lg" role="document">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h5 class="modal-title" id="pdfModalLabel">View Award Letter</h5>
+				<button type="button" class="close" data-dismiss="modal" aria-label="Close">
+					<span aria-hidden="true">&times;</span>
+				</button>
+			</div>
+			<div class="modal-body">
+				<iframe id="pdfViewer" width="100%" height="500px" style="border: none;"></iframe>
+			</div>
+		</div>
+	</div>
+</div>
+
+<div class="position-fixed top-0 end-0 p-3" style="z-index: 1050">
+	<div id="notificationToast" class="toast" role="alert" aria-live="assertive" aria-atomic="true">
+		<div class="toast-header">
+			<strong class="me-auto" id="toastTitle">Notification</strong>
+			<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
+		</div>
+		<div class="toast-body" id="toastBody">
+			<!-- message + OK button will be inserted dynamically -->
+		</div>
+	</div>
+</div>
+
+
+<script>
+	function showRejectForm(id) {
+		const rejectForm = document.getElementById(`rejectForm_${id}`);
+		rejectForm.style.display = 'block'; // Display the rejection form
+	}
+
+	/*function openInNewTab(event, url) {
+		event.preventDefault();
+		window.open(url, '_blank');
+	}*/
+
+	function openPdfModal(pdfUrl) {
+		$('#pdfViewer').attr('src', pdfUrl); // Set the PDF file path dynamically
+		$('#pdfModal').modal('show'); // Open the modal
+	}
+
+
+	async function rejectAwardLetter(id) {
+		const rejectReason = document.getElementById(`rejectionReason_${id}`).value;
+
+		if (!rejectReason) {
+			showToast("Please enter a rejection reason.", "Warning");
+			return;
+		}
+
+		const response = await fetch(`/Admin/UpdateVendorAwardLetter/RejectAwardLetter/${id}`, {
+			method: 'POST',
+			body: JSON.stringify({ rejectReason: rejectReason }),
+			headers: {
+				'Content-Type': 'application/json'
+			}
+		});
+
+		const result = await response.json();
+		if (result.success) {
+			showToast(result.message, "Success");
+			location.reload();
+		} else {
+			showToast("Rejection failed", "Error");
+		}
+	}
+
+
+
+	async function approveAwardLetter(id) {
+		const response = await fetch(`/Admin/UpdateVendorAwardLetter/Approve/${id}`, { method: 'POST' });
+		const result = await response.json();
+		if (result.success) {
+			showToast(result.message, "Success");
+			location.reload();
+		} else {
+			showToast("Approval failed", "Error");
+		}
+	}
+
+	function cleanAlertMessage(message) {
+		// Remove "IP:port says:" if present
+		return message.replace(/^\d{1,3}(\.\d{1,3}){3}:\d{1,5} says:\s*/, '');
+	}
+
+	function showToast(message, title = "Notification") {
+		const toastEl = document.getElementById('notificationToast');
+		const toastTitle = document.getElementById('toastTitle');
+		const toastBody = document.getElementById('toastBody');
+
+		toastTitle.textContent = title;
+		// Include the OK button inside the body
+		toastBody.innerHTML = `${message} <br><button class="btn btn-primary btn-sm mt-2" onclick="acknowledgeToast()">OK</button>`;
+
+		// Initialize Bootstrap toast with autohide: false
+		const toast = new bootstrap.Toast(toastEl, { autohide: false });
+		toast.show();
+	}
+
+	function acknowledgeToast() {
+		const toastEl = document.getElementById('notificationToast');
+		const toast = bootstrap.Toast.getInstance(toastEl);
+		if (toast) toast.hide();
+	}
+
+
+
+</script>
+
+<style>
+	.reject-form {
+		margin-top: 10px;
+	}
+
+		.reject-form textarea {
+			width: 100%;
+			height: 100px;
+		}
+
+		.reject-form button {
+			margin-top: 10px;
+		}
+</style>

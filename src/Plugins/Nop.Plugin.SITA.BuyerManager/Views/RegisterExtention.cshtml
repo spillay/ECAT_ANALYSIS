@@ -1,0 +1,41 @@
+@model Nop.Plugin.SITA.BuyerManager.Models.BuyerManagerModel
+@{
+    Layout = "";
+}
+<div class="fieldset">
+    <div class="title">
+        <strong>Department Details</strong>
+    </div>
+    <div class="form-fields">
+        <div class="inputs">
+            <label for="CompanyId">Company</label>
+            <select id="CompanyId" name="CompanyId" class="form-control">
+                <option value="">-- Select Company --</option>
+                @foreach (var comp in Model.AvailableCompanies)
+                {
+                    <option value="@comp.Value">@comp.Text</option>
+                }
+            </select>
+        </div>
+        <div class="inputs" style="display: none">
+            <label for="DepartmentId">Department</label>
+            <select id="DepartmentId" name="DepartmentId" class="form-control">
+                <option value="">-- Select Department --</option>
+                @foreach (var dept in Model.AvailableDepartments)
+                {
+                    <option value="@dept.Value">@dept.Text</option>
+                }
+            </select>
+        </div>
+        <div class="inputs">
+            <label for="ManagerId">Manager (optional)</label>
+            <select id="ManagerId" name="ManagerId" class="form-control">
+                <option value="">-- No Manager Registered Yet --</option>
+                @foreach (var mgr in Model.AvailableManagers)
+                {
+                    <option value="@mgr.Value">@mgr.Text</option>
+                }
+            </select>
+        </div>
+    </div>
+</div>

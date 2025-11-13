@@ -1,0 +1,7 @@
+@model RfqListModel
+@{
+    Layout = "_ColumnsOne";
+    NopHtml.AddTitleParts("Cancelled RFQs");
+}
+
+@await Html.PartialAsync("RfqList", Model)

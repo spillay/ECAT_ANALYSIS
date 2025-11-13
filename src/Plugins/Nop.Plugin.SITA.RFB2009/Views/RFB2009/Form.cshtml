@@ -1,0 +1,238 @@
+@model Nop.Plugin.SITA.RFB2009.Models.RFB2009Model
+
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.Title = "RFB2009 Proof of Concept Form";
+   
+}
+
+<link rel="stylesheet" href="Content/css/styles.css" />
+
+<div class="page registration-page">
+
+    <!-- PAGE 1 -->
+    <div id="page1" class="fieldset">
+        <h1 class="page-title">Step 1: Select Categories</h1>
+        <div id="checkboxSection" class="inputs">
+
+            <div class="checkbox-list">
+                @foreach (var cat in Model.Categories ?? Enumerable.Empty<string>())
+                {
+                    var catId = "cat_" + cat.Replace(" ", "-"); 
+                    <div class="checkbox-item checkbox">
+                        <label for="@catId" class="checkbox">@cat</label>
+                        <input type="checkbox" id="@catId" name="categories" value="@cat" />
+                    </div>
+                }
+            </div>
+
+            <div class="buttons">
+                <button type="button" onclick="resetForm()" class="button-1 register-cancel-button" style="margin-right: 10px;">Cancel</button>
+                <button type="button" class="button-1 register-next-step-button" onclick="savePage1()">Next</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- PAGE 2 -->
+    <div id="page2" class="fieldset">
+        <h2 class="title">Step 2: Describe As Is and To Be</h2>
+        
+        <div class="inputs">
+            <label>As Is</label>
+            <textarea id="asIs" maxlength="4000">@Model.AsIs</textarea>
+        </div>
+        
+        
+        <div class="inputs">
+            <label>To Be</label>
+            <textarea id="toBe" maxlength="4000">@Model.ToBe</textarea>
+        </div>
+        
+
+        <div class="buttons">
+            <button type="button" onclick="goToPage(1)" class="button-1 register-cancel-button">Back</button>
+            <button type="button" onclick="savePage2()" class="button-1 register-next-step-button">Next</button>
+        </div>
+    </div>
+
+    <!-- PAGE 3 -->
+    <div id="page3" class="fieldset">
+        <h2 class="title">Step 3: Required Documents</h2>
+        <p>Please download and complete the following documents before uploading.</p>
+        <ul>
+            <li><a href="https://www.sita.co.za/sites/default/files/documents/Product_Certification/Audiovisual/Requirements_Checklist_AVCT_Solution.docx" target="_blank"><strong>Requirements Checklist - AVCT Solution (Required)</strong></a></li>
+            <li><a href="https://www.sita.co.za/sites/default/files/documents/Product_Certification/Audiovisual/Requirements_Checklist_Conference_Solution.docx" target="_blank">Requirements Checklist - Conference Solution</a></li>
+            <li><a href="https://www.sita.co.za/sites/default/files/documents/Product_Certification/Audiovisual/Requirements_Checklist_Display.docx" target="_blank">Requirements Checklist - Display</a></li>
+            <li><a href="https://www.sita.co.za/sites/default/files/documents/Product_Certification/Audiovisual/Requirements_Checklist_Projector.docx" target="_blank">Requirements Checklist - Projector</a></li>
+        </ul>
+        <label><strong>Upload Completed Documents:</strong></label>
+        <input type="file" id="uploadDocs" multiple />
+
+        <div class="buttons">
+            <button type="button" onclick="goToPage(2)" class="button-1 register-cancel-button">Back</button>
+            <button type="button" onclick="savePage3()" class="button-1 register-next-step-button">Next</button>
+        </div>
+    </div>
+
+    <!-- PAGE 4 -->
+    <div id="page4" class="fieldset">
+        <h2 class="title">Step 4: Additional Uploads</h2>
+        <label><strong>Upload Floor Plans</strong></label>
+        <input type="file" id="floorPlans" />
+        <label style="margin-top:20px;"><strong>Upload Business Case (Audit Purposes)</strong></label>
+        <input type="file" id="businessCase" />
+
+        <div class="buttons">
+            <button type="button" onclick="goToPage(3)" class="button-1 register-cancel-button">Back</button>
+            <button type="button" onclick="savePage4()" class="button-1 register-next-step-button">Next</button>
+        </div>
+    </div>
+
+    <!-- PAGE 5 -->
+    <div id="page5" class="fieldset">
+        <h2 class="title">Step 5: Brand Specific</h2>
+        <p>Is this submission brand specific?</p>
+        <div class="buttons">
+            <button type="button" onclick="showBrandDropdown(true)" class="button-1 register-next-step-button">Yes</button>
+            <button type="button" onclick="showBrandDropdown(false)" class="button-1 register-cancel-button">No</button>
+        </div>
+
+        <div id="brandDropdown" style="margin-top:15px;">
+            <label><strong>Select Brand:</strong></label>
+            <select id="brandSelect">
+                <option value="">-- Select Brand --</option>
+                @foreach (var brand in new[] { "Cisco", "Poly", "Logitech", "Samsung", "Epson" })
+                {
+                    <option value="@brand">@brand</option>
+                }
+            </select>
+        </div>
+
+        <div class="buttons">
+            <button type="button" onclick="goToPage(4)" class="button-1 register-cancel-button">Back</button>
+            <button type="button" onclick="savePage5()" class="button-1 register-next-step-button">Next</button>
+        </div>
+    </div>
+
+    <!-- PAGE 6 -->
+    <div id="page6" class="fieldset">
+        <h2 class="title">Step 6: Site Visit</h2>
+        <label><strong>Site Visit Date:</strong></label>
+        <input type="date" id="siteVisitDate" value="@Model.SiteVisitDate?.ToString()" />
+
+        <div class="buttons">
+            <button type="button" onclick="goToPage(5)" class="button-1 register-cancel-button">Back</button>
+            <button type="button" onclick="finishProcess()" class="button-1 register-next-step-button">Submit</button>
+        </div>
+    </div>
+
+    <!-- PAGE 7 -->
+    <div id="page7" class="fieldset">
+        <h2 class="title">Summary Preview</h2>
+        <p>Below is what will be submitted to the database:</p>
+        <div id="summary" class="summary-box"></div>
+
+        <div class="buttons">
+            <button type="button" onclick="resetForm()" class="button-1 register-next-step-button">Finish</button>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    
+    .checkbox-list {
+        margin-top: 10px;
+    }
+
+    .checkbox-item {
+        margin-bottom: 8px; /* space between checkboxes */
+    }
+</style>
+
+<script>
+    const pages = [1,2,3,4,5,6,7];
+    let formData = {
+        categories: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Categories ?? new List<string>())),
+        asIs: "@Model.AsIs",
+        toBe: "@Model.ToBe",
+        uploadedDocs: [],
+        floorPlans: "",
+        businessCase: "",
+        brandSpecific: false,
+        brand: "",
+        siteVisitDate: "@Model.SiteVisitDate?.ToString()"
+    };
+
+    function goToPage(num) {
+        pages.forEach(p => document.getElementById('page'+p)?.classList.add('hidden'));
+        document.getElementById('page'+num)?.classList.remove('hidden');
+    }
+
+    function resetForm() {
+        location.reload();
+    }
+
+    function showBrandDropdown(isYes) {
+        const dropdown = document.getElementById('brandDropdown');
+        if (isYes) {
+            formData.brandSpecific = true;
+            dropdown.classList.remove('hidden');
+        } else {
+            formData.brandSpecific = false;
+            dropdown.classList.add('hidden');
+            formData.brand = "";
+        }
+    }
+
+    function savePage1() {
+        formData.categories = Array.from(document.querySelectorAll('#checkboxSection input[type="checkbox"]:checked')).map(c => c.value);
+        if (formData.categories.length === 0) return alert("Please select at least one category.");
+        goToPage(2);
+    }
+
+    function savePage2() {
+        formData.asIs = document.getElementById('asIs').value.trim();
+        formData.toBe = document.getElementById('toBe').value.trim();
+        goToPage(3);
+    }
+
+    function savePage3() {
+        const files = document.getElementById('uploadDocs').files;
+        formData.uploadedDocs = Array.from(files).map(f => f.name);
+        goToPage(4);
+    }
+
+    function savePage4() {
+        const floor = document.getElementById('floorPlans').files[0];
+        const business = document.getElementById('businessCase').files[0];
+        formData.floorPlans = floor ? floor.name : "";
+        formData.businessCase = business ? business.name : "";
+        goToPage(5);
+    }
+
+    function savePage5() {
+        formData.brand = document.getElementById('brandSelect').value;
+        goToPage(6);
+    }
+
+    function finishProcess() {
+        const date = document.getElementById('siteVisitDate').value;
+        if (!date) return alert("Please select a Site Visit Date.");
+        formData.siteVisitDate = date;
+
+        const s = document.getElementById('summary');
+        s.innerHTML = `
+            <p><strong>Categories:</strong> ${formData.categories.join(", ")}</p>
+            <p><strong>As Is:</strong> ${formData.asIs || "N/A"}</p>
+            <p><strong>To Be:</strong> ${formData.toBe || "N/A"}</p>
+            <p><strong>Uploaded Docs:</strong> ${formData.uploadedDocs.join(", ") || "None"}</p>
+            <p><strong>Floor Plans:</strong> ${formData.floorPlans || "Not uploaded"}</p>
+            <p><strong>Business Case:</strong> ${formData.businessCase || "Not uploaded"}</p>
+            <p><strong>Brand Specific:</strong> ${formData.brandSpecific ? "Yes ("+formData.brand+")" : "No"}</p>
+            <p><strong>Site Visit Date:</strong> ${formData.siteVisitDate}</p>
+        `;
+        goToPage(7);
+    }
+</script>

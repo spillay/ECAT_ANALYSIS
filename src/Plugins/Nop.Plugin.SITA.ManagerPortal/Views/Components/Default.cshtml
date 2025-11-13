@@ -1,0 +1,11 @@
+@model Nop.Plugin.SITA.ManagerPortal.Components.ManagerPortalNavigationModel
+
+<li>
+    <a href="@Url.RouteUrl("ManagerPortal")">
+        @T("SITA.ManagerPortal.Navigation.ManagerPortal")
+        @if (Model.PendingCount > 0)
+        {
+            <span class="badge badge-warning ml-2">@Model.PendingCount @T("SITA.ManagerPortal.Navigation.PendingCount")</span>
+        }
+    </a>
+</li>

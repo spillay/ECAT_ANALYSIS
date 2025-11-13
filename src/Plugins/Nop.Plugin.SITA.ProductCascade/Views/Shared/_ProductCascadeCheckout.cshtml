@@ -1,0 +1,143 @@
+@model Nop.Plugin.SITA.ProductCascade.Models.ProductCascadeModel
+
+@{
+    var itemName = ViewData["ItemName"] as string ?? "";
+}
+
+<div class="form-group mt-2" style="display: none">
+    <label>Item</label>
+    <select id="ItemDropdown" name="Item" class="form-control">
+        <option value="">-- Select Item --</option>
+        @if (Model.Item != null && Model.Item.Any())
+        {
+            foreach (var item in Model.Item)
+            {
+                <option value="@item" @(item?.Trim() == itemName?.Trim() ? "selected" : "")>@item</option>
+            }
+        }
+    </select>
+</div>
+<small id="uploadHint" class="text-muted">
+    Please upload a letter from the Accounting Office and ensure a brand is selected.
+</small>
+<div class="form-fields">
+    <label>Brand</label>
+    <select id="BrandDropdown" name="Brand" class="form-control" required>
+        <option value="">-- Select Brand --</option>
+    </select>
+</div>
+
+<div class="form-fields">
+    <label>Model</label>
+    <select id="ProductDropdown" name="Product" class="form-control">
+        <option value="">Any</option>
+    </select>
+</div>
+
+<!-- PDF Upload Field -->
+<div class="form-fields mt-3">
+    <label for="PdfUpload">Upload Letter from Accounting Office</label>
+    <input type="file" id="PdfUpload" name="PdfUpload" class="form-control" accept="application/pdf" required />
+    <small id="uploadError" class="text-danger" style="display:none;"></small>
+</div>
+
+<!-- Add to Cart Button (Initially Hidden) -->
+<div id="addToCartDiv" style="display:none; margin-top:20px;">
+    <button id="addToCartButton" class="btn btn-primary">Add to Cart</button>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(document).ready(function () {
+
+        let pdfValid = false;
+        let brandSelected = false;
+
+        function updateAddToCartVisibility() {
+            if (pdfValid && brandSelected) {
+                $('#addToCartDiv').show();
+            } else {
+                $('#addToCartDiv').hide();
+            }
+        }
+
+        // Load brands for an item
+        function loadBrands(item) {
+            if (!item) return;
+            $.getJSON('/Cascade/GetBrandsByItem?item=' + encodeURIComponent(item), function (data) {
+                var brandSelect = $('#BrandDropdown');
+                brandSelect.empty().append('<option value="">-- Select Brand --</option>');
+                $.each(data, function (i, brand) {
+                    brandSelect.append($('<option>', { value: brand, text: brand }));
+                });
+                $('#ProductDropdown').empty().append('<option value="">Any</option>');
+            });
+        }
+
+        // Load products for brand + item
+        function loadProducts(item, brand) {
+            if (!item || !brand) return;
+            $.getJSON(`/Cascade/GetProductsByItemAndBrand?item=${encodeURIComponent(item)}&brand=${encodeURIComponent(brand)}`, function (data) {
+                var productSelect = $('#ProductDropdown');
+                productSelect.empty().append('<option value="">Any</option>');
+                $.each(data, function (i, product) {
+                    productSelect.append($('<option>', { value: product, text: product }));
+                });
+            });
+        }
+
+        // Item change
+        $('#ItemDropdown').change(function () {
+            var item = $(this).val();
+            loadBrands(item);
+        });
+
+        // Brand change
+        $('#BrandDropdown').change(function () {
+            var brand = $(this).val();
+            var item = $('#ItemDropdown').val();
+            brandSelected = !!brand;
+            loadProducts(item, brand);
+            updateAddToCartVisibility();
+        });
+
+        // PDF Upload Validation
+        $('#PdfUpload').on('change', function () {
+            var file = this.files[0];
+            var errorMsg = $('#uploadError');
+
+            if (!file) {
+                pdfValid = false;
+                errorMsg.hide();
+                updateAddToCartVisibility();
+                return;
+            }
+
+            if (file.type !== 'application/pdf') {
+                errorMsg.text('Only PDF files are allowed.').show();
+                $(this).val('');
+                pdfValid = false;
+                updateAddToCartVisibility();
+                return;
+            }
+
+            var maxSize = 5 * 1024 * 1024; // 5MB
+            if (file.size > maxSize) {
+                errorMsg.text('File size exceeds 5 MB. Please upload a smaller file.').show();
+                $(this).val('');
+                pdfValid = false;
+                updateAddToCartVisibility();
+                return;
+            }
+
+            // Valid file
+            errorMsg.hide();
+            pdfValid = true;
+            updateAddToCartVisibility();
+        });
+
+        // Preload brands if an item is already selected
+        var preselectedItem = $('#ItemDropdown').val();
+        if (preselectedItem) loadBrands(preselectedItem);
+    });
+</script>

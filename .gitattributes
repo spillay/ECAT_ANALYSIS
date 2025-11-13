@@ -1,0 +1,46 @@
+# Set default behavior to automatically normalize line endings
+* text=auto
+
+# Force batch scripts to always use CRLF line endings
+*.{cmd,[cC][mM][dD]} text eol=crlf
+*.{bat,[bB][aA][tT]} text eol=crlf
+
+# Force bash scripts to always use LF line endings
+*.sh text eol=lf
+
+# C# and web files
+*.cs text diff=csharp
+*.csx text diff=csharp
+*.vb text
+*.cshtml text
+*.razor text
+*.json text
+*.xml text
+*.config text
+*.sql text
+*.html text
+*.css text
+*.js text
+
+# Solution and project files use CRLF
+*.sln text eol=crlf
+*.csproj text eol=crlf
+*.vbproj text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.dll binary
+*.exe binary
+*.pdf binary
+*.zip binary
+*.mdf binary
+*.ldf binary
+*.nupkg binary
+
+# Git LFS for large files
+*.psd filter=lfs diff=lfs merge=lfs -text
+*.ai filter=lfs diff=lfs merge=lfs -text
+*.zip filter=lfs diff=lfs merge=lfs -text

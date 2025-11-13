@@ -1,0 +1,24 @@
+@using Nop.Plugin.SITA.SupplierPortal.Domain
+@model RFQQuestion
+@{
+    var currentResponse = ViewData["CurrentResponse"]?.ToString() ?? string.Empty;
+    var readOnly = ViewData["ReadOnly"] as bool? ?? false;
+    var questionId = $"question_{Model.Id}";
+    var maxLength = Model.MaxLength?.ToString() ?? "1000";
+}
+
+<div class="textarea-question">
+    <textarea class="form-control question-input" id="@questionId" name="@questionId" data-question-id="@Model.Id"
+        data-question-type="textarea" data-required="@Model.IsRequired.ToString().ToLower()" rows="4"
+        maxlength="@maxLength" placeholder="@T("Plugins.SITA.SupplierPortal.RFQQuestion.TextAreaPlaceholder")"
+        @(readOnly ? "readonly" : "") @(Model.IsRequired ? "required" : "")>@currentResponse</textarea>
+
+    <div class="textarea-info d-flex justify-content-between">
+        <small class="form-text text-muted">
+            @T("Plugins.SITA.SupplierPortal.RFQQuestion.MaxLength", maxLength)
+        </small>
+        <small class="form-text text-muted character-count">
+            <span class="current-length">@(currentResponse?.Length ?? 0)</span>/@maxLength
+        </small>
+    </div>
+</div>

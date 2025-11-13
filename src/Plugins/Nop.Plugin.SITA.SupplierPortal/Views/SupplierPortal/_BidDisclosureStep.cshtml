@@ -1,0 +1,57 @@
+@using Nop.Plugin.SITA.SupplierPortal.Domain
+@model Nop.Plugin.SITA.SupplierPortal.Models.BidSubmissionWizardModel
+
+<div class="step-content">
+    <h3>
+        <i class="fas fa-info-circle"></i> Disclosure Information
+    </h3>
+
+    <div class="alert alert-info">
+        <i class="fas fa-exclamation-circle me-2"></i>
+        Please complete all required questions before proceeding with your bid submission.
+    </div>
+
+    @if (Model.DisclosureQuestions != null && Model.DisclosureQuestions.Any())
+    {
+        ViewData["ContextType"] = "RFQSubmission";
+        ViewData["ContextId"] = (ViewBag.SubmissionId ?? 0).ToString();
+        ViewData["Responses"] = Model.DisclosureResponses;
+        ViewData["ReadOnly"] = false;
+
+        @await Html.PartialAsync("~/Plugins/SITA.SupplierPortal/Views/Shared/RFQQuestionnaire/_RFQQuestionnaire.cshtml", Model.DisclosureQuestions)
+
+        <!-- SBD Upload Section -->
+        @await Html.PartialAsync("~/Plugins/SITA.SupplierPortal/Views/SupplierPortal/_SBDDocuments.cshtml")
+    }
+    else
+    {
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle me-2"></i>
+            No questionnaire has been configured for this RFQ. Please contact the administrator.
+        </div>
+    }
+</div>
+
+@{
+    ViewData["SubmissionId"] = ViewBag.SubmissionId ?? 0;
+    ViewData["QuestionnaireId"] = Model.QuestionnaireId;
+}
+
+@await Html.PartialAsync("~/Plugins/SITA.SupplierPortal/Views/Shared/RFQQuestionnaire/_RFQQuestionnaireScripts.cshtml")
+
+<script>
+    $(function () {
+        $('button[name="submitButton"][value="next"]').on('click', function (e) {
+            if (parseInt('@Model.CurrentStep') === 1) {
+                const missingForms = $('#sbdFormSelect option').toArray()
+                    .filter(opt => opt.value && !opt.disabled)
+                    .map(opt => opt.value);
+
+                if (missingForms.length > 0) {
+                    e.preventDefault(); 
+                    alert('Please upload all required SBD forms before proceeding. Missing: ' + missingForms.join(', '));
+                }
+            }
+        });
+    });
+</script>

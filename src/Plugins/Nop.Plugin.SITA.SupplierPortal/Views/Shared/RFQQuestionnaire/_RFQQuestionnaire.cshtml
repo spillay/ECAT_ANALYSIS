@@ -1,0 +1,123 @@
+@using Nop.Plugin.SITA.SupplierPortal.Domain
+@model IList<RFQQuestion>
+@{
+    var contextType = ViewData["ContextType"]?.ToString() ?? "RFQSubmission";
+    var contextId = ViewData["ContextId"]?.ToString() ?? "0";
+    var responses = ViewData["Responses"] as IDictionary<string, string> ?? new Dictionary<string, string>();
+    var readOnly = ViewData["ReadOnly"] as bool? ?? false;
+
+    // Get questionnaire info from the first question (they all belong to the same questionnaire)
+    var questionnaire = Model?.FirstOrDefault()?.RFQQuestionnaire;
+}
+<div class="rfq-questionnaire" data-context-type="@contextType" data-context-id="@contextId"
+    data-questionnaire-id="@(questionnaire?.Id ?? 0)">
+    @if (Model != null && Model.Any())
+    {
+        <div class="questionnaire-header">
+            <h4>@(questionnaire?.Name ?? T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.Title").Value)</h4>
+            <p class="text-muted">@(questionnaire?.Description ??
+                            T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.Instructions").Value)</p>
+        </div>
+
+        <div class="questionnaire-content">
+            @foreach (var question in Model.OrderBy(q => q.DisplayOrder))
+            {
+                <div class="question-group" data-question-id="@question.Id">
+                    <div class="question-header">
+                        <label class="question-label">
+                            @question.QuestionText
+                            @if (question.IsRequired)
+                            {
+                                <span class="required-indicator text-danger">*</span>
+                            }
+                        </label>
+                        @if (!string.IsNullOrEmpty(question.HelpText))
+                        {
+                            <small class="form-text text-muted help-text">@question.HelpText</small>
+                        }
+                    </div>
+
+                    <div class="question-input">
+                        @{
+                            var currentResponse = responses.ContainsKey(question.Id.ToString()) ? responses[question.Id.ToString()]
+                            : string.Empty;
+                        }
+
+                        @switch (question.QuestionType?.ToLower())
+                        {
+                            case "text":
+                                @await Html.PartialAsync("_TextQuestion.cshtml", question, new
+                                ViewDataDictionary(ViewData) { ["CurrentResponse"] = currentResponse, ["ReadOnly"] = readOnly })
+                                break;
+                            case "numeric":
+                                @await Html.PartialAsync("_NumericQuestion.cshtml", question, new
+                                ViewDataDictionary(ViewData) { ["CurrentResponse"] = currentResponse, ["ReadOnly"] = readOnly })
+                                break;
+                            case "yesno":
+                                @await Html.PartialAsync("_YesNoQuestion.cshtml", question, new
+                                ViewDataDictionary(ViewData) { ["CurrentResponse"] = currentResponse, ["ReadOnly"] = readOnly })
+                                break;
+                            case "multichoice":
+                                @await Html.PartialAsync("_MultiChoiceQuestion.cshtml", question, new
+                                ViewDataDictionary(ViewData) { ["CurrentResponse"] = currentResponse, ["ReadOnly"] = readOnly })
+                                break;
+                            case "textarea":
+                                @await Html.PartialAsync("_TextAreaQuestion.cshtml", question, new
+                                ViewDataDictionary(ViewData) { ["CurrentResponse"] = currentResponse, ["ReadOnly"] = readOnly })
+                                break;
+                            case "file":
+                                @await Html.PartialAsync("_FileQuestion.cshtml", question, new
+                                ViewDataDictionary(ViewData) { ["CurrentResponse"] = currentResponse, ["ReadOnly"] = readOnly })
+                                break;
+                            default:
+                                @await Html.PartialAsync("_TextQuestion.cshtml", question, new
+                                ViewDataDictionary(ViewData) { ["CurrentResponse"] = currentResponse, ["ReadOnly"] = readOnly })
+                                break;
+                        }
+                    </div>
+
+                    <div class="question-feedback">
+                        <div class="save-indicator" style="display: none;">
+                            <small class="text-muted">
+                                <i class="fas fa-spinner fa-spin saving-icon" style="display: none;"></i>
+                                <i class="fas fa-check text-success saved-icon" style="display: none;"></i>
+                                <i class="fas fa-exclamation-triangle text-danger error-icon" style="display: none;"></i>
+                                <span class="save-message"></span>
+                            </small>
+                        </div>
+                        <div class="validation-message text-danger" style="display: none;"></div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        //TODO: only uncomment if you want to manually test validation
+        @* @if (!readOnly)
+        {
+            <div class="questionnaire-actions">
+                <button type="button" class="btn btn-outline-primary validate-questionnaire">
+                    <i class="fas fa-check-circle"></i>
+                    @T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.ValidateButton")
+                </button>
+                <div class="validation-summary" style="display: none;">
+                    <div class="alert alert-info">
+                        <strong>@T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.ValidationSummary"):</strong>
+                        <ul class="validation-errors"></ul>
+                    </div>
+                </div>
+            </div>
+        } *@
+    }
+    else
+    {
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            @T("Plugins.SITA.SupplierPortal.RFQQuestionnaire.NoQuestions")
+        </div>
+    }
+</div>
+
+@if (!readOnly)
+{
+    @await Html.PartialAsync("_RFQQuestionnaireScripts.cshtml")
+}

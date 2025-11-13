@@ -1,0 +1,46 @@
+@using Nop.Plugin.SITA.SupplierPortal.Domain
+@model RFQQuestion
+@{
+    var currentResponse = ViewData["CurrentResponse"]?.ToString() ?? string.Empty;
+    var readOnly = ViewData["ReadOnly"] as bool? ?? false;
+    var questionId = $"question_{Model.Id}";
+    
+    // Parse numeric constraints from domain model properties
+    var minValue = Model.MinValue?.ToString() ?? "";
+    var maxValue = Model.MaxValue?.ToString() ?? "";
+    var stepValue = "0.01"; // Default for decimal numbers
+}
+
+<div class="numeric-question">
+    <input type="number" 
+           class="form-control question-input" 
+           id="@questionId"
+           name="@questionId"
+           value="@currentResponse"
+           data-question-id="@Model.Id"
+           data-question-type="numeric"
+           data-required="@Model.IsRequired.ToString().ToLower()"
+           inputmode="numeric"
+           pattern="[0-9]*"
+           min="@minValue"
+           @if (!string.IsNullOrEmpty(maxValue)) { <text>max="@maxValue"</text> }
+           step="@stepValue"
+           placeholder="@T("Plugins.SITA.SupplierPortal.RFQQuestion.NumericPlaceholder")"
+           @(readOnly ? "readonly" : "")
+           @(Model.IsRequired ? "required" : "") />
+    
+    <div class="numeric-constraints">
+        @if (!string.IsNullOrEmpty(minValue) && !string.IsNullOrEmpty(maxValue))
+        {
+            <small class="form-text text-muted">
+                @T("Plugins.SITA.SupplierPortal.RFQQuestion.NumericRange", minValue, maxValue)
+            </small>
+        }
+        else if (!string.IsNullOrEmpty(minValue))
+        {
+            <small class="form-text text-muted">
+                @T("Plugins.SITA.SupplierPortal.RFQQuestion.NumericMin", minValue)
+            </small>
+        }
+    </div>
+</div>

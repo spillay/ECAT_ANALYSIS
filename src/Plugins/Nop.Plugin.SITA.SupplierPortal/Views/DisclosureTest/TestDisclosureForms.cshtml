@@ -1,0 +1,382 @@
+@model Nop.Plugin.SITA.SupplierPortal.Controllers.DisclosureTestModel
+@{
+    Layout = "_Root.Head";
+    Html.AppendCssFileParts("~/Themes/eCatalogue/Content/css/supplier-portal.css");
+    Html.AppendScriptParts("~/Themes/eCatalogue/Content/js/supplier-portal.js");
+}
+
+<div class="page-title">
+    <h1>Disclosure Forms Testing - Phase 3</h1>
+</div>
+
+<div class="page-body">
+    <div class="page-section">
+        <div class="test-info">
+            <h3>Test Information</h3>
+            <p><strong>RFQ ID:</strong> @Model.RFQId</p>
+            <p><strong>Customer ID:</strong> @Model.CustomerId</p>
+            <p><strong>Customer Email:</strong> @Model.CustomerEmail</p>
+        </div>
+
+        <div class="test-sections">
+            <div class="test-section">
+                <h3>1. Get Disclosure Questions</h3>
+                <p>Test the GetDisclosureQuestionsAsync method to retrieve all available questions.</p>
+                <button type="button" class="btn btn-primary" onclick="testGetQuestions()">Get Questions</button>
+                <div id="questions-result" class="test-result"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>2. Get Form Configuration</h3>
+                <p>Test the GetFormConfigurationAsync method to retrieve form settings.</p>
+                <button type="button" class="btn btn-primary" onclick="testGetConfiguration()">Get
+                    Configuration</button>
+                <div id="config-result" class="test-result"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>3. Create Form Display</h3>
+                <p>Test the CreateFormDisplayAsync method to generate organized form sections.</p>
+                <button type="button" class="btn btn-primary" onclick="testCreateFormDisplay()">Create Form
+                    Display</button>
+                <div id="display-result" class="test-result"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>4. Validate Sample Responses</h3>
+                <p>Test the ValidateDisclosureResponsesAsync method with sample data.</p>
+                <button type="button" class="btn btn-primary" onclick="testValidateResponses()">Validate
+                    Responses</button>
+                <div id="validation-result" class="test-result"></div>
+            </div>
+
+            <div class="test-section">
+                <h3>5. Interactive Disclosure Form</h3>
+                <p>Load and interact with a complete disclosure form.</p>
+                <button type="button" class="btn btn-success" onclick="loadInteractiveForm()">Load Interactive
+                    Form</button>
+                <div id="interactive-form" class="interactive-form-container"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .test-section {
+        margin: 20px 0;
+        padding: 15px;
+        border: 1px solid #ddd;
+        border-radius: 5px;
+        background-color: #f9f9f9;
+    }
+
+    .test-result {
+        margin-top: 10px;
+        padding: 10px;
+        background-color: #fff;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+        font-family: monospace;
+        white-space: pre-wrap;
+        max-height: 300px;
+        overflow-y: auto;
+    }
+
+    .interactive-form-container {
+        margin-top: 15px;
+        padding: 15px;
+        background-color: #fff;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+    }
+
+    .disclosure-section {
+        margin: 15px 0;
+        padding: 10px;
+        border-left: 3px solid #007cba;
+        background-color: #f8f9fa;
+    }
+
+    .disclosure-question {
+        margin: 10px 0;
+        padding: 8px;
+        background-color: #fff;
+        border-radius: 3px;
+    }
+
+    .question-label {
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .question-description {
+        font-size: 0.9em;
+        color: #666;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        width: 100%;
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 3px;
+    }
+
+    .btn {
+        padding: 8px 16px;
+        margin: 5px;
+        border: none;
+        border-radius: 3px;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background-color: #007cba;
+        color: white;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        color: white;
+    }
+
+    .btn-warning {
+        background-color: #ffc107;
+        color: black;
+    }
+</style>
+
+<script>
+    // Test function to get disclosure questions
+    async function testGetQuestions() {
+        const resultDiv = document.getElementById('questions-result');
+        resultDiv.innerHTML = 'Loading...';
+
+        try {
+            const response = await fetch('/DisclosureTest/GetDisclosureQuestions', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+            resultDiv.innerHTML = JSON.stringify(result, null, 2);
+        } catch (error) {
+            resultDiv.innerHTML = `Error: ${error.message}`;
+        }
+    }
+
+    // Test function to get form configuration
+    async function testGetConfiguration() {
+        const resultDiv = document.getElementById('config-result');
+        resultDiv.innerHTML = 'Loading...';
+
+        try {
+            const response = await fetch('/DisclosureTest/GetFormConfiguration', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+            resultDiv.innerHTML = JSON.stringify(result, null, 2);
+        } catch (error) {
+            resultDiv.innerHTML = `Error: ${error.message}`;
+        }
+    }
+
+    // Test function to create form display
+    async function testCreateFormDisplay() {
+        const resultDiv = document.getElementById('display-result');
+        resultDiv.innerHTML = 'Loading...';
+
+        try {
+            const response = await fetch('/DisclosureTest/CreateFormDisplay', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+            resultDiv.innerHTML = JSON.stringify(result, null, 2);
+        } catch (error) {
+            resultDiv.innerHTML = `Error: ${error.message}`;
+        }
+    }
+
+    // Test function to validate sample responses
+    async function testValidateResponses() {
+        const resultDiv = document.getElementById('validation-result');
+        resultDiv.innerHTML = 'Loading...';
+
+        // Create sample responses for testing
+        const sampleResponses = [
+            {
+                QuestionKey: "general_company_overview",
+                ResponseValue: "We are a leading supplier with 10+ years experience",
+                IsRequired: true
+            },
+            {
+                QuestionKey: "compliance_certifications",
+                ResponseValue: "ISO9001, ISO14001",
+                IsRequired: true
+            },
+            {
+                QuestionKey: "financial_annual_revenue",
+                ResponseValue: "5000000",
+                IsRequired: false
+            }
+        ];
+
+        try {
+            const response = await fetch('/DisclosureTest/ValidateDisclosureResponses', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(sampleResponses)
+            });
+
+            const result = await response.json();
+            resultDiv.innerHTML = JSON.stringify(result, null, 2);
+        } catch (error) {
+            resultDiv.innerHTML = `Error: ${error.message}`;
+        }
+    }
+
+    // Load interactive disclosure form
+    async function loadInteractiveForm() {
+        const container = document.getElementById('interactive-form');
+        container.innerHTML = 'Loading interactive form...';
+
+        try {
+            // First get the form display structure
+            const response = await fetch('/DisclosureTest/CreateFormDisplay', {
+                method: 'GET',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            });
+
+            const result = await response.json();
+
+            if (result.success && result.data) {
+                renderInteractiveForm(result.data, container);
+            } else {
+                container.innerHTML = 'Failed to load form: ' + (result.message || 'Unknown error');
+            }
+        } catch (error) {
+            container.innerHTML = `Error loading form: ${error.message}`;
+        }
+    }
+
+    // Render interactive form from display model
+    function renderInteractiveForm(formDisplay, container) {
+        let formHtml = '<h4>' + formDisplay.FormTitle + '</h4>';
+        formHtml += '<p>' + formDisplay.FormDescription + '</p>';
+
+        formDisplay.FormSections.forEach(section => {
+            formHtml += `<div class="disclosure-section">
+                <h5>${section.SectionTitle}</h5>
+                <p>${section.SectionDescription}</p>`;
+
+            section.Questions.forEach(question => {
+                const q = question.Question;
+                formHtml += `<div class="disclosure-question">
+                    <div class="question-label">${q.QuestionText} ${q.IsRequired ? '*' : ''}</div>
+                    <div class="question-description">${q.Description || ''}</div>
+                    ${renderQuestionInput(q)}
+                </div>`;
+            });
+
+            formHtml += '</div>';
+        });
+
+        formHtml += '<button type="button" class="btn btn-warning" onclick="validateCurrentForm()">Validate Current Responses</button>';
+
+        container.innerHTML = formHtml;
+    }
+
+    // Render appropriate input for question type
+    function renderQuestionInput(question) {
+        const questionKey = question.QuestionKey;
+
+        switch (question.ResponseType) {
+            case 'Boolean':
+                return `<select class="form-control" id="${questionKey}" data-question-key="${questionKey}">
+                    <option value="">Select...</option>
+                    <option value="true">Yes</option>
+                    <option value="false">No</option>
+                </select>`;
+
+            case 'Number':
+                return `<input type="number" class="form-control" id="${questionKey}" data-question-key="${questionKey}" placeholder="Enter number">`;
+
+            case 'Date':
+                return `<input type="date" class="form-control" id="${questionKey}" data-question-key="${questionKey}">`;
+
+            case 'MultiChoice':
+                let optionsHtml = '<option value="">Select...</option>';
+                if (question.Options) {
+                    question.Options.forEach(option => {
+                        optionsHtml += `<option value="${option.OptionKey}">${option.DisplayText}</option>`;
+                    });
+                }
+                return `<select class="form-control" id="${questionKey}" data-question-key="${questionKey}">
+                    ${optionsHtml}
+                </select>`;
+
+            default: // Text
+                return `<textarea class="form-control" id="${questionKey}" data-question-key="${questionKey}" placeholder="Enter your response" rows="3"></textarea>`;
+        }
+    }
+
+    // Validate current form responses
+    async function validateCurrentForm() {
+        const responses = [];
+        const inputs = document.querySelectorAll('[data-question-key]');
+
+        inputs.forEach(input => {
+            const questionKey = input.getAttribute('data-question-key');
+            const value = input.value;
+
+            responses.push({
+                QuestionKey: questionKey,
+                ResponseValue: value,
+                IsRequired: input.closest('.disclosure-question').querySelector('.question-label').textContent.includes('*')
+            });
+        });
+
+        try {
+            const response = await fetch('/DisclosureTest/ValidateDisclosureResponses', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(responses)
+            });
+
+            const result = await response.json();
+
+            if (result.success) {
+                alert('✅ Validation passed! All responses are valid.');
+            } else {
+                let errorMessage = '❌ Validation failed:\n\n';
+                result.errors.forEach(error => {
+                    errorMessage += `• ${error}\n`;
+                });
+                alert(errorMessage);
+            }
+        } catch (error) {
+            alert(`Error during validation: ${error.message}`);
+        }
+    }
+</script>
+
+                   
+                   
+                   
+                   

@@ -1,0 +1,11 @@
+{
+  "Group": "SITA",
+  "FriendlyName": "SITA Contract Management",
+  "SystemName": "Nop.Plugin.Sita.ContractManagement",
+  "Version": "1.0.2",
+  "SupportedVersions": ["4.80"],
+  "Author": "Elton Oliver",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.Sita.ContractManagement.dll",
+  "Description": "Manage vendor contracts (RFB) mapped to South African provinces, integrated into the Vendor section."
+}

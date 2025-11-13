@@ -1,0 +1,124 @@
+@model Nop.Plugin.SITA.EvaluationPortal.Models.ScreeningReportModel
+
+@using Nop.Plugin.SITA.SupplierPortal.Models.Shared
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Screening Report";
+
+    // Shared SITA styles
+    NopHtml.AppendCssFileParts("~/Themes/eCatalogue/Content/css/sita-shared.css");
+
+    // Breadcrumb
+    var breadcrumb = new SitaBreadcrumbModel();
+    breadcrumb.AddItem("Evaluation Portal", Url.Action("Index", "EvaluationPortal"), isActive: false);
+    breadcrumb.AddItem("Screening Report", isActive: true);
+
+    // Page header with summary
+    var summaryText = Model.TotalSubmissions > 0
+        ? $"{Model.TotalRFQsWithSubmissions} RFQ{(Model.TotalRFQsWithSubmissions != 1 ? "s" : "")} with {Model.TotalSubmissions} submissions"
+        : "RFQs that have received bid submissions from suppliers";
+
+    var pageHeader = SitaPageHeaderModel.CreateWithBreadcrumb(
+        "Screening Report",
+        summaryText,
+        breadcrumb,
+        "fas fa-clipboard-list"
+    );
+}
+
+@await Html.SitaPageHeaderAsync(pageHeader)
+
+<!-- Download Buttons -->
+<div class="download-buttons mb-3 d-flex gap-2">
+    <button type="button" id="download-pdf" class="btn btn-download btn-pdf">
+        <i class="fas fa-file-pdf"></i> <span>Download PDF</span>
+    </button>
+    <button type="button" id="download-excel" class="btn btn-download btn-excel">
+        <i class="fas fa-file-excel"></i> <span>Download Excel</span>
+    </button>
+    <button type="button" id="download-csv" class="btn btn-download btn-csv">
+        <i class="fas fa-file-csv"></i> <span>Download CSV</span>
+    </button>
+</div>
+
+<!-- Screening Report Table -->
+<div class="rfq-listing" id="rfq-listings">
+    @await Html.PartialAsync("~/Plugins/SITA.EvaluationPortal/Views/EvaluationPortal/_ScreeningReportTable.cshtml", Model)
+</div>
+
+@if (Model.TotalSubmissions > 0)
+{
+    <div class="table-footer mt-3">
+        <small class="text-muted">
+            Showing @Model.TotalRFQsWithSubmissions RFQs with @Model.TotalSubmissions submissions
+        </small>
+    </div>
+}
+
+<style>
+    .download-buttons .btn {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-weight: 500;
+        padding: 8px 18px;
+        border-radius: 6px;
+        transition: background 0.2s, color 0.2s;
+    }
+
+    .download-buttons .btn-pdf {
+        background: #fff;
+        color: #d32f2f;
+        border: 1px solid #d32f2f;
+    }
+
+        .download-buttons .btn-pdf:hover {
+            background: #d32f2f;
+            color: #fff;
+        }
+
+    .download-buttons .btn-excel {
+        background: #fff;
+        color: #388e3c;
+        border: 1px solid #388e3c;
+    }
+
+        .download-buttons .btn-excel:hover {
+            background: #388e3c;
+            color: #fff;
+        }
+
+    .download-buttons .btn-csv {
+        background: #fff;
+        color: #1976d2;
+        border: 1px solid #1976d2;
+    }
+
+        .download-buttons .btn-csv:hover {
+            background: #1976d2;
+            color: #fff;
+        }
+</style>
+
+<!-- Anti-forgery token for AJAX POST -->
+<div id="anti-forgery-token" style="display:none">@Html.AntiForgeryToken()</div>
+
+<script>
+    function downloadScreeningReport(format) {
+        var token = $('input[name="__RequestVerificationToken"]').first().val();
+        var $form = $('<form>', {
+            method: 'POST',
+            action: '@Url.Action("DownloadScreeningReport", "EvaluationPortal")',
+            style: 'display:none'
+        });
+        $form.append($('<input>', { type: 'hidden', name: 'Format', value: format }));
+        $form.append($('<input>', { type: 'hidden', name: '__RequestVerificationToken', value: token }));
+        $('body').append($form);
+        $form.submit();
+        $form.remove();
+    }
+
+    $('#download-pdf').on('click', function () { downloadScreeningReport('pdf'); });
+    $('#download-excel').on('click', function () { downloadScreeningReport('excel'); });
+    $('#download-csv').on('click', function () { downloadScreeningReport('csv'); });
+</script>

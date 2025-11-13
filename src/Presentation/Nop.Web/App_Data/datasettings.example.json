@@ -1,0 +1,4 @@
+{
+  "DataProvider": "mysql",
+  "DataConnectionString": "Server=localhost;User ID=YOUR_USERNAME;Password=YOUR_PASSWORD;Database=YOUR_DATABASE;Allow User Variables=True;Use XA Transactions=False"
+}

@@ -1,0 +1,10 @@
+{
+  "Group": "SITA",
+  "FriendlyName": "Customer Management API",
+  "SystemName": "Nop.Plugin.SITA.CustomerManagement",
+  "Version": "1.0",
+  "SupportedVersions": [ "4.80" ],
+  "Author": "Elton Oliver",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.SITA.CustomerManagement.dll"
+}

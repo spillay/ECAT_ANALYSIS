@@ -1,0 +1,289 @@
+﻿@model Nop.Plugin.Custom.GetOtp.Models.GetOtpModel
+
+@{
+	Layout = "";
+}
+<div class="fieldset" id="optValidationMain" style="display: block;">
+	<div class="title">
+		<strong>OTP Validation</strong>
+	</div>
+	<div id="getOtpContainer" class="form-fields">
+		<div class="inputs">
+			<div class="buttons">
+				<button type="button" id="customerGetOtpBtn" class="button-1 register-next-step-button">Send OTP</button>
+				
+			</div>
+		</div>
+		<form>
+			<div class="inputs" id="customerMainValidationWrapper" style="display: none;">
+				<label id="customerOtpLabel" for="customerGetOtp">OTP Number:</label>
+				<input type="text" id="customerGetOtp" style="margin-bottom: 5px;" />
+				<div class="buttons">
+					<button type="button" id="customerValidateOtpBtn" class="button-1 register-next-step-button">Validate OTP</button>
+				</div>
+			</div>
+		</form>
+		<div class="inputs">
+			<span id="customerSuccessMessage" class="field-validation-error"></span>
+			<span id="customerErrorMessage" class="field-validation-error"></span>
+		</div>
+	</div>
+</div>
+
+<form id="otpForm">
+	@Html.AntiForgeryToken()
+</form>
+
+<script>
+	document.addEventListener("DOMContentLoaded", function () {
+		const otpValidationMain = document.getElementById("optValidationMain");
+		const customerMainValidationWrapper = document.getElementById("customerMainValidationWrapper");
+		document.getElementById("customerPreRegistrationValidationWrapper").style.display = 'none';
+		document.getElementById("customerPreRegistrationValidationWrapperForButtons").style.display = 'none';
+		const getOtpBtn = document.getElementById("customerGetOtpBtn");
+		const validateOtpBtn = document.getElementById("customerValidateOtpBtn");
+		const customerOtpLabel = document.getElementById("customerOtpLabel");
+		const otpInput = document.getElementById("customerGetOtp");
+		const errorMessage = document.getElementById("customerErrorMessage");
+		const successMessage = document.getElementById("customerSuccessMessage");
+		const consentCheckbox = document.getElementById("accept-consent");
+
+		const fields = [
+			"FirstName", "LastName", "Email", "Username", "Company", "VatNumber",
+			"StreetAddress", "StreetAddress2", "County", "CountryId", "ZipPostalCode", "Phone", "City"
+		];
+
+		getOtpBtn.disabled = !consentCheckbox.checked;
+
+		// Add event listener to enable/disable button when checkbox is clicked
+		consentCheckbox.addEventListener("change", function () {
+			getOtpBtn.disabled = !this.checked;
+		});
+
+		// Check if all required fields are filled
+		function validateFields() {
+			let allFieldsFilled = true;
+
+			fields.forEach(fieldId => {
+				const field = document.getElementById(fieldId);
+				if (field && field.value.trim() === "") {
+					field.style.border = "2px solid red";
+					allFieldsFilled = false;
+				} else if (field) {
+					field.style.border = "";
+				}
+			});
+
+			// Remove error message
+			if (allFieldsFilled) {
+				errorMessage.innerText = "";
+			}
+		}
+
+		// Validate input dynamically
+		function removeRedBorder(event) {
+			if (event.target.value.trim() !== "") {
+				event.target.style.border = ""; // Remove red border
+			}
+		}
+
+		// Event listeners to each field to remove red border on input
+		fields.forEach(fieldId => {
+			const field = document.getElementById(fieldId);
+			if (field) {
+				field.addEventListener("input", removeRedBorder);
+			}
+		});
+		
+
+		let receivedOtp = ""; // Store the received OTP here
+
+		// Get CSRF token from the hidden form field
+		const antiForgeryToken = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+		getOtpBtn.addEventListener("click", function () {
+			
+			let isValid = true;
+
+			// Validate these fields first 
+			const phoneField = document.querySelector("#Phone");
+			const idNumberField = document.querySelector("#IdNumber");
+			const emailField = document.querySelector("#Email");
+			const corporateIdField = document.querySelector("#CorporateId");
+
+			// Validate required fields
+			fields.forEach(fieldId => {
+				const field = document.getElementById(fieldId);
+				if (field && field.value.trim() === "") {
+					field.style.border = "2px solid red"; 
+					isValid = false;
+				} else if (field) {
+					field.style.border = ""; 
+				}
+			});
+
+			if (!isValid) {
+				errorMessage.innerText = "Please fill in all required fields.";
+				successMessage.innerText = "";
+				return;
+			}
+
+			// Step 1: Check if any of the values already exist
+			fetch("/check-user-exists", {
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"RequestVerificationToken": antiForgeryToken // CSRF token
+				},
+				body: JSON.stringify({
+					phone: phoneField.value.trim(),
+					idNumber: idNumberField.value.trim(),
+					email: emailField.value.trim(),
+					corporateId: corporateIdField.value.trim()
+				})
+			})
+				.then(response => response.json())
+				.then(data => {
+					if (data.exists) {
+						errorMessage.innerText = data.message; // Backend will return the specific issue
+						successMessage.innerText = "";
+					} else {
+						// Step 2: If all values are unique, proceed to request OTP
+						// const userEmail = '@Model.UserEmail'; // 'elton.oliver@sita.co.za'; //
+						// const userCellphone = '@Model.UserCellphone'; // '0722153138'; //
+						const userEmail = document.getElementById("Email")?.value.trim();
+						const userCellphone = document.getElementById("Phone")?.value.trim();
+
+						if (!userEmail || !userCellphone) {
+							errorMessage.innerText = "Email and Cellphone are required.";
+							successMessage.innerText = "";
+							return;
+						}
+
+						getOtpBtn.disabled = true; // Disable button during request
+
+						fetch(`@Url.Action("GetOtpRequest", "GetOtp")?userEmail=${userEmail}&userCellphone=${userCellphone}`, {
+							method: 'GET',
+							headers: {
+								'Content-Type': 'application/json',
+								'RequestVerificationToken': antiForgeryToken // CSRF protection
+							},
+						})
+							.then(response => response.json())
+							.then(data => {
+								if (data.Otp) {
+									receivedOtp = data.Otp; // Store the received OTP for validation
+
+									/*customerOtpLabel.style.display = 'block';
+									otpInput.style.display = 'flex';
+
+									validateOtpBtn.style.display = 'inline'; */
+									customerMainValidationWrapper.style.display = 'block';
+									getOtpBtn.style.display = 'none';
+									successMessage.style.color = 'blue';
+									successMessage.innerText = "OTP has been sent to: " + userEmail + " and " + userCellphone;
+									errorMessage.innerText = "";
+
+								} else {
+									errorMessage.innerText = data.Error || "Failed to send OTP.";
+									successMessage.innerText = "";
+								}
+							})
+							.catch(error => {
+								errorMessage.innerText = "An error occurred while fetching the OTP.";
+								console.error("Error:", error);
+							})
+							.finally(() => {
+								getOtpBtn.disabled = false; // Re-enable button after request
+							});
+					}
+				})
+				.catch(error => {
+					console.error("Error checking user data:", error);
+					errorMessage.innerText = "Something went wrong. Please try again.";
+				});
+
+			// const userEmail = 'elton.oliver@sita.co.za'; // '@Model.UserEmail';
+			// const userCellphone = '0722153138'; // '@Model.UserCellphone';
+
+			// if (!userEmail || !userCellphone) {
+			// 	errorMessage.innerText = "Email and Cellphone are required.";
+			// 	successMessage.innerText = "";
+			// 	return;
+			// }
+
+			// getOtpBtn.disabled = true; // Disable button during request
+
+			// fetch(`@Url.Action("GetOtpRequest", "GetOtp")?userEmail=${userEmail}&userCellphone=${userCellphone}`, {
+			// 	method: 'GET',
+			// 	headers: {
+			// 		'Content-Type': 'application/json',
+			// 		'RequestVerificationToken': antiForgeryToken // CSRF protection
+			// 	},
+			// })
+			// 	.then(response => response.json())
+			// 	.then(data => {
+			// 		if (data.Otp) {
+			// 			receivedOtp = data.Otp; // Store the received OTP for validation
+						
+			// 			/*customerOtpLabel.style.display = 'block';
+			// 			otpInput.style.display = 'flex'; 
+						
+			// 			validateOtpBtn.style.display = 'inline'; */
+			// 			customerMainValidationWrapper.style.display = 'block';
+			// 			getOtpBtn.style.display = 'none';
+			// 			successMessage.style.color = 'blue';
+			// 			successMessage.innerText = "PLEASE NOTE THIS IS ONLY FOR TESTING: " + receivedOtp;
+			// 			errorMessage.innerText = "";
+						
+			// 		} else {
+			// 			errorMessage.innerText = data.Error || "Failed to send OTP.";
+			// 			successMessage.innerText = "";
+			// 		}
+			// 	})
+			// 	.catch(error => {
+			// 		errorMessage.innerText = "An error occurred while fetching the OTP.";
+			// 		console.error("Error:", error);
+			// 	})
+			// 	.finally(() => {
+			// 		getOtpBtn.disabled = false; // Re-enable button after request
+			// 	});
+		});
+		/***************END OF OTP BUTTON PRESSED *************/
+		customerValidateOtpBtn.addEventListener("click", function () {
+			const otpValue = otpInput.value;
+			console.log("This is the OTP: " + receivedOtp);
+
+			if (!otpValue) {
+				errorMessage.innerText = "Please enter the OTP.";
+				successMessage.innerText = "";
+				return;
+			}
+
+			// Compare the received OTP with the user input
+			if (otpValue === receivedOtp) {
+				successMessage.innerText = "OTP validated successfully!";
+				successMessage.style.display = 'block';
+				errorMessage.innerText = "";
+				// Registration Form Password
+				document.getElementById("customerPreRegistrationValidationWrapper").style.display = 'block';
+				document.getElementById("customerPreRegistrationValidationWrapper").scrollIntoView({ behavior: "smooth", block: "center" });
+				document.getElementById("customerPreRegistrationValidationWrapper").focus();
+				document.getElementById("customerPreRegistrationValidationWrapperForButtons").style.display = 'block';
+				otpValidationMain.style.display = 'none';
+				// Make all Fields Read-only
+				fields.forEach(field => {
+					const fieldElement = document.getElementById(field);
+					if (fieldElement) {
+						fieldElement.readOnly = true; 
+					}
+				});
+			} else {
+				errorMessage.innerText = "Invalid OTP. Please try again.";
+				errorMessage.style.display = 'inline';
+				successMessage.innerText = "";
+			}
+		});
+	});
+
+</script>

@@ -1,0 +1,11 @@
+{
+  "Group": "SITA",
+  "FriendlyName": "Buyer Manager Linking",
+  "SystemName": "SITA.BuyerManager",
+  "Version": "1.00",
+  "SupportedVersions": [ "4.80" ],
+  "Author": "SITA Development Team",
+  "DisplayOrder": 1,
+  "FileName": "Nop.Plugin.SITA.BuyerManager.dll",
+  "Description": "Allows buyers to link to their managers during and after registration."
+}

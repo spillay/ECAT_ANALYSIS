@@ -1,0 +1,305 @@
+@using Nop.Core
+@using Nop.Plugin.SITA.SupplierPortal.Models
+@model IPagedList<RFQModel>
+@{
+    Layout = "_ColumnsOne";
+    ViewBag.PageTitle = "Pending Submissions";
+}
+
+<style>
+    .sita-primary {
+        color: #00539f;
+    }
+
+    .sita-bg-primary {
+        background-color: #00539f;
+    }
+
+    .breadcrumb {
+        display: flex;
+        list-style: none;
+        padding: 10px 0;
+        margin: 0 0 20px 0;
+        background: #f8f9fa;
+        border-radius: 4px;
+        padding: 10px 15px;
+    }
+
+    .breadcrumb li {
+        display: flex;
+        align-items: center;
+    }
+
+    .breadcrumb li:not(:last-child)::after {
+        content: '>';
+        margin: 0 10px;
+        color: #6c757d;
+    }
+
+    .breadcrumb a {
+        color: #00539f;
+        text-decoration: none;
+    }
+
+    .breadcrumb a:hover {
+        text-decoration: underline;
+    }
+
+    .rfq-card {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        padding: 20px;
+        background: white;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        border-left: 4px solid #ffc107;
+        /* Orange accent for pending submissions */
+    }
+
+    .rfq-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #eee;
+    }
+
+    .rfq-title {
+        font-size: 18px;
+        font-weight: bold;
+        color: #00539f;
+    }
+
+    .rfq-status {
+        padding: 4px 12px;
+        border-radius: 20px;
+        background-color: #ffc107;
+        /* Orange for pending submissions */
+        color: #212529;
+        font-size: 12px;
+        font-weight: bold;
+    }
+
+    .rfq-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+        margin-bottom: 15px;
+    }
+
+    .rfq-detail {
+        padding: 10px;
+        background: #f8f9fa;
+        border-radius: 4px;
+    }
+
+    .rfq-detail strong {
+        color: #00539f;
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .rfq-actions {
+        text-align: right;
+        padding-top: 10px;
+        border-top: 1px solid #eee;
+        display: flex;
+        gap: 10px;
+        justify-content: flex-end;
+    }
+
+    .btn-primary {
+        background-color: #00539f;
+        border-color: #00539f;
+        color: white;
+        padding: 8px 16px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .btn-primary:hover {
+        background-color: #003d7a;
+        color: white;
+        text-decoration: none;
+    }
+
+    .btn-success {
+        background-color: #28a745;
+        border-color: #28a745;
+        color: white;
+        padding: 8px 20px;
+        border-radius: 4px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .btn-success:hover {
+        background-color: #218838;
+        color: white;
+        text-decoration: none;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        color: #6c757d;
+    }
+
+    .empty-state i {
+        font-size: 48px;
+        margin-bottom: 20px;
+        color: #ffc107;
+        /* Orange theme for pending submissions */
+    }
+
+    .page-header {
+        margin-bottom: 30px;
+    }
+
+    .page-title {
+        font-size: 28px;
+        font-weight: bold;
+        color: #00539f;
+        margin-bottom: 10px;
+    }
+
+    .page-description {
+        color: #6c757d;
+        font-size: 16px;
+    }
+
+    /* Deadline urgency styling */
+    .deadline-urgent {
+        color: #dc3545;
+        font-weight: bold;
+    }
+
+    .deadline-soon {
+        color: #fd7e14;
+        font-weight: bold;
+    }
+
+    .time-remaining {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 5px;
+    }
+
+    .time-remaining.urgent {
+        color: #dc3545;
+        font-weight: bold;
+    }
+</style>
+
+<div class="page-header">
+    <ul class="breadcrumb">
+        <li><a href="@Url.Action("Index", "SupplierPortal")">Supplier Portal</a></li>
+        <li>Pending Submissions</li>
+    </ul>
+
+    <h1 class="page-title">Pending Submissions</h1>
+    <p class="page-description">RFQs you've acknowledged and need to submit bids for</p>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="rfq-listing">
+        @foreach (var rfq in Model)
+        {
+            var timeRemaining = rfq.ClosingDate - DateTime.UtcNow;
+            var daysRemaining = (int)timeRemaining.TotalDays;
+            var isUrgent = daysRemaining <= 3;
+            var isSoon = daysRemaining <= 7 && daysRemaining > 3;
+
+            <div class="rfq-card">
+                <div class="rfq-header">
+                    <div class="rfq-title">@rfq.Title</div>
+                    <div class="rfq-status">PENDING SUBMISSION</div>
+                </div>
+
+                <div class="rfq-details">
+                    <div class="rfq-detail">
+                        <strong>Publication Date</strong>
+                        @rfq.PublicationDate.ToString("MMM dd, yyyy")
+                    </div>
+                    <div class="rfq-detail">
+                        <strong>Department</strong>
+                        @rfq.Department
+                    </div>
+                    <div class="rfq-detail">
+                        <strong>Acknowledged On</strong>
+                        @if (rfq.AcknowledgedOnUtc.HasValue)
+                        {
+                            @rfq.AcknowledgedOnUtc.Value.ToString("MMM dd, yyyy")
+                        }
+                        else
+                        {
+                            <span>-</span>
+                        }
+                    </div>
+                    <div class="rfq-detail">
+                        <strong>Closing Date</strong>
+                        <span class="@(isUrgent ? "deadline-urgent" : isSoon ? "deadline-soon" : "")">
+                            @rfq.ClosingDate.ToString("MMM dd, yyyy")
+                        </span>
+                        <div class="time-remaining @(isUrgent ? "urgent" : "")">
+                            @if (daysRemaining > 0)
+                            {
+                                if (daysRemaining == 1)
+                                {
+                                    <span>1 day remaining</span>
+                                }
+                                else
+                                {
+                                    <span>@daysRemaining days remaining</span>
+                                }
+                            }
+                            else
+                            {
+                                <span>Deadline passed</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+
+                <div class="rfq-actions">
+                    <a href="@Url.Action("RFQDetails", "SupplierPortal", new { id = rfq.Id, returnUrl = "PendingSubmissions" })"
+                        class="btn-primary">
+                        <i class="fas fa-eye"></i> View Details
+                    </a>
+                    @if (rfq.ClosingDate > DateTime.UtcNow)
+                    {
+                        <a href="@Url.Action("SubmitBid", "SupplierPortal", new { rfqId = rfq.Id })" class="btn-success">
+                            <i class="fas fa-paper-plane"></i> Submit Bid Now
+                        </a>
+                    }
+                    else
+                    {
+                        <span class="btn btn-secondary disabled">
+                            <i class="fas fa-clock"></i> Deadline Passed
+                        </span>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="empty-state">
+        <i class="fas fa-clipboard-check"></i>
+        <h3>No Pending Submissions</h3>
+        <p>You have no acknowledged RFQs waiting for bid submission.<br />
+            Visit <a href="@Url.Action("NewlyPublishedRFQs", "SupplierPortal")">Newly Published RFQs</a> to find new
+            opportunities.</p>
+    </div>
+}
+
+       
+       
+       
+                       
+           
