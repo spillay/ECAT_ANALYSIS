@@ -244,45 +244,5 @@ public partial class VendorService : IVendorService
         return text;
     }
 
-	/// <summary>
-	/// This is to check the MAAA Number before proceeding to the OTP
-	/// </summary>
-	public async Task<bool> MaaaNumberExistsAsync(string maaaNumber)
-	{
-
-		if (string.IsNullOrWhiteSpace(maaaNumber))
-		{
-			//_logger.LogWarning("MaaaNumber is empty or whitespace.");
-			return false;
-		}
-
-
-		try
-		{
-			//_logger.LogDebug("Checking if MAAA number exists: {MaaaNumber}", maaaNumber);
-			//return await _vendorRepository.Table.AnyAsync(v => v.MaaaNumber == maaaNumber);
-			bool exists = await _vendorRepository.Table.AnyAsync(v => v.MaaaNumber == maaaNumber);
-
-			// _logger.LogDebug("MAAA number exists: {Exists} for {MaaaNumber}", exists, maaaNumber);
-
-			return exists;
-		}
-		catch (Exception ex)
-		{
-			// _logger.LogError(ex, "Error checking if MAAA number exists: {MaaaNumber}", maaaNumber);
-			return false;
-		}
-	}
-
-	public async Task<int> GetVendorIdByMaaaNumber(string maaaNumber)
-	{
-		var vendor = await _vendorRepository.Table
-		.FirstOrDefaultAsync(v => v.MaaaNumber == maaaNumber);
-
-		// If no vendor is found, return 0 or another default value
-		return vendor?.Id ?? -1;
-	}
-
-
-	#endregion
+    #endregion
 }

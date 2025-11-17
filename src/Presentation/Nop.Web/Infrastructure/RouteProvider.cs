@@ -746,17 +746,7 @@ public partial class RouteProvider : BaseRouteProvider, IRouteProvider
         //fallback is intended to handle cases when no other endpoint has matched
         //we use it to invoke [CheckLanguageSeoCode] and give a chance to find a localized route
         endpointRouteBuilder.MapFallbackToController("FallbackRedirect", "Common");
-
-		///<summary>
-		/// ADDED BY ELTON 2025/02/25
-		/// </summary>
-		/// Vendor Award Letter Upload Page
-		endpointRouteBuilder.MapControllerRoute(
-			name: "VendorAwardLetterUpload",
-			pattern: "{lang}/vendor-award-letter/upload",
-			defaults: new { controller = "VendorAwardLetterPage", action = "UploadPage" }
-		);
-	}
+    }
 
     #endregion
 

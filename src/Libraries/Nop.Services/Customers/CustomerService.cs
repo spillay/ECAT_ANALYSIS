@@ -1674,46 +1674,7 @@ public partial class CustomerService : ICustomerService
         return await GetCustomerAddressAsync(customer.Id, customer.ShippingAddressId ?? 0);
     }
 
-	/// Returns true if the customer exist
-	/// Added by Elton 2025-03-26
-	/// To prevent Vendors from registering twice with the same MAAA Number
-	/// </summary>
-	/// <param name="vendorId"></param>
-	/// <returns></returns>
-	public async Task<bool> GetCustomerByVendorId(int vendorId)
-	{
-		var customer = await _customerRepository.Table
-		.FirstOrDefaultAsync(c => c.VendorId == vendorId);
+    #endregion
 
-		return customer != null;
-	}
-
-	public async Task<Customer> GetCustomerByPhoneAsync(string phoneNumber)
-	{
-		return await _customerRepository.Table
-			.FirstOrDefaultAsync(c => c.Phone == phoneNumber);
-	}
-	#endregion
-
-	#region
-	public async Task<Customer> GetCustomerByEmployeeNumberAsync(string employeeNumber)
-	{
-		return await _customerRepository.Table
-			.FirstOrDefaultAsync(c => c.CorporateId == employeeNumber);
-	}
-	#endregion
-	public async Task<Customer> GetCustomerByCriteriaAsync(string phone, string idNumber, string email, string corporateId)
-	{
-		return await Task.Run(() =>
-	 _customerRepository.Table
-		 .FirstOrDefault(c =>
-			 c.Email == email ||
-			 c.Phone == phone ||
-			 c.IdNumber == idNumber ||
-			 c.CorporateId == corporateId
-		 ));
-	}
-
-
-#endregion
+    #endregion
 }

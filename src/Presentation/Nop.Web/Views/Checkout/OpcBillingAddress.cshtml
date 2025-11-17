@@ -7,13 +7,12 @@
 }
 
 <div class="checkout-data">
-    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-    PublicWidgetZones.OpCheckoutBillingAddressTop, additionalData = Model })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpCheckoutBillingAddressTop, additionalData = Model })
     @if (Model.ShipToSameAddressAllowed)
     {
         <div class="section ship-to-same-address">
             <p class="selector">
-                <input asp-for="ShipToSameAddress" />
+                <input asp-for="ShipToSameAddress"/>
                 <label asp-for="ShipToSameAddress">@T("Checkout.ShipToSameAddress")</label>
             </p>
         </div>
@@ -21,8 +20,7 @@
     @if (Model.ExistingAddresses.Count > 0)
     {
         <div class="section select-billing-address">
-            <label for="billing-address-select">Select a delivery address from your address book or enter a new
-                address.</label>
+            <label for="billing-address-select">@T("Checkout.SelectBillingAddressOrEnterNewOne")</label>
             @if (Model.InvalidExistingAddresses.Count > 0)
             {
                 <label class="min-amount-warning">
@@ -30,8 +28,8 @@
                 </label>
             }
             <div class="opc-select-address-container">
-                <select name="billing_address_id" id="billing-address-select" class="address-select" title=""
-                    onchange="Billing.resetBillingForm();Billing.setDefaultCountry(@(Model.BillingNewAddress.DefaultCountryId ?? 0));Billing.newAddress(!this.value)">
+                <select name="billing_address_id" id="billing-address-select" class="address-select"
+                    title="" onchange="Billing.resetBillingForm();Billing.setDefaultCountry(@(Model.BillingNewAddress.DefaultCountryId??0));Billing.newAddress(!this.value)">
                     @foreach (var address in Model.ExistingAddresses)
                     {
                         var addressLine = "";
@@ -44,17 +42,14 @@
                     <option value="" selected="@Model.NewAddressPreselected">@T("Checkout.NewAddress")</option>
                 </select>
 
-                <button id="edit-billing-address-button" type="button" class="button-1" style="display: none"
-                    onclick="Billing.editAddress('@(storeLocation)checkout/GetAddressById/'); return false;">@T("Common.Edit")</button>
+                <button id="edit-billing-address-button" type="button" class="button-1" style="display: none" onclick="Billing.editAddress('@(storeLocation)checkout/GetAddressById/'); return false;">@T("Common.Edit")</button>
 
-                <button id="delete-billing-address-button" type="button" class="button-1" style="display: none"
-                    onclick="Billing.deleteAddress('@(storeLocation)checkout/DeleteEditBillingAddress/'); return false;">@T("Common.Delete")</button>
-
+                <button id="delete-billing-address-button" type="button" class="button-1" style="display: none" onclick="Billing.deleteAddress('@(storeLocation)checkout/DeleteEditBillingAddress/'); return false;">@T("Common.Delete")</button>
+        
             </div>
         </div>
     }
-    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-    PublicWidgetZones.OpCheckoutBillingAddressMiddle, additionalData = Model })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpCheckoutBillingAddressMiddle, additionalData = Model })
     <div class="section new-billing-address" id="billing-new-address-form">
         @if (Model.EuVatEnabled)
         {
@@ -82,6 +77,5 @@
             }
         </div>
     </div>
-    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-    PublicWidgetZones.OpCheckoutBillingAddressBottom, additionalData = Model })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OpCheckoutBillingAddressBottom, additionalData = Model })
 </div>

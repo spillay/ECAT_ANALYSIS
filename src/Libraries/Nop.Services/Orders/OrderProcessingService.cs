@@ -280,8 +280,7 @@ public partial class OrderProcessingService : IOrderProcessingService
 
         var currentCurrency = await _workContext.GetWorkingCurrencyAsync();
         await PrepareAndValidateCustomerAsync(details, processPaymentRequest, currentCurrency);
-		// await PrepareAndValidateShoppingCartAndCheckoutAttributesAsync(details, processPaymentRequest, currentCurrency); THIS WAS CHANGED FROM ASYNC
-        await PrepareAndValidateShoppingCartAndCheckoutAttributes(details, processPaymentRequest, currentCurrency);
+        await PrepareAndValidateShoppingCartAndCheckoutAttributesAsync(details, processPaymentRequest, currentCurrency);
         await PrepareAndValidateBillingAddressAsync(details);
         await PrepareAndValidateShippingInfoAsync(details, processPaymentRequest);
         await PrepareAndValidateTotalsAsync(details, processPaymentRequest);
@@ -470,7 +469,7 @@ public partial class OrderProcessingService : IOrderProcessingService
     /// <param name="currentCurrency">The working currency</param>
     /// <returns>A task that represents the asynchronous operation</returns>
     /// <exception cref="NopException">Validation problems</exception>
-    protected virtual async Task PrepareAndValidateShoppingCartAndCheckoutAttributes(PlaceOrderContainer details, ProcessPaymentRequest processPaymentRequest, Currency currentCurrency)
+    protected virtual async Task PrepareAndValidateShoppingCartAndCheckoutAttributesAsync(PlaceOrderContainer details, ProcessPaymentRequest processPaymentRequest, Currency currentCurrency)
     {
         //checkout attributes
         details.CheckoutAttributesXml = await _genericAttributeService.GetAttributeAsync<string>(details.Customer, NopCustomerDefaults.CheckoutAttributes, processPaymentRequest.StoreId);

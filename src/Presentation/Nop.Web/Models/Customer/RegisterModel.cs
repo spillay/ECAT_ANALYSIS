@@ -151,11 +151,4 @@ public partial record RegisterModel : BaseNopModel
     public IList<CustomerAttributeModel> CustomerAttributes { get; set; }
 
     public IList<GdprConsentModel> GdprConsents { get; set; }
-
-	//TODO: ADDED BY ELTON
-	public string IdNumber { get; set; }
-
-	public string CorporateId { get; set; }
-
-	public int SecurityFlag { get; set; }
 }

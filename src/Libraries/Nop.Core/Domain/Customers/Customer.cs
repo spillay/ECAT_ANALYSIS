@@ -243,47 +243,12 @@ public partial class Customer : BaseEntity, ISoftDeletedEntity
     /// </summary>
     public int? ShippingAddressId { get; set; }
 
-	/// <summary>
-	/// Gets or sets the last name
-	/// </summary>
-	public string IdNumber { get; set; }
+    #region Custom properties
 
-	/// <summary>
-	/// Gets or sets the last name
-	/// </summary>
-	public string CorporateId { get; set; }
-
-	/// <summary>
-	/// Gets or sets the total number of awards received by the supplier
-	/// </summary>
-	public int? AwardCount { get; set; }
-
-	/// <summary>
-	/// Gets or sets the date and time of the last award received (UTC)
-	/// </summary>
-	public DateTime? LastAwardDateUtc { get; set; }
-
-	/// <summary>
-	/// Gets or sets the total value of all awards received by the supplier
-	/// </summary>
-	public decimal? TotalAwardValue { get; set; }
-
-	/// <summary>
-	/// Gets or sets the performance rating of the supplier
-	/// </summary>
-	public int? PerformanceRating { get; set; }
-
-	/// <summary>
-	/// Gets or sets a value indicating whether the supplier is preferred
-	/// </summary>
-	public bool? IsPreferredSupplier { get; set; }
-
-	#region Custom properties
-
-	/// <summary>
-	/// Gets or sets the vat number status
-	/// </summary>
-	public VatNumberStatus VatNumberStatus
+    /// <summary>
+    /// Gets or sets the vat number status
+    /// </summary>
+    public VatNumberStatus VatNumberStatus
     {
         get => (VatNumberStatus)VatNumberStatusId;
         set => VatNumberStatusId = (int)value;

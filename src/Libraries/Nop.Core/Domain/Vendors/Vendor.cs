@@ -108,9 +108,4 @@ public partial class Vendor : BaseEntity, ILocalizedEntity, ISlugSupported, ISof
     /// Gets or sets the customer identifier
     /// </summary>
     public int? PmCustomerId { get; set; }
-
-	/// <summary>
-	/// This is to get the MAAA Number
-	/// </summary>
-	public string MaaaNumber { get; set; }
 }

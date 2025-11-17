@@ -1,6 +1,5 @@
 ﻿@using Nop.Core
 @model CustomerInfoModel
-
 @inject Nop.Core.IWebHelper webHelper
 @{
     Layout = "_ColumnsTwo";
@@ -156,10 +155,7 @@
                                 }
                                 <span asp-validation-for="Company"></span>
                             </div>
-                           
                         }
-                        <!-- ELTON ADDED TO ACC INFO -->
-                        @await Component.InvokeAsync("BuyerManagerRegistration")
                         @if (Model.DisplayVatNumber)
                         {
                             <div class="inputs">

@@ -15,7 +15,7 @@
     </div>
     <div class="page-body">
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.RegisterTop, additionalData = Model })
-        <form asp-route="Register" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" autocomplete="off" id="registrationForm" style="display: none;">
+        <form asp-route="Register" asp-route-returnurl="@Context.Request.Query["ReturnUrl"]" method="post" autocomplete="off">
             <div asp-validation-summary="ModelOnly" class="message-error"></div>
             <div class="fieldset">
                 <div class="title">
@@ -67,28 +67,6 @@
                                 <nop-required />
                             }
                             <span asp-validation-for="LastName"></span>
-                        </div>
-
-                        @*TODO: ADDED BY ELTON 2025-02-11*@
-                        <div class="inputs">
-                            <label asp-for="IdNumber" asp-postfix=":">ID Number</label>
-                            <!-- <input asp-for="IdNumber" id="IdNumber" /> -->
-                            <input asp-for="IdNumber" id="IdNumber" maxlength="13"
-                                   data-val="true"
-                                   data-val-required="ID Number is required."
-                                   data-val-regex="ID Number must be exactly 13 digits. No alphanumeric or special characters are allowed."
-                                   data-val-regex-pattern="^\d{13}$" />
-                            <nop-required />
-                            <span asp-validation-for="IdNumber"></span>
-                            <span id="idNumberError" class="field-validation-error"></span>
-
-                        </div>
-
-                        <div class="inputs">
-                            <label asp-for="CorporateId" asp-postfix=":">Employee Number</label>
-                            <input asp-for="CorporateId" id="CorporateId" />
-                            <nop-required />
-                            <span asp-validation-for="CorporateId"></span>
                         </div>
                     }
                     @if (Model.DateOfBirthEnabled)
@@ -177,7 +155,6 @@
                     </div>
                 </div>
             }
-            @await Component.InvokeAsync("BuyerManagerRegistration")
             @if (Model.StreetAddressEnabled ||
                 Model.StreetAddress2Enabled ||
                 Model.ZipPostalCodeEnabled ||
@@ -238,7 +215,7 @@
                                 <span asp-validation-for="County"></span>
                             </div>
                         }
-                        @* @if (Model.CityEnabled)
+                        @if (Model.CityEnabled)
                         {
                             <div class="inputs">
                                 <label asp-for="City" asp-postfix=":"></label>
@@ -249,7 +226,7 @@
                                 }
                                 <span asp-validation-for="City"></span>
                             </div>
-                        } *@
+                        }
                         @if (Model.CountryEnabled)
                         {
                             <div class="inputs">
@@ -270,25 +247,13 @@
                         {
                             <div class="inputs">
                                 <label asp-for="StateProvinceId" asp-postfix=":"></label>
-                                <select id="StateProvinceId"  asp-for="StateProvinceId" asp-items="Model.AvailableStates"></select>
+                                <select asp-for="StateProvinceId" asp-items="Model.AvailableStates"></select>
                                 @if (Model.StateProvinceRequired)
                                 {
                                     <nop-required />
                                 }
                                 <span id="states-loading-progress" style="display: none;" class="please-wait">@T("Common.Wait")</span>
                                 <span asp-validation-for="StateProvinceId"></span>
-                            </div>
-                        }
-                        @if (Model.CityEnabled)
-                        {
-                            <div class="inputs">
-                                <label asp-for="City" asp-postfix=":"></label>
-                                <input asp-for="City" />
-                                @if (Model.CityRequired)
-                                {
-                                    <nop-required />
-                                }
-                                <span asp-validation-for="City"></span>
                             </div>
                         }
                     </div>
@@ -305,7 +270,7 @@
                         {
                             <div class="inputs">
                                 <label asp-for="Phone" asp-postfix=":"></label>
-                                <input asp-for="Phone" id="Phone"/>
+                                <input asp-for="Phone" />
                                 @if (Model.PhoneRequired)
                                 {
                                     <nop-required />
@@ -365,14 +330,14 @@
                     </div>
                 </div>
             }
-            <div class="fieldset" id="customerPreRegistrationValidationWrapper">
+            <div class="fieldset">
                 <div class="title">
                     <strong>@T("Account.YourPassword")</strong>
                 </div>
                 <div class="form-fields">
                     <div class="inputs">
                         <label asp-for="Password" asp-postfix=":"></label>
-                        <input asp-for="Password" id="Password" />
+                        <input asp-for="Password" />
                         <nop-required />
                         <span asp-validation-for="Password"></span>
                     </div>
@@ -472,12 +437,8 @@
                 </div>
             }
 
-            <div class="buttons" id="customerPreRegistrationValidationWrapperForButtons">
-                <button type="button" name="cancel-button" id="cancel-button" class="button-1 register-cancel-button" onclick="history.back();">
-                    Cancel
-                </button>
+            <div class="buttons">
                 <button type="submit" name="register-button" id="register-button" class="button-1 register-next-step-button">@T("Account.Register.Button")</button>
-
             </div>
         </form>
         <div class="external-authentication">
@@ -486,194 +447,3 @@
         @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.RegisterBottom, additionalData = Model })
     </div>
 </div>
-
-<script>
-    function toggleFields() {
-        var userType = document.getElementById("userType").value;
-        var itsmField = document.getElementById("itsmField");
-        var maaaField = document.getElementById("maaaField");
-
-        // Hide both fields initially
-        itsmField.style.display = "none";
-        maaaField.style.display = "none";
-
-        // Display the appropriate field based on selection
-        if (userType === "customer") {
-            itsmField.style.display = "block";
-        } else if (userType === "supplier") {
-            maaaField.style.display = "block";
-        }
-    }
-</script>
-
-<script>
-    function updateRegistrationFields(data) {
-        document.getElementById("tokenField").value = data.Token; // Update token field
-        document.getElementById("maaaNumberField").value = data.MaaaNumber; // Update MAAA number field
-        document.getElementById("isActiveField").innerText = data.IsActive ? "Yes" : "No"; // Update isActive field
-        document.getElementById("FirstName").value = data.MaaaNumber;
-    }
-</script>
-<text>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            const passwordInput = document.getElementById("Password");
-            const strengthIndicator = document.getElementById("password-strength");
-            const registerButton = document.getElementById("register-button");
-
-            //ADDED For ID Validation
-                const idNumberInputValue = document.getElementById("IdNumber");
-                const idNumberError = document.getElementById("idNumberError");
-
-                idNumberInputValue.addEventListener("input", function () {
-                    const idValue = idNumberInputValue.value.trim();
-                    const regex = /^\d{13}$/; // Must be exactly 13 digits
-
-                    if (idValue === "") {
-                        idNumberError.textContent = ""; // Let ASP.NET handle "required" message
-                    } else if (!regex.test(idValue)) {
-                        idNumberError.textContent = "ID Number must be exactly 13 digits.";
-                    } else if (!rsaIDNumberValid(idValue)) {
-                        idNumberError.textContent = "Invalid South African ID number!";
-                        idNumberError.style.display = "block"; // Ensure it's visible
-                        console.log("Invalid South African ID number!");
-                    } else {
-                        idNumberError.textContent = ""; // Clear error when valid
-                        idNumberError.style.display = "none"; // Hide when valid
-                        console.log("Valid South African ID number!");
-                    }
-                });
-
-            passwordInput.addEventListener("input", function () {
-                const password = passwordInput.value;
-                const strength = getPasswordStrength(password);
-
-                // Update the strength message and styling
-                console.log(`Password: ${password}, Strength: ${strength.message}`);
-                strengthIndicator.textContent = strength.message;
-                strengthIndicator.style.color = strength.color;
-
-                registerButton.disabled = strength.message !== "Strong";
-            });
-
-            function getPasswordStrength(password) {
-                const hasLowerCase = [...password].some(char => char >= 'a' && char <= 'z');
-                const hasUpperCase = [...password].some(char => char >= 'A' && char <= 'Z');
-                const hasDigit = [...password].some(char => char >= '0' && char <= '9');
-                const hasSpecialChar = [...password].some(char => "!@@#$%^&*".includes(char));
-                const isLongEnough = password.length >= 12;
-
-                let strengthScore = 0;
-
-                if (hasLowerCase) strengthScore++;
-                if (hasUpperCase) strengthScore++;
-                if (hasDigit) strengthScore++;
-                if (hasSpecialChar) strengthScore++;
-                if (isLongEnough) strengthScore++;
-
-                if (strengthScore === 5) {
-                    return { message: "Strong", color: "green" };
-                } else if (strengthScore >= 3) {
-                    return { message: "Medium", color: "orange" };
-                } else {
-                    return { message: "Weak", color: "red" };
-                }
-            }
-
-            // ADDED BY ELTON
-                // Function to validate South African ID number
-                $("#IdNumber").on("input", function () {
-                    const idNumber = $(this).val();
-                    const errorMessage = $("#idNumberError");
-
-                    if (!rsaIDNumberValid(idNumber)) {
-                        errorMessage.text("Invalid South African ID number!");
-                        errorMessage.show(); // Ensure it is visible
-                        console.log("Invalid South African ID number!");
-                    } else {
-                        errorMessage.text("");
-                        errorMessage.hide(); // Hide the message when valid
-                        console.log("Valid South African ID number!");
-                    }
-                });
-
-                function rsaIDNumberValid(idNumber) {
-                    if (idNumber.length !== 13 || !/^\d+$/.test(idNumber)) {
-                        return false;
-                    }
-
-                    const year = parseInt(idNumber.substring(0, 2), 10);
-                    const month = parseInt(idNumber.substring(2, 4), 10);
-                    const day = parseInt(idNumber.substring(4, 6), 10);
-
-                    if (!isValidDate(year, month, day)) {
-                        return false;
-                    }
-
-                    const checkDigit = parseInt(idNumber.substring(12), 10);
-                    return isValidLuhnCheck(idNumber.substring(0, 12), checkDigit);
-                }
-
-                // Function to check if the date is valid
-                function isValidDate(year, month, day) {
-                    const fullYear = year < 50 ? 2000 + year : 1900 + year;
-                    const date = new Date(fullYear, month - 1, day);
-                    return date.getFullYear() === fullYear && date.getMonth() === month - 1 && date.getDate() === day;
-                }
-
-                // Luhn algorithm check
-                function isValidLuhnCheck(idPrefix, checkDigit) {
-                    const digits = idPrefix.split("").map(Number);
-                    let sum = 0;
-                    for (let i = 0; i < digits.length; i++) {
-                        let digit = digits[digits.length - 1 - i];
-                        if (i % 2 === 0) {
-                            digit *= 2;
-                            if (digit > 9) digit -= 9;
-                        }
-                        sum += digit;
-                    }
-                    return (sum + checkDigit) % 10 === 0;
-                }
-
-                // User type selection for ID number and Corporate ID
-                let userTypeDropdown = $("#userType");
-                let idNumberInput = $("#IdNumber");
-                let corporateIdInput = $("#CorporateId");
-
-                userTypeDropdown.on("change", function () {
-                    let isCustomer = userTypeDropdown.val() === "customer";
-
-                    // Handle IdNumber field
-                    if (isCustomer) {
-                        idNumberInput.prop("required", true).after('<nop-required></nop-required>');
-                    } else {
-                        idNumberInput.prop("required", false).next("nop-required").remove();
-                    }
-
-                    // Handle CorporateId field
-                    if (isCustomer) {
-                        corporateIdInput.prop("required", true).after('<nop-required></nop-required>');
-                    } else {
-                        corporateIdInput.prop("required", false).next("nop-required").remove();
-                    }
-                });
-                // For Postal Code
-                $(document).ready(function () {
-                    $.validator.unobtrusive.parse(document);
-                    $("#ZipPostalCode").on("input", function () {
-                        this.value = this.value.replace(/\D/g, '').slice(0, 4); // Allows only numbers, max 4 digits
-                    });
-
-                    $("#ZipPostalCode").on("blur", function () {
-                        $(this).valid(); // Forces validation message to appear on blur
-                    });
-                });
-
-        });
-
-    </script>
-
-
-</text>

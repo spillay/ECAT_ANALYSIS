@@ -647,32 +647,5 @@ public partial interface ICustomerService
     /// <returns>A task that represents the asynchronous operation</returns>
     Task InsertCustomerAddressAsync(Customer customer, Address address);
 
-	/// <summary>
-	/// Added by Elton 2025/03/24
-	/// </summary>
-	/// <param name="phoneNumber"></param>
-	/// <returns></returns>
-	Task<Customer> GetCustomerByPhoneAsync(string phoneNumber);
-
-	/// <summary>
-	/// Added by Elton 2025/03/24
-	/// To add a validation on the Employee number
-	/// </summary>
-	/// <param name="employeeNumber"></param>
-	/// <returns></returns>
-	Task<Customer> GetCustomerByEmployeeNumberAsync(string employeeNumber);
-	Task<Customer> GetCustomerByCriteriaAsync(string phone, string idNumber, string email, string corporateId);
-
-	/// <summary>
-	/// Get Customer by Vendor ID
-	/// Created by Elton 2025-03-26
-	/// This is to validate that theh Vendor does not register twice
-	/// </summary>
-	/// <param name="vendorId"></param>
-	/// <returns></returns>
-	Task<bool> GetCustomerByVendorId(int vendorId);
-
-
-
-	#endregion
+    #endregion
 }

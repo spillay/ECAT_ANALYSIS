@@ -12,8 +12,7 @@
 @inject OrderSettings orderSettings
 
 <div class="order-summary-content">
-    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-        PublicWidgetZones.OrderSummaryContentBefore, additionalData = Model })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentBefore, additionalData = Model })
     @await Html.PartialAsync("_OrderReviewData", Model.OrderReviewData)
     @if (Model.Items.Count > 0)
     {
@@ -109,14 +108,12 @@
                                 {
                                     <td class="product-picture">
                                         <a href="@(Url.RouteUrl<Product>(new { SeName = item.ProductSeName }))">
-                                            <img alt="@item.Picture.AlternateText" src="@item.Picture.ImageUrl"
-                                                title="@item.Picture.Title" width="@mediaSettings.DefaultImageQuality" />
+                                            <img alt="@item.Picture.AlternateText" src="@item.Picture.ImageUrl" title="@item.Picture.Title" width="@mediaSettings.DefaultImageQuality" />
                                         </a>
                                     </td>
                                 }
                                 <td class="product">
-                                    <a href="@(Url.RouteUrl<Product>(new { SeName = item.ProductSeName }))"
-                                        class="product-name">@item.ProductName</a>
+                                    <a href="@(Url.RouteUrl<Product>(new { SeName = item.ProductSeName }))" class="product-name">@item.ProductName</a>
                                     @if (!string.IsNullOrEmpty(item.AttributeInfo))
                                     {
                                         <div class="attributes">
@@ -137,10 +134,8 @@
                                     }
                                     @if (Model.IsEditable && item.AllowItemEditing)
                                     {
-                                        var editCartItemUrl = Url.RouteUrl<Product>(new { SeName = item.ProductSeName },
-                                        webHelper.GetCurrentRequestProtocol());
-                                        editCartItemUrl = webHelper.ModifyQueryString(editCartItemUrl, "updatecartitemid",
-                                        item.Id.ToString());
+                                        var editCartItemUrl = Url.RouteUrl<Product>(new { SeName = item.ProductSeName }, webHelper.GetCurrentRequestProtocol());
+                                        editCartItemUrl = webHelper.ModifyQueryString(editCartItemUrl, "updatecartitemid", item.Id.ToString());
                                         <div class="edit-item">
                                             <a href="@editCartItemUrl">@T("Common.Edit")</a>
                                         </div>
@@ -185,13 +180,11 @@
                                         {
                                             <div class="product-quantity">
                                                 <div class="quantity up" id="quantity-up-@(item.Id)"></div>
-                                                <input name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" type="text"
-                                                    value="@(item.Quantity)" class="qty-input" aria-label="@T("ShoppingCart.Quantity")"
-                                                    onchange="$('#updatecart').trigger('click');" />
+                                                <input name="itemquantity@(item.Id)" id="itemquantity@(item.Id)" type="text" value="@(item.Quantity)" class="qty-input" aria-label="@T("ShoppingCart.Quantity")" onchange="$('#updatecart').trigger('click');" />
                                                 <div class="quantity down" id="quantity-down-@(item.Id)"></div>
                                             </div>
                                             <script asp-location="Footer">
-                                                $(function () {
+                                                $(function() {
                                                     $('#quantity-up-@(item.Id)').on('click',
                                                         function (e) {
                                                             var input = $(document).find('#itemquantity@(item.Id)');
@@ -243,10 +236,8 @@
                                         }
                                         else
                                         {
-                                            <input type="checkbox" name="removefromcart" id="removefromcart@(item.Id)"
-                                                value="@(item.Id)" aria-label="@T("ShoppingCart.Remove")" />
-                                            <button type="button" name="updatecart" class="remove-btn"
-                                                onclick="$('#removefromcart@(item.Id)').attr('checked', true); $('#updatecart').trigger('click');"></button>
+                                            <input type="checkbox" name="removefromcart" id="removefromcart@(item.Id)" value="@(item.Id)" aria-label="@T("ShoppingCart.Remove")" />
+                                            <button type="button" name="updatecart" class="remove-btn" onclick="$('#removefromcart@(item.Id)').attr('checked', true); $('#updatecart').trigger('click');"></button>
                                         }
                                     </td>
                                 }
@@ -261,19 +252,16 @@
                 //tax info is already included in the price (incl/excl tax). that's why we display only shipping info here
                 //of course, you can modify appropriate locales to include VAT info there
                 <div class="tax-shipping-info">
-                    @T(inclTax ? "ShoppingCart.TaxShipping.InclTax" : "ShoppingCart.TaxShipping.ExclTax",
-                    Url.RouteTopicUrl("shippinginfo"))
-        </div>
-                }
+                    @T(inclTax ? "ShoppingCart.TaxShipping.InclTax" : "ShoppingCart.TaxShipping.ExclTax", Url.RouteTopicUrl("shippinginfo"))
+                </div>
+            }
             <div class="cart-options">
                 @if (Model.IsEditable)
                 {
                     <div class="common-buttons">
-                        <button type="submit" name="updatecart" id="updatecart" class="button-2 update-cart-button"
-                            style="display: none;">@T("ShoppingCart.UpdateCart")</button>
+                        <button type="submit" name="updatecart" id="updatecart" class="button-2 update-cart-button" style="display: none;">@T("ShoppingCart.UpdateCart")</button>
 
-                        <button type="submit" name="continueshopping"
-                            class="button-2 continue-shopping-button">@T("ShoppingCart.ContinueShopping")</button>
+                        <button type="submit" name="continueshopping" class="button-2 continue-shopping-button">@T("ShoppingCart.ContinueShopping")</button>
                         @await Component.InvokeAsync(typeof(ShoppingCartEstimateShippingViewComponent))
                     </div>
                 }
@@ -284,22 +272,19 @@
                 @await Component.InvokeAsync(typeof(SelectedCheckoutAttributesViewComponent))
             </div>
             <div class="cart-footer">
-                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-                PublicWidgetZones.OrderSummaryCartFooter, additionalData = Model })
-            @if (Model.IsEditable)
-            {
-                <div class="cart-collaterals">
-                    <div class="deals">
-                        @await Html.PartialAsync("_DiscountBox", Model.DiscountBox)
-                        @await Html.PartialAsync("_GiftCardBox", Model.GiftCardBox)
-                        @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-                        PublicWidgetZones.OrderSummaryContentDeals, additionalData = Model })
-                </div>
-            </div>
-                        }
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryCartFooter, additionalData = Model })
+                @if (Model.IsEditable)
+                {
+                    <div class="cart-collaterals">
+                        <div class="deals">
+                            @await Html.PartialAsync("_DiscountBox", Model.DiscountBox)
+                            @await Html.PartialAsync("_GiftCardBox", Model.GiftCardBox)
+                            @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentDeals, additionalData = Model })
+                        </div>
+                    </div>
+                }
             <div class="totals">
-                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-                                PublicWidgetZones.OrderSummaryTotals, additionalData = Model })
+                @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryTotals, additionalData = Model })
                 @await Component.InvokeAsync(typeof(OrderTotalsViewComponent), new { isEditable = Model.IsEditable })
                 @if (Model.IsEditable)
                 {
@@ -324,21 +309,20 @@
                             {
                                 <a class="read" id="read-terms">@T("Checkout.TermsOfService.Read")</a>
                                 <script asp-location="Footer">
-                                    $(function () {
-                                        $('#read-terms').on('click',
-                                            function (e) {
-                                                e.preventDefault();
-                                                displayPopupContentFromUrl(
-                                                    '@Url.RouteUrl("TopicPopup", new { SystemName = "conditionsofuse" })',
-                                                    '@T("Checkout.TermsOfService")');
-                                            });
-                                    });
+                                        $(function() {
+                                            $('#read-terms').on('click',
+                                                function(e) {
+                                                    e.preventDefault();
+                                                    displayPopupContentFromUrl(
+                                                        '@Url.RouteUrl("TopicPopup", new {SystemName = "conditionsofuse"})',
+                                                        '@T("Checkout.TermsOfService")');
+                                                });
+                                        });
                                 </script>
                             }
                             else
                             {
-                                <a class="read" id="read-terms"
-                                    href="@Url.RouteTopicUrl("conditionsofuse")">@T("Checkout.TermsOfService.Read")</a>
+                                <a class="read" id="read-terms" href="@Url.RouteTopicUrl("conditionsofuse")">@T("Checkout.TermsOfService.Read")</a>
                             }
                         </div>
                     }
@@ -346,7 +330,7 @@
                         @if (string.IsNullOrEmpty(Model.MinOrderSubtotalWarning) && !Model.HideCheckoutButton)
                         {
                             <script asp-location="Footer">
-                                $(function () {
+                                $(function() {
                                     $('#checkout').on('click', function () {
                                         //terms of service
                                         var termOfServiceOk = true;
@@ -371,8 +355,7 @@
                             }
                             else
                             {
-                                <button type="submit" id="checkout" name="checkout" value="checkout"
-                                    class="button-1 checkout-button">
+                                <button type="submit" id="checkout" name="checkout" value="checkout" class="button-1 checkout-button">
                                     @T("Checkout.Button")
                                 </button>
                             }
@@ -387,19 +370,18 @@
                     </div>
                 }
             </div>
-        </div>
-        @if (Model.IsEditable)
-        {
-            @await Component.InvokeAsync(typeof(CrossSellProductsViewComponent))
-        }
-    </form>
-        }
-        else
+            </div>
+            @if (Model.IsEditable)
+            {
+                @await Component.InvokeAsync(typeof(CrossSellProductsViewComponent))
+            }
+        </form>
+    }
+    else
     {
         <div class="no-data">
             @T("ShoppingCart.CartIsEmpty")
         </div>
     }
-    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone =
-    PublicWidgetZones.OrderSummaryContentAfter, additionalData = Model })
+    @await Component.InvokeAsync(typeof(WidgetViewComponent), new { widgetZone = PublicWidgetZones.OrderSummaryContentAfter, additionalData = Model })
 </div>

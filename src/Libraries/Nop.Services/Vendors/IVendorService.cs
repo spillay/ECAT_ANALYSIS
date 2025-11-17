@@ -125,18 +125,4 @@ public partial interface IVendorService
     /// <param name="vendorNote">Vendor note</param>
     /// <returns>Formatted text</returns>
     string FormatVendorNoteText(VendorNote vendorNote);
-
-	///<summary>
-	///Check MAAA Number
-	///</summary>
-	///<param name="maaaNumber">MAAA Number</param>
-	///<returns>Boolean</returns>
-	Task<bool> MaaaNumberExistsAsync(string maaaNumber);
-	/// <summary>
-	/// Get Vendor ID by MAAA Number
-	/// Added by Elton 2025-03-26
-	/// </summary>
-	/// <param name="maaaNumber"></param>
-	/// <returns></returns>
-	Task<int> GetVendorIdByMaaaNumber(string maaaNumber);
 }
